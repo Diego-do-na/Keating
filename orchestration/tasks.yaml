@@ -4807,11 +4807,11 @@ tasks:
   - claude
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T031
   claimed_at: '2026-12-11T21:00:29+00:00'
-  done_at: null
+  done_at: '2026-12-11T21:13:35+00:00'
   agent: claude
   route:
     mode: router
@@ -4822,6 +4822,152 @@ tasks:
     - unlocks 1 (+3.0)
     - heavy task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
+  handoff:
+    files:
+    - frontend/src/components/expediente/AnalisisClausulas.tsx
+    - frontend/src/components/expediente/Flotante.tsx
+    - frontend/src/components/expediente/HojaContrato.tsx
+    - frontend/src/components/expediente/ListaMesa.tsx
+    - frontend/src/components/expediente/PanelDictamen.tsx
+    - frontend/src/components/expediente/SubirVersion.tsx
+    - frontend/src/components/expediente/TextoConGlosario.tsx
+    - frontend/src/components/expediente/expediente.css
+    - frontend/src/components/expediente/html.ts
+    - frontend/src/components/expediente/index.ts
+    - frontend/src/components/expediente/ordenar.ts
+    - frontend/src/components/expediente/useContador.ts
+    - frontend/src/components/fundamentos/FundamentoPill.tsx
+    - frontend/src/components/fundamentos/FundamentoPopover.tsx
+    - frontend/src/components/fundamentos/fundamentos.css
+    - frontend/src/data/glosario.ts
+    - frontend/src/expedientes/almacen.ts
+    - frontend/src/expedientes/db.ts
+    - frontend/src/expedientes/index.ts
+    - frontend/src/expedientes/indice.ts
+    - frontend/src/expedientes/tipos.ts
+    - frontend/src/expedientes/useExpedientes.ts
+    - frontend/src/pages/Expediente.tsx
+    commits:
+    - 'feat(expediente): página PaginaExpediente con análisis en vivo, versión 2 y
+      contrato propuesto'
+    - 'feat(expediente): hoja, dictamen, hallazgos, mesa, glosario y fundamentos con
+      hover'
+    - 'feat(data): glosario civil y mercantil verificado contra el corpus'
+    - 'feat(expedientes): almacén IndexedDB con folio, índice y hook'
+    notes: '# Handoff T031 · Rediseño B (almacén + detalle de expediente)
+
+
+      ## Qué hice
+
+      - Almacén IndexedDB nativo en `frontend/src/expedientes/` (contrato exacto +
+      extras), folio K-0001 correlativo (no se reutiliza), aviso `AVISO_ALMACEN`.
+
+      - `frontend/src/pages/Expediente.tsx`: `PaginaExpediente({id,onSimular,onVolver})`.
+      Análisis en vivo con `api.ataques` si no hay ataques (hoja + línea de escaneo
+      + dictamen con índice contando), hallazgos con cita, ataque, costo y fundamentos;
+      clic hoja↔hallazgo; lista para la mesa (copiar/imprimir); versión 2 con antes/después;
+      aceptar redacción y "Contrato propuesto" imprimible (Blob URL); renombrar (doble
+      clic), exportar JSON, notas por hallazgo.
+
+      - Fundamentos: `FundamentoPill` abre al pasar el cursor/enfocar (clic lo fija);
+      popover en papel con ley, artículo y extracto real.
+
+      - Glosario: 20 términos en `frontend/src/data/glosario.ts`, artículos verificados
+      contra `data/leyes/*.jsonl`; `TextoConGlosario` los subraya en la hoja.
+
+
+      ## Lo que expongo
+
+      - `expedientes`: `crearExpediente, listarExpedientes, obtenerExpediente, guardarExpediente,
+      registrarAtaques, registrarDefensa, registrarVeredicto, renombrarExpediente,
+      eliminarExpediente, borrarTodo, exportarExpediente, importarExpediente, calcularIndice,
+      useExpedientes()` (devuelve además `cargando`), más extras `subirVersion(id,
+      contrato)`, `suscribirExpedientes(fn)`, `AVISO_ALMACEN`.
+
+      - `Expediente` tiene un campo opcional extra `aceptadas?: number[]` (cláusulas
+      con redacción aceptada).
+
+      - `components/expediente`: `HojaContrato, PanelDictamen, AnalisisClausulas,
+      ListaMesa, SubirVersion, TextoConGlosario, abrirHtml, htmlContratoPropuesto`.
+
+      - La tarea C debe guardar defensas con `registrarDefensa` para que aparezca
+      "Aceptar redacción".
+
+
+      ## Verificación
+
+      - `npx tsc -b` OK. `npm run build` OK.
+
+      - `npm run check:offline` FALLA por una URL de github.com dentro del bundle
+      de vgpu (ya existía; mi código no agrega URLs).
+
+      - NO probé visualmente en navegador (la extensión de Chrome no estaba conectada)
+      ni corrí pytest. La página no está montada en `App.tsx` (fuera de mi scope):
+      la tarea C debe enrutarla. Falta revisar a ojo el aspecto, el scroll sincronizado
+      y el popover.
+
+
+      ## Lessons
+
+      - Los tokens `--color-marfil/papel/...` aún no existían en `index.css` en esta
+      rama: el CSS de `components/expediente/expediente.css` usa `var(--color-x, #fallback)`,
+      así que funciona antes y después de la tarea A.
+
+      - `.ex-pop` (tarjeta flotante) vive en `expediente.css`; `FundamentoPopover`
+      lo importa desde ahí.
+
+      - `npm ci` es necesario en un worktree nuevo (no trae node_modules); `tsconfig.tsbuildinfo`
+      queda sin seguimiento, no lo commitees.
+
+      - `check:offline` ya falla por vgpu (github.com/vercel-labs/vgpu/issues) antes
+      de esta tarea.'
+    card: '1. **INTERFACE CARD · T031 Rediseño B** (almacén IndexedDB + detalle de
+      expediente; sin dependencias nuevas)
+
+      2. **Almacén** `frontend/src/expedientes/index.ts`; tipos `Expediente`/`Dictamen`
+      en `frontend/src/api/types.ts`; folio correlativo `K-0001`, no se reutiliza.
+
+      3. `crearExpediente(contrato, rol): Promise<Expediente>` · `listarExpedientes():
+      Promise<Expediente[]>` · `obtenerExpediente(id): Promise<Expediente | undefined>`
+      · `guardarExpediente(e): Promise<void>`
+
+      4. `registrarAtaques(id, ataques): Promise<Expediente>` · `registrarDefensa(id,
+      d): Promise<Expediente>` · `registrarVeredicto(id, escenario, v): Promise<Expediente>`
+
+      5. `renombrarExpediente(id, titulo)` · `eliminarExpediente(id)` · `borrarTodo()`
+      · `exportarExpediente(id): Promise<Blob>` · `importarExpediente(f: File): Promise<Expediente>`
+
+      6. `calcularIndice(ataques): { indice, dictamen }`: alto 25, medio 12, bajo
+      4, tope 100; ≥60 `no_firmar`, 30–59 `negociar`, <30 `firmar`.
+
+      7. Hook `useExpedientes(): { expedientes, recargar(), cargando }` se actualiza
+      solo al cambiar el almacén. Extras: `subirVersion(id, contrato)`, `suscribirExpedientes(fn)`,
+      `AVISO_ALMACEN`.
+
+      8. Página: `export function PaginaExpediente(props: { id: string; onSimular:
+      (id: string) => void; onVolver: () => void })` en `frontend/src/pages/Expediente.tsx`.
+
+      9. Componentes en `frontend/src/components/expediente/`: HojaContrato, PanelDictamen,
+      AnalisisClausulas, ListaMesa, SubirVersion, TextoConGlosario; utilidades `abrirHtml`,
+      `htmlContratoPropuesto`. Glosario: `frontend/src/data/glosario.ts` (20 términos).
+
+      10. Campo extra `Expediente.aceptadas?: number[]` marca las cláusulas con redacción
+      aceptada.
+
+      11. CAUTION: la página NO está montada en `App.tsx` (tarea C debe enrutarla).
+      Para que aparezca "Aceptar redacción", la tarea C debe guardar defensas con
+      `registrarDefensa`.
+
+      12. CAUTION: sin prueba visual en navegador ni pytest. `check:offline` falla
+      por una URL de github.com de vgpu (preexistente). Tras `npm ci` en worktree
+      nuevo, no commitear'
+  tokens:
+    input: 42
+    output: 56441
+    cache_read: 2270905
+    cache_write: 255149
+    sessions: 1
+  duration_min: 13.1
 - id: T032
   title: 'Rediseño C: navegación, Inicio, Expedientes, Cmd+K y conexión con Simulación'
   description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
@@ -6263,3 +6409,56 @@ memory:
   - backend
   source: T023
   at: '2026-12-11T20:59:54+00:00'
+- id: M115
+  text: 'Los tokens `--color-marfil/papel/...` aún no existían en `index.css` en esta
+    rama: el CSS de `components/expediente/expediente.css` usa `var(--color-x, #fallback)`,
+    así que funciona antes y después de la tarea A.'
+  paths:
+  - frontend/src/expedientes/
+  - frontend/src/pages/Expediente.tsx
+  - frontend/src/components/expediente/
+  - frontend/src/components/fundamentos/
+  - frontend/src/data/
+  kinds:
+  - frontend
+  source: T031
+  at: '2026-12-11T21:13:35+00:00'
+- id: M116
+  text: '`.ex-pop` (tarjeta flotante) vive en `expediente.css`; `FundamentoPopover`
+    lo importa desde ahí.'
+  paths:
+  - frontend/src/expedientes/
+  - frontend/src/pages/Expediente.tsx
+  - frontend/src/components/expediente/
+  - frontend/src/components/fundamentos/
+  - frontend/src/data/
+  kinds:
+  - frontend
+  source: T031
+  at: '2026-12-11T21:13:35+00:00'
+- id: M117
+  text: '`npm ci` es necesario en un worktree nuevo (no trae node_modules); `tsconfig.tsbuildinfo`
+    queda sin seguimiento, no lo commitees.'
+  paths:
+  - frontend/src/expedientes/
+  - frontend/src/pages/Expediente.tsx
+  - frontend/src/components/expediente/
+  - frontend/src/components/fundamentos/
+  - frontend/src/data/
+  kinds:
+  - frontend
+  source: T031
+  at: '2026-12-11T21:13:35+00:00'
+- id: M118
+  text: '`check:offline` ya falla por vgpu (github.com/vercel-labs/vgpu/issues) antes
+    de esta tarea.'
+  paths:
+  - frontend/src/expedientes/
+  - frontend/src/pages/Expediente.tsx
+  - frontend/src/components/expediente/
+  - frontend/src/components/fundamentos/
+  - frontend/src/data/
+  kinds:
+  - frontend
+  source: T031
+  at: '2026-12-11T21:13:35+00:00'
