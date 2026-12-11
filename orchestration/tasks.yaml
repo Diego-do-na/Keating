@@ -575,11 +575,11 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T006
   claimed_at: '2026-12-11T18:15:33+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:26:36+00:00'
   agent: claude
   route:
     mode: router
@@ -590,6 +590,82 @@ tasks:
     - unlocks 3 (+6.0)
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
+  handoff:
+    files:
+    - frontend/src/App.tsx
+    - frontend/src/components/shell/Shell.tsx
+    - frontend/src/components/shell/index.ts
+    - frontend/src/components/shell/shell.css
+    commits:
+    - 'feat(shell): barra lateral, barra superior, fondo y tema'
+    notes: '# T006 Shell
+
+      Hecho: `frontend/src/components/shell/` (Shell.tsx, shell.css, index.ts) y App.tsx
+      envuelve las páginas en `<Shell>`.
+
+      Expone: `Shell({pantalla, ir, tituloContrato, sinDefender, children})` (import
+      desde `components/shell`).
+
+      Sesion ahora tiene opcionales `ataques?: Ataque[]` y `defendidas?: number[]`;
+      el contador de Sparring = ataques cuyo `n` no está en `defendidas`. Sparring
+      debe llenarlos con setSesion.
+
+      Tema: data-theme en <html>, localStorage `keating-tema`. Status cada 10 s.
+
+      Sin hacer: no probé en navegador; tsc sin errores propios (solo el preexistente
+      de `import.meta.env` en client.ts al compilar con node_modules enlazado).
+
+      ## Lessons
+
+      - El CSS de estructura (.shell, .side, .nav-item…) vive en components/shell/shell.css,
+      no en index.css.
+
+      - Las páginas no deben poner su propio <main> ni pie: el Shell ya da <main class="content">
+      y el pie.
+
+      - El worktree no trae node_modules; para tipar enlaza el del checkout principal
+      temporalmente y bórralo.'
+    card: '- **Provides:** app shell for every page: 232px dark floating sidebar (68px
+      collapsed, auto-collapses under 900px), top bar with `StatusChip` of `api.status`
+      every 10 s and the contract title in mono, 1160px centered content, footer,
+      and a night/day toggle.
+
+      - **App:** `frontend/src/App.tsx` exports `type Pantalla`, `interface Sesion`,
+      `default function App()`.
+
+      - **Shell:** `frontend/src/components/shell/Shell.tsx` exports `interface ShellProps`
+      and `function Shell`; import from `components/shell` (index.ts).
+
+      - **Call:** `<Shell pantalla ir tituloContrato sinDefender>{children}</Shell>`,
+      wrapping the pages in App.tsx.
+
+      - **Sesion:** new optional `ataques?: Ataque[]` and `defendidas?: number[]`.
+      Sparring''s counter = ataques whose `n` is not in `defendidas`; Sparring must
+      fill both via `setSesion`.
+
+      - **Nav:** Contrato / Sparring / Juicio (`aria-current`). Sparring and Juicio
+      are disabled with a `title` until a contract exists.
+
+      - **Theme:** `data-theme` on `<html>`, default noche, localStorage key `keating-tema`
+      wrapped in try/catch.
+
+      - **CSS:** structure styles live in `components/shell/shell.css`, not index.css.
+
+      - **Pages:** must not render their own `<main>` or footer; Shell supplies `<main
+      class="content">` and the footer.
+
+      - **Do not change:** `backend/app/schemas.py` or `frontend/src/api/types.ts`.
+
+      - **Caution:** not tested in a browser. The only tsc error is the pre-existing
+      `import.meta.env` in client.ts. Worktrees have no node_modules; link the main
+      checkout''s temporarily and delete the link.'
+  tokens:
+    input: 40
+    output: 27132
+    cache_read: 1203160
+    cache_write: 129827
+    sessions: 2
+  duration_min: 11.1
 - id: T007
   title: 'Sección Contrato: subir PDF y elegir rol'
   description: 'Implementa frontend/src/pages/Upload.tsx (conserva la interfaz PaginaProps
@@ -918,3 +994,33 @@ memory:
   - frontend
   source: T005
   at: '2026-12-11T18:15:30+00:00'
+- id: M008
+  text: El CSS de estructura (.shell, .side, .nav-item…) vive en components/shell/shell.css,
+    no en index.css.
+  paths:
+  - frontend/src/App.tsx
+  - frontend/src/components/shell/
+  kinds:
+  - frontend
+  source: T006
+  at: '2026-12-11T18:26:36+00:00'
+- id: M009
+  text: 'Las páginas no deben poner su propio <main> ni pie: el Shell ya da <main
+    class="content"> y el pie.'
+  paths:
+  - frontend/src/App.tsx
+  - frontend/src/components/shell/
+  kinds:
+  - frontend
+  source: T006
+  at: '2026-12-11T18:26:36+00:00'
+- id: M010
+  text: El worktree no trae node_modules; para tipar enlaza el del checkout principal
+    temporalmente y bórralo.
+  paths:
+  - frontend/src/App.tsx
+  - frontend/src/components/shell/
+  kinds:
+  - frontend
+  source: T006
+  at: '2026-12-11T18:26:36+00:00'
