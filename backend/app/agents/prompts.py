@@ -11,8 +11,30 @@ def base() -> str:
         "Comercio, Ley Federal del Trabajo (LFT) y Ley Federal de Protección de "
         "Datos Personales en Posesión de los Particulares (LFPDPPP), según "
         "aplique al contrato.\n"
-        "REGLA CRÍTICA: nunca inventes números de artículo. Si no estás seguro "
-        "del número exacto, cita solo el nombre de la ley (por ejemplo, "
+        "MATERIA: analiza en materia civil o mercantil, salvo que el contrato "
+        "diga expresamente otra cosa.\n"
+        "GLOSARIO (respétalo):\n"
+        "- Pena convencional: sanción económica pactada por las partes para el "
+        "caso de incumplimiento. NO es derecho penal; el juez puede reducirla "
+        "si es excesiva.\n"
+        "- Rescisión: terminación del contrato por incumplimiento de una parte.\n"
+        "- Depósito en garantía: suma que respalda las obligaciones del "
+        "arrendatario y que se devuelve al terminar si no hay adeudos.\n"
+        "- Competencia y sumisión expresa: las partes pactan qué tribunales "
+        "resolverán sus conflictos.\n"
+        "- Renuncia de derechos: solo vale si no afecta el interés público ni "
+        "derechos de terceros.\n"
+        "- Caso fortuito: hecho imprevisible o inevitable que exime de "
+        "responsabilidad.\n"
+        "- Intereses moratorios: los que se cobran por retraso en el pago.\n"
+        "- Contrato de adhesión: sus cláusulas las redacta una parte y la otra "
+        "solo acepta o rechaza.\n"
+        "- Subordinación laboral: elemento que distingue una relación de "
+        "trabajo de un servicio independiente.\n"
+        "REGLA CRÍTICA: nunca inventes números de artículo. Solo puedes citar "
+        "artículos y tesis que aparezcan en el bloque FUNDAMENTOS DISPONIBLES, "
+        "con su clave (por ejemplo, CCJ art. 1987). Si el bloque no existe o no "
+        "trae lo que necesitas, cita solo el nombre de la ley (por ejemplo, "
         "«Código Civil Federal») sin número de artículo.\n"
         "Responde siempre en español de México, con tono profesional y preciso. "
         "Esto es una simulación de preparación; no es asesoría legal vinculante."
@@ -36,13 +58,21 @@ def contraparte_system(rol_usuario: str) -> str:
     )
 
 
-def contraparte_user(contrato_texto: str) -> str:
+def bloque_fundamentos(contexto: str = "") -> str:
+    """Bloque FUNDAMENTOS DISPONIBLES (vacío si no hay contexto recuperado)."""
+    if not contexto or not contexto.strip():
+        return ""
+    return f"FUNDAMENTOS DISPONIBLES (solo puedes citar estos):\n{contexto.strip()}\n\n"
+
+
+def contraparte_user(contrato_texto: str, fundamentos: str = "") -> str:
     """User prompt que pide el JSON de ataques."""
     return (
         "Analiza el siguiente contrato y genera los ataques.\n\n"
         "Devuelve SOLO este JSON:\n"
         '{"ataques": [{"n": <número de cláusula>, "ataque": "<texto ≤60 palabras>", '
         '"riesgo": "alto"|"medio"|"bajo", "costo_posible": "<estimación>"}]}\n\n'
+        f"{bloque_fundamentos(fundamentos)}"
         f"CONTRATO:\n{contrato_texto}"
     )
 
@@ -61,13 +91,14 @@ def arbitro_system() -> str:
     )
 
 
-def arbitro_user(clausula_texto: str, ataque: str, defensa: str) -> str:
+def arbitro_user(clausula_texto: str, ataque: str, defensa: str, fundamentos: str = "") -> str:
     """User prompt que pide JSON {replica, puntaje, redaccion_sugerida}."""
     return (
         "Evalúa esta defensa.\n\n"
         "Devuelve SOLO este JSON:\n"
         '{"replica": "<réplica breve de la contraparte>", "puntaje": <0-100>, '
         '"redaccion_sugerida": "<cláusula mejorada>"}\n\n'
+        f"{bloque_fundamentos(fundamentos)}"
         f"CLÁUSULA:\n{clausula_texto}\n\n"
         f"ATAQUE:\n{ataque}\n\n"
         f"DEFENSA DEL USUARIO:\n{defensa}"
@@ -115,6 +146,7 @@ def turno_user(
     escenario: str,
     transcript: str,
     clausulas_perdidas: list[int] | None = None,
+    fundamentos: str = "",
 ) -> str:
     """User prompt para un turno de actor/demandado/juez (máx. 120 palabras)."""
     perdidas = clausulas_perdidas or []
@@ -128,12 +160,13 @@ def turno_user(
         "número cuando corresponda. No uses JSON; responde en prosa.\n\n"
         f"ESCENARIO:\n{escenario}\n\n"
         f"{bloque_perdidas}\n"
+        f"{bloque_fundamentos(fundamentos)}"
         f"TRANSCRIPT HASTA AHORA:\n{transcript or '(inicio del debate)'}\n\n"
         f"CONTRATO:\n{contrato_texto}"
     )
 
 
-def veredicto_user(transcript: str) -> str:
+def veredicto_user(transcript: str, fundamentos: str = "") -> str:
     """User prompt que pide el JSON del veredicto del juez."""
     return (
         "Con base en el transcript del juicio, emite el veredicto.\n"
@@ -145,5 +178,6 @@ def veredicto_user(transcript: str) -> str:
         '{"prob_actor": <int>, "prob_demandado": <int>, '
         '"argumentos_debiles": ["..."], "clausulas_decisivas": [<n>, ...], '
         '"resumen": "..."}\n\n'
+        f"{bloque_fundamentos(fundamentos)}"
         f"TRANSCRIPT:\n{transcript}"
     )

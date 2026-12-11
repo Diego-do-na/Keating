@@ -27,12 +27,22 @@ class AtaquesIn(BaseModel):
     rol_usuario: str = Field(description="A quién representa el usuario, p. ej. 'arrendatario'")
 
 
+class Fundamento(BaseModel):
+    """Artículo o tesis recuperado del índice legal que respalda un texto."""
+    ley: str
+    articulo: str = ""
+    extracto: str = Field(default="", max_length=280)
+    fuente_url: str = ""
+    tipo: Literal["ley", "tesis"] = "ley"
+
+
 class Ataque(BaseModel):
     """Evento SSE de /api/sparring/ataques."""
     n: int
     ataque: str
     riesgo: Riesgo
     costo_posible: str = ""
+    fundamentos: list[Fundamento] = []
 
 
 class DefensaIn(BaseModel):
@@ -45,6 +55,7 @@ class DefensaOut(BaseModel):
     replica: str
     puntaje: int = Field(ge=0, le=100)
     redaccion_sugerida: str
+    fundamentos: list[Fundamento] = []
 
 
 class JuicioIn(BaseModel):
@@ -60,6 +71,18 @@ class TokenEvento(BaseModel):
     token: str
 
 
+class TurnoValidado(BaseModel):
+    """Evento SSE de /api/juicio al cerrar cada turno: texto sin citas inválidas.
+
+    La UI reemplaza lo mostrado en streaming por `texto`. `n` es el turno (1-5).
+    """
+    tipo: Literal["turno_validado"] = "turno_validado"
+    agente: Agente
+    n: int
+    texto: str
+    fundamentos: list[Fundamento] = []
+
+
 class Veredicto(BaseModel):
     """Último evento SSE de /api/juicio, con tipo='veredicto'."""
     tipo: Literal["veredicto"] = "veredicto"
@@ -68,3 +91,4 @@ class Veredicto(BaseModel):
     argumentos_debiles: list[str] = []
     clausulas_decisivas: list[int] = []
     resumen: str = ""
+    fundamentos: list[Fundamento] = []

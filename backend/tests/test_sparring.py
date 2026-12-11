@@ -10,6 +10,11 @@ from app.main import app
 from app.schemas import Clausula
 
 
+@pytest.fixture(autouse=True)
+def _sin_rag(monkeypatch):
+    monkeypatch.setattr("app.rag.buscar", lambda *a, **k: [])
+
+
 @pytest.fixture
 def client(monkeypatch):
     async def _warmup():
@@ -206,3 +211,92 @@ def test_defensa_404_sin_contrato_o_sin_clausula(client, monkeypatch):
     contrato = _contrato()
     r = client.post("/api/sparring/defensa", json={"id": contrato.id, "n": 9, "defensa": "x"})
     assert r.status_code == 404
+
+
+def _frag(ley="CCJ", art="1987", texto="Las partes pueden pactar una pena convencional."):
+    from app.rag import Fragmento
+
+    return Fragmento(id=f"{ley}-{art}", ley=ley, ley_nombre=ley, articulo=art, texto=texto,
+                     fuente_url="https://example.test/ley", tipo="ley")
+
+
+def test_ataques_con_rag_depura_citas_y_pone_fundamentos(client, monkeypatch):
+    contrato = _contrato()
+    frag = _frag()
+    consultas = []
+
+    def buscar(consulta, k=5, **_k):
+        consultas.append((consulta, k))
+        return [frag]
+
+    monkeypatch.setattr("app.rag.buscar", buscar)
+    vistos = {}
+
+    async def fake_chat_json(system, messages, fallback=None):
+        vistos["user"] = messages[0]["content"]
+        return {"ataques": [
+            {"n": 2, "ataque": "Según el art. 1987 del CCJ la pena te cuesta.", "riesgo": "alto", "costo_posible": "x"},
+            {"n": 2, "ataque": "Aplica el art. 9999 del CCJ.", "riesgo": "medio", "costo_posible": "y"},
+            {"n": 1, "ataque": "Sin cita alguna.", "riesgo": "bajo", "costo_posible": "z"},
+        ]}
+
+    monkeypatch.setattr("app.llm.chat_json", fake_chat_json)
+    r = client.post("/api/sparring/ataques", json={"id": contrato.id, "rol_usuario": "arrendatario"})
+    ataques = [e for e in _eventos(r.text) if e.get("tipo") != "fin"]
+    assert len(consultas) == 2 and all(k == 3 for _, k in consultas)
+    assert "FUNDAMENTOS DISPONIBLES" in vistos["user"] and "CCJ art. 1987" in vistos["user"]
+    assert ataques[0]["fundamentos"][0]["articulo"] == "1987"
+    assert "9999" not in ataques[1]["ataque"]
+    assert ataques[1]["fundamentos"][0]["articulo"] == "1987"  # respaldo
+    assert ataques[2]["fundamentos"][0]["ley"] == "CCJ"
+    assert len(ataques[0]["fundamentos"][0]["extracto"]) <= 280
+
+
+def test_defensa_con_rag_depura_y_da_fundamentos(client, monkeypatch):
+    contrato = _contrato()
+    monkeypatch.setattr("app.rag.buscar", lambda *a, **k: [_frag()])
+
+    async def fake_chat_json(system, messages, fallback=None):
+        assert "CCJ art. 1987" in messages[0]["content"]
+        return {"replica": "Ver art. 1987 del CCJ y art. 5000 del CCJ.", "puntaje": 70,
+                "redaccion_sugerida": "Pena máxima del 10%."}
+
+    monkeypatch.setattr("app.llm.chat_json", fake_chat_json)
+    r = client.post("/api/sparring/defensa", json={"id": contrato.id, "n": 2, "defensa": "x"})
+    body = r.json()
+    assert "5000" not in body["replica"] and "1987" in body["replica"]
+    assert [f["articulo"] for f in body["fundamentos"]] == ["1987"]
+
+
+def test_sin_indice_no_hay_fundamentos(client, monkeypatch):
+    contrato = _contrato()
+
+    async def fake_chat_json(system, messages, fallback=None):
+        return {"replica": "ok", "puntaje": 50, "redaccion_sugerida": "r"}
+
+    monkeypatch.setattr("app.llm.chat_json", fake_chat_json)
+    r = client.post("/api/sparring/defensa", json={"id": contrato.id, "n": 2, "defensa": "x"})
+    assert r.json()["fundamentos"] == []
+
+
+def test_depurar_sin_permitidos_quita_toda_cita_explicita():
+    from app.agents import fundamentos as fund
+
+    texto, citados = fund.depurar(
+        "Aplica el art. 1987 del CCJ, el artículo 5, CCJ art. 12 y CCF 40; la ley es el Código Civil Federal.", [])
+    assert citados == []
+    for n in ("1987", "12", "40"):
+        assert n not in texto
+    assert "artículo 5" not in texto and "Código Civil Federal" in texto
+
+
+def test_ataque_sin_indice_no_deja_pasar_citas(client, monkeypatch):
+    contrato = _contrato()
+
+    async def fake_chat_json(system, messages, fallback=None):
+        return {"ataques": [{"n": 2, "ataque": "La pena viola el art. 1987 del CCJ.", "riesgo": "alto", "costo_posible": "x"}]}
+
+    monkeypatch.setattr("app.llm.chat_json", fake_chat_json)
+    r = client.post("/api/sparring/ataques", json={"id": contrato.id, "rol_usuario": "arrendatario"})
+    a = _eventos(r.text)[0]
+    assert "1987" not in a["ataque"] and a["fundamentos"] == []
