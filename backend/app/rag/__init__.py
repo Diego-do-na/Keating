@@ -11,8 +11,12 @@ import unicodedata
 from pathlib import Path
 from typing import Iterable, Sequence
 
-import numpy as np
 import httpx
+
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 
 RAIZ_REPO = Path(__file__).resolve().parents[3]
@@ -43,11 +47,11 @@ class Fragmento:
 
 
 _meta: list[dict] | None = None
-_embeddings: np.ndarray | None = None
+_embeddings: object | None = None
 _bm25: dict[str, object] | None = None
 
 
-def _indice() -> tuple[list[dict], np.ndarray | None]:
+def _indice() -> tuple[list[dict], object | None]:
     global _meta, _embeddings, _bm25
     base = os.environ.get("KEATING_RAG_INDEX_DIR")
     ruta = Path(base) if base else INDEX_DIR
@@ -76,7 +80,7 @@ def _indice() -> tuple[list[dict], np.ndarray | None]:
         return [], None
 
     embeddings = None
-    if embedding_path.exists():
+    if embedding_path.exists() and np is not None:
         try:
             matriz = np.load(embedding_path, mmap_mode="r")
             if len(matriz) == len(meta):
@@ -98,8 +102,10 @@ def recargar():
     _bm25 = None
 
 
-def _embed_query(consulta: str) -> np.ndarray | None:
+def _embed_query(consulta: str) -> object | None:
     """Obtiene el embedding de una consulta; falla silenciosamente sin Ollama."""
+    if np is None:
+        return None
     try:
         respuesta = httpx.post(
             "http://localhost:11434/api/embed",
@@ -172,6 +178,16 @@ def _puntaje_bm25(consulta: str, bm25: dict[str, object]) -> list[float]:
     return puntajes
 
 
+def _cosenos_python(embeddings: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:
+    norma_vector = math.sqrt(sum(float(valor) ** 2 for valor in vector))
+    puntajes = []
+    for fila in embeddings:
+        norma_fila = math.sqrt(sum(float(valor) ** 2 for valor in fila))
+        producto = sum(float(a) * float(b) for a, b in zip(fila, vector))
+        puntajes.append(producto / (norma_fila * norma_vector) if norma_fila and norma_vector else 0.0)
+    return puntajes
+
+
 def _fragmento(registro: dict) -> Fragmento:
     tipo = str(registro.get("tipo", "ley")).lower()
     if tipo not in {"ley", "tesis"}:
@@ -238,14 +254,19 @@ def buscar(
         if callable(embed_query):
             vector = embed_query(consulta)
             if vector is not None:
-                matriz = np.asarray(embeddings)
-                matriz = matriz.astype(np.float32, copy=False)
-                vector = np.asarray(vector, dtype=np.float32).reshape(-1)
-                if matriz.shape[1] == vector.shape[0]:
-                    normas = np.linalg.norm(matriz, axis=1)
-                    matriz_norm = matriz / np.maximum(normas[:, None], 1e-12)
-                    vector_norm = vector / max(float(np.linalg.norm(vector)), 1e-12)
-                    cosenos = matriz_norm @ vector_norm
+                if np is not None:
+                    matriz = np.asarray(embeddings)
+                    matriz = matriz.astype(np.float32, copy=False)
+                    vector = np.asarray(vector, dtype=np.float32).reshape(-1)
+                    cosenos = None
+                    if matriz.shape[1] == vector.shape[0]:
+                        normas = np.linalg.norm(matriz, axis=1)
+                        matriz_norm = matriz / np.maximum(normas[:, None], 1e-12)
+                        vector_norm = vector / max(float(np.linalg.norm(vector)), 1e-12)
+                        cosenos = matriz_norm @ vector_norm
+                else:
+                    cosenos = _cosenos_python(embeddings, vector)
+                if cosenos is not None:
                     ordenados = sorted(candidatos, key=lambda i: float(cosenos[i]), reverse=True)
                     for rango, i in enumerate(ordenados):
                         puntajes[i] += 1.0 / (rrf_k + rango + 1)

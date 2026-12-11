@@ -1,7 +1,5 @@
 from pathlib import Path
 
-import numpy as np
-
 from app import rag
 
 
@@ -23,8 +21,6 @@ def _crear_indice(tmp_path: str, monkeypatch):
         for registro in registros:
             archivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
 
-    embeddings = np.eye(10, dtype=np.float16)
-    np.save(indice / "embeddings.npy", embeddings)
     monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(indice))
     rag.recargar()
 
@@ -144,9 +140,15 @@ def test_empujon_jalisco_no_supera_un_resultado_relevante(tmp_path, monkeypatch)
     with (indice / "meta.jsonl").open("w", encoding="utf-8") as archivo:
         for registro in registros:
             archivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
-    np.save(indice / "embeddings.npy", np.eye(len(registros), dtype=np.float16))
     monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(indice))
-    monkeypatch.setattr(rag, "_embed_query", lambda consulta: np.eye(len(registros))[0])
+    monkeypatch.setattr(rag, "_indice", lambda: (registros, [
+        [1.0 if i == j else 0.0 for j in range(len(registros))]
+        for i in range(len(registros))
+    ]))
+    monkeypatch.setattr(
+        rag, "_embed_query",
+        lambda consulta: [1.0] + [0.0] * (len(registros) - 1),
+    )
     rag.recargar()
 
     resultados = rag.buscar("contrato Jalisco", k=1)
@@ -183,6 +185,7 @@ def test_indice_reintenta_si_esta_disponible_despues(tmp_path, monkeypatch):
 def test_embed_query_regresa_none_en_respuestas_malformadas(monkeypatch):
     from types import SimpleNamespace
 
+    monkeypatch.setattr(rag, "np", SimpleNamespace(float32=object(), asarray=lambda valor, dtype: valor))
     monkeypatch.setattr(
         rag.httpx,
         "post",
