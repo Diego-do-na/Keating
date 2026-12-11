@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Ataque } from "../api/types";
 import { AgentPresence, Aviso, Button, GlassCard, Kpi, Skeleton } from "../components/ui";
+import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
 import { PanelDefensa, TablaAtaques, type ResultadoDefensa } from "../components/sparring";
 import type { PaginaProps } from "./Upload";
 
@@ -84,6 +85,10 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const promedio = puntajes.length ? Math.round(puntajes.reduce((a, b) => a + b, 0) / puntajes.length) : null;
   const ataqueAbierto = ataques.find((a) => a.n === abierto) ?? null;
   const trabajando = carga === "trabajando";
+  const fundamentosSparring = unirFundamentos(
+    ...ataques.map((a) => a.fundamentos),
+    ...Object.values(resultados).map((r) => r.fundamentos),
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -91,6 +96,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
         <div>
           <h1 className="m-0 font-titulo text-2xl text-texto">Sparring</h1>
           <p className="m-0 mt-1 text-secundario text-kt-base">La Contraparte ataca tu contrato; defiende cada cláusula.</p>
+          <ResumenFundamentos fundamentos={fundamentosSparring} className="mt-1.5" />
         </div>
         <Button
           variant="primario"

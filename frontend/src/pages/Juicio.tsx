@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Agente, EventoJuicio, Veredicto } from "../api/types";
+import type { Agente, EventoJuicio, Fundamento, Veredicto } from "../api/types";
 import { api } from "../api/client";
+import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
 import { Aviso, Button, Pill } from "../components/ui";
 import {
   EstadoErrorJuicio,
@@ -41,6 +42,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     crearTranscripcionVacia(),
   );
   const [veredicto, setVeredicto] = useState<Veredicto | null>(null);
+  const [fundamentosTurnos, setFundamentosTurnos] = useState<Fundamento[]>([]);
   const [mensajeError, setMensajeError] = useState("");
   const [avisoExito, setAvisoExito] = useState<AvisoVeredicto | null>(null);
 
@@ -83,6 +85,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     setAgenteActivo(null);
     setTranscripcion(crearTranscripcionVacia());
     setVeredicto(null);
+    setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
   }, [contratoId, cancelarSolicitud]);
@@ -101,6 +104,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     setAgenteActivo(null);
     setTranscripcion(crearTranscripcionVacia());
     setVeredicto(null);
+    setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
 
@@ -119,7 +123,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
         (evento: EventoJuicio) => {
           if (solicitudRef.current !== idActual) return;
 
-          if ("agente" in evento) {
+          if ("token" in evento) {
             const { agente, token } = evento;
             const cambioAgente = ultimoAgenteRef.current !== agente;
             ultimoAgenteRef.current = agente;
@@ -133,6 +137,25 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
               }
               return { ...prev, [agente]: turnos };
             });
+            return;
+          }
+
+          if (evento.tipo === "turno_validado") {
+            const { agente, texto, fundamentos } = evento;
+            setTranscripcion((prev) => {
+              const turnos = [...prev[agente]];
+              if (turnos.length === 0) {
+                turnos.push(texto);
+              } else {
+                turnos[turnos.length - 1] = texto;
+              }
+              return { ...prev, [agente]: turnos };
+            });
+            if (fundamentos && fundamentos.length > 0) {
+              setFundamentosTurnos((prev) =>
+                unirFundamentos(prev, fundamentos),
+              );
+            }
             return;
           }
 
@@ -194,6 +217,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     setAgenteActivo(null);
     setTranscripcion(crearTranscripcionVacia());
     setVeredicto(null);
+    setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
     window.setTimeout(() => {
@@ -206,6 +230,10 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
       ? Math.round(veredicto.prob_actor)
       : Math.round(veredicto.prob_demandado)
     : null;
+  const fundamentosJuicio = unirFundamentos(
+    veredicto?.fundamentos,
+    fundamentosTurnos,
+  );
 
   return (
     <section
@@ -227,6 +255,10 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
               ? "Pon a prueba el contrato ante Actor, Demandado y Juez bajo un escenario concreto de conflicto."
               : "Simula cómo respondería un tribunal ante un incumplimiento real de tu contrato."}
           </p>
+          <ResumenFundamentos
+            fundamentos={fundamentosJuicio}
+            className="mt-0.5"
+          />
         </div>
 
         {contrato && (
@@ -334,6 +366,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
             rolUsuario={rolUsuario}
             ladoUsuario={ladoUsuario}
             cargando={fase === "trabajando"}
+            fundamentosAdicionales={fundamentosTurnos}
             onNuevoJuicio={iniciarNuevoJuicio}
             onVolverSparring={() => ir("sparring")}
           />
