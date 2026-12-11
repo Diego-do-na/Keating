@@ -2808,15 +2808,26 @@ tasks:
   - claude
   - copilot
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T021
+  claimed_at: '2026-12-11T19:16:20+00:00'
   done_at: null
   handoff:
     notes: '[human note] Manejar evento SSE turno_validado en Juicio: reemplaza el
       texto en streaming del turno por el texto validado y muestra sus fundamentos.
       El mock ya emite un caso con cita inventada (art 9999 CCJ) para probar el reemplazo.'
+  agent: agy
+  route:
+    mode: router
+    score: 11.722
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 5 (+7.8)
+    - frontend is a strength (+2.5)
+    - pinned to agy (+2.0)
+    - history on frontend (-0.1)
 - id: T022
   title: Evaluación de trampas con métrica real
   description: 'Convierte demo/TRAMPAS.md en demo/trampas.json legible por máquina:
