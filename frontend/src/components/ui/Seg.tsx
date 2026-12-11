@@ -12,6 +12,8 @@ export interface SegProps<T extends string = string> {
   value: T;
   onChange: (value: T) => void;
   ariaLabel?: string;
+  /** Usa superficie sólida (sin vidrio) cuando vive dentro de una tarjeta GlassCard. */
+  solid?: boolean;
   className?: string;
 }
 
@@ -20,6 +22,7 @@ export function Seg<T extends string = string>({
   value,
   onChange,
   ariaLabel,
+  solid = false,
   className,
 }: SegProps<T>) {
   return (
@@ -27,7 +30,10 @@ export function Seg<T extends string = string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "glass-control inline-flex items-center p-[3px] gap-[2px]",
+        solid
+          ? "bg-surface-muted border border-borde rounded-kt-sm"
+          : "glass-control",
+        "inline-flex items-center p-[3px] gap-[2px]",
         className,
       )}
     >
