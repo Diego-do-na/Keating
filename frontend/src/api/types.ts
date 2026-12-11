@@ -32,3 +32,13 @@ export interface TurnoValidado {
   fundamentos: Fundamento[];
 }
 export type EventoJuicio = TokenEvento | TurnoValidado | Veredicto | { tipo: "fin" };
+export interface DefensaInforme { n: number; defensa: string; resultado: DefensaOut }
+export interface InformeIn {
+  id: string;
+  rol_usuario: string;
+  ataques: Ataque[];
+  defensas: DefensaInforme[];
+  escenario?: string;
+  veredicto?: Veredicto | null;
+}
+export interface InformeOut { html: string; resumen: string }

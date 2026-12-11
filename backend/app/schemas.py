@@ -92,3 +92,26 @@ class Veredicto(BaseModel):
     clausulas_decisivas: list[int] = []
     resumen: str = ""
     fundamentos: list[Fundamento] = []
+
+
+class DefensaInforme(BaseModel):
+    """Defensa del usuario a una cláusula, con la calificación que recibió."""
+    n: int
+    defensa: str
+    resultado: DefensaOut
+
+
+class InformeIn(BaseModel):
+    """Entrada de POST /api/informe: lo que ya generó el sparring y, si hubo, el juicio."""
+    id: str
+    rol_usuario: str
+    ataques: list[Ataque] = []
+    defensas: list[DefensaInforme] = []
+    escenario: str = ""
+    veredicto: Veredicto | None = None
+
+
+class InformeOut(BaseModel):
+    """html: documento autocontenido para imprimir a PDF; resumen: resumen ejecutivo en texto."""
+    html: str
+    resumen: str

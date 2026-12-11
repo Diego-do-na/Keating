@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import config, ingest, llm, store
-from .routes import juicio, sparring
+from .routes import informe, juicio, sparring
 from .schemas import ContratoOut
 
 
@@ -22,6 +22,7 @@ app = FastAPI(title="Keating", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(sparring.router)
 app.include_router(juicio.router)
+app.include_router(informe.router)
 
 
 @app.get("/api/status")
