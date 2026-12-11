@@ -17,22 +17,22 @@ const RIESGO_MAP: Record<
   }
 > = {
   bajo: {
-    label: "BAJO",
+    label: "Bajo",
     nivel: 0,
-    contenedor: "bg-savings-soft border-savings-border text-savings-text",
-    luzActiva: "bg-savings",
+    contenedor: "bg-riesgo-bajo/12 border-riesgo-bajo/40 text-riesgo-bajo",
+    luzActiva: "bg-riesgo-bajo",
   },
   medio: {
-    label: "MEDIO",
+    label: "Medio",
     nivel: 1,
-    contenedor: "bg-attention-soft border-attention-border text-attention-text",
-    luzActiva: "bg-attention",
+    contenedor: "bg-riesgo-medio/12 border-riesgo-medio/40 text-riesgo-medio",
+    luzActiva: "bg-riesgo-medio",
   },
   alto: {
-    label: "ALTO",
+    label: "Alto",
     nivel: 2,
-    contenedor: "bg-danger-soft border-danger-border text-danger-text",
-    luzActiva: "bg-danger",
+    contenedor: "bg-riesgo-alto/12 border-riesgo-alto/45 text-riesgo-alto",
+    luzActiva: "bg-riesgo-alto",
     pulso: true,
   },
 };
@@ -41,7 +41,7 @@ const LUCES: readonly number[] = [0, 1, 2];
 
 /**
  * Semáforo de riesgo (bajo, medio, alto) con la palabra siempre escrita.
- * Nunca depende solo del color: combina tres luces de nivel y la etiqueta en mono.
+ * Nunca depende solo del color: combina tres puntos de nivel y la etiqueta legible.
  */
 export function RiesgoPill({ riesgo, className, ...rest }: RiesgoPillProps) {
   const { label, nivel, contenedor, luzActiva, pulso } = RIESGO_MAP[riesgo];
@@ -49,8 +49,8 @@ export function RiesgoPill({ riesgo, className, ...rest }: RiesgoPillProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-mono font-medium text-[10.5px] leading-none tracking-[0.04em]",
-        "px-2 py-[3px] rounded-[3px] border whitespace-nowrap",
+        "inline-flex items-center gap-1.5 font-sans font-medium text-[12px] leading-none",
+        "px-2.5 py-[4px] rounded-[3px] border whitespace-nowrap",
         contenedor,
         className,
       )}
@@ -71,7 +71,7 @@ export function RiesgoPill({ riesgo, className, ...rest }: RiesgoPillProps) {
               )}
               style={
                 encendida && pulso
-                  ? { animation: "kt-led-danger 2.2s ease-out infinite" }
+                  ? { animation: "kt-led-danger 2.4s ease-out infinite" }
                   : undefined
               }
             />

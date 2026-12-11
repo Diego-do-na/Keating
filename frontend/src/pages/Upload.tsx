@@ -197,9 +197,8 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
   return (
     <section
       aria-labelledby="contrato-titulo-pagina"
-      className="flex flex-col gap-[22px]"
+      className="flex flex-col gap-6"
     >
-      {/* Input oculto para cambiar contrato desde la vista con datos o desde error */}
       <input
         ref={reemplazoInputRef}
         type="file"
@@ -212,17 +211,17 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
         }}
       />
 
-      {/* Encabezado de página: label mono 'CONTRATO', título y línea de contexto */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      {/* Encabezado editorial de página */}
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-linea">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="label">CONTRATO</span>
+          <span className="text-[12.5px] font-medium text-oro">Simulación · Contrato</span>
           <h1
             id="contrato-titulo-pagina"
-            className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight"
+            className="m-0 font-serif text-[30px] sm:text-[34px] font-semibold tracking-[-0.015em] text-tinta leading-tight"
           >
             {mostrandoDatos ? contrato.titulo : "Prepara tu contrato"}
           </h1>
-          <p className="m-0 text-kt-base text-secundario">
+          <p className="m-0 text-kt-base text-tinta-suave">
             {mostrandoDatos
               ? "Revisa las cláusulas detectadas, confirma tu rol y entra al sparring cuando estés listo."
               : "Sube tu documento en PDF o texto, define tu rol y revisa cada cláusula antes de negociar."}
@@ -242,7 +241,7 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
         )}
       </header>
 
-      {/* Estado Éxito: aviso arriba del contenido tras cargar un contrato */}
+      {/* Estado Éxito */}
       {mostrandoDatos && avisoExito && (
         <Aviso
           tipo="exito"
@@ -254,16 +253,16 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
           detalle={
             <span>
               Se procesó{" "}
-              <span className="font-mono text-texto">
+              <span className="font-mono text-tinta">
                 {avisoExito.nombreArchivo}
               </span>{" "}
               con{" "}
-              <span className="font-mono font-medium text-texto">
+              <span className="font-mono font-medium text-tinta">
                 {avisoExito.clausulas} cláusulas
               </span>{" "}
               en modo local a las{" "}
               <span className="font-mono">{avisoExito.hora}</span> · Folio{" "}
-              <span className="font-mono text-texto">{avisoExito.folio}</span>.
+              <span className="font-mono text-oro">{avisoExito.folio}</span>.
             </span>
           }
           onClose={() => setAvisoExito(null)}
@@ -315,7 +314,6 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
       {/* Estado Con datos */}
       {mostrandoDatos && (
         <div className="flex flex-col gap-5">
-          {/* Fila de KPIs: cifra principal de cláusulas en variante hero */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Kpi
               hero
@@ -342,7 +340,7 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
               style={{ animationDelay: "50ms" }}
               label="Tu rol en negociación"
               figure={
-                <span className="text-[20px] leading-tight block truncate">
+                <span className="font-serif text-[23px] font-semibold leading-tight block truncate">
                   {rolLimpio || "Sin elegir"}
                 </span>
               }
@@ -360,14 +358,13 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
               sub={
                 <span>
                   Folio{" "}
-                  <span className="font-mono text-texto">{contrato.id}</span> ·
+                  <span className="font-mono text-oro">{contrato.id}</span> ·
                   Sin salir de tu equipo
                 </span>
               }
             />
           </div>
 
-          {/* Selector de rol + acción principal Entrar al sparring */}
           <GlassCard
             variant="glass"
             padding="lg"
@@ -377,7 +374,7 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
           >
             <SelectorRol value={sesion.rol} onChange={actualizarRol} compacto />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-borde">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-linea">
               <AgentPresence
                 state={rolLimpio ? "done" : "waiting"}
                 size="sm"
@@ -395,14 +392,12 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
                 disabled={!rolLimpio}
                 disabledReason="Elige o escribe tu rol en el contrato para entrar al sparring"
                 onClick={() => ir("sparring")}
-                className="!text-inverso"
               >
                 Entrar al sparring
               </Button>
             </div>
           </GlassCard>
 
-          {/* Tarjetas de cláusulas con panel lateral de detalle */}
           <TablaClausulas
             key={contrato.id}
             clausulas={contrato.clausulas}

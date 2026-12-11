@@ -6,40 +6,40 @@ export type RgbNormalizado = readonly [number, number, number];
 interface DefinicionTono {
   readonly cssVar: string;
   readonly bordeVar: string;
-  readonly noche: RgbNormalizado;
   readonly claro: RgbNormalizado;
+  readonly noche: RgbNormalizado;
 }
 
 export const TONOS_FX: Record<FxTono, DefinicionTono> = {
   savings: {
-    cssVar: "--kt-savings",
-    bordeVar: "--kt-savings-border",
-    noche: [0x8f / 255, 0xb5 / 255, 0xa0 / 255],
-    claro: [0x23 / 255, 0x4a / 255, 0x39 / 255],
+    cssVar: "--color-riesgo-bajo",
+    bordeVar: "--color-oro",
+    claro: [0x5e / 255, 0x7a / 255, 0x62 / 255],
+    noche: [0x88 / 255, 0xae / 255, 0x8e / 255],
   },
   attention: {
-    cssVar: "--kt-attention",
-    bordeVar: "--kt-attention-border",
-    noche: [0xd9 / 255, 0xb2 / 255, 0x6a / 255],
-    claro: [0x7a / 255, 0x54 / 255, 0x10 / 255],
+    cssVar: "--color-oro",
+    bordeVar: "--color-riesgo-medio",
+    claro: [0xa8 / 255, 0x87 / 255, 0x4a / 255],
+    noche: [0xc8 / 255, 0xa6 / 255, 0x66 / 255],
   },
   danger: {
-    cssVar: "--kt-danger",
-    bordeVar: "--kt-danger-border",
-    noche: [0xe5 / 255, 0x92 / 255, 0x8a / 255],
-    claro: [0x8f / 255, 0x2f / 255, 0x27 / 255],
+    cssVar: "--color-riesgo-alto",
+    bordeVar: "--color-riesgo-alto",
+    claro: [0x7a / 255, 0x2e / 255, 0x2e / 255],
+    noche: [0xd6 / 255, 0x7f / 255, 0x7f / 255],
   },
   info: {
-    cssVar: "--kt-info",
-    bordeVar: "--kt-info-border",
-    noche: [0x93 / 255, 0xb9 / 255, 0xd2 / 255],
-    claro: [0x2d / 255, 0x56 / 255, 0x70 / 255],
+    cssVar: "--color-azul-tinta",
+    bordeVar: "--color-azul-tinta",
+    claro: [0x2f / 255, 0x3e / 255, 0x55 / 255],
+    noche: [0x93 / 255, 0xac / 255, 0xc9 / 255],
   },
 };
 
 export function esTemaClaro(): boolean {
-  if (typeof document === "undefined") return false;
-  return document.documentElement.getAttribute("data-theme") === "claro";
+  if (typeof document === "undefined") return true;
+  return document.documentElement.getAttribute("data-theme") !== "noche";
 }
 
 function parsearColorCss(valor: string): RgbNormalizado | null {
@@ -119,24 +119,24 @@ export function leerPaletaFondo(): {
   const claro = esTemaClaro();
   return {
     principal: leerTokenRgb(
-      "--kt-savings",
-      claro ? TONOS_FX.savings.claro : TONOS_FX.savings.noche,
+      "--color-oro",
+      claro ? [0xa8 / 255, 0x87 / 255, 0x4a / 255] : [0xc8 / 255, 0xa6 / 255, 0x66 / 255],
     ),
     secundario: leerTokenRgb(
-      "--kt-blob-1",
-      claro ? [0x2b / 255, 0x4a / 255, 0x3c / 255] : [0x1d / 255, 0x3a / 255, 0x2e / 255],
+      "--color-linea",
+      claro ? [0xe2 / 255, 0xd9 / 255, 0xc8 / 255] : [0x31 / 255, 0x2b / 255, 0x23 / 255],
     ),
     reticula: leerTokenRgb(
-      "--kt-border-strong",
-      claro ? [0xc9 / 255, 0xcf / 255, 0xcc / 255] : [0x3a / 255, 0x42 / 255, 0x3e / 255],
+      "--color-linea",
+      claro ? [0xe2 / 255, 0xd9 / 255, 0xc8 / 255] : [0x31 / 255, 0x2b / 255, 0x23 / 255],
     ),
     claro,
   };
 }
 
 /**
- * Observa cambios de `data-theme` en `<html>` para actualizar colores de shaders
- * al instante cuando el usuario alterna entre modo noche y modo claro.
+ * Observa cambios de `data-theme` en `<html>` para actualizar colores
+ * al instante cuando el usuario alterna entre tema claro (marfil) y noche.
  */
 export function useRevisionTema(): number {
   const [revision, setRevision] = useState(0);

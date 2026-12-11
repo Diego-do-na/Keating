@@ -12,16 +12,16 @@ export interface GlassCardProps extends HTMLAttributes<HTMLElement> {
 }
 
 const VARIANT_CLASSES: Record<GlassCardVariant, string> = {
-  glass: "glass",
-  "glass-pop": "glass-pop",
-  solida: "bg-surface border border-borde rounded-kt shadow-[var(--kt-shadow-sm)]",
-  "sólida": "bg-surface border border-borde rounded-kt shadow-[var(--kt-shadow-sm)]",
+  glass: "bg-papel border border-linea rounded-kt shadow-[var(--papel-sombra)]",
+  "glass-pop": "bg-papel border border-linea rounded-kt-lg shadow-[var(--papel-elevado)]",
+  solida: "bg-marfil/70 border border-linea rounded-kt",
+  "sólida": "bg-marfil/70 border border-linea rounded-kt",
 };
 
 const PADDING_CLASSES: Record<GlassCardPadding, string> = {
   none: "",
-  sm: "p-3",
-  md: "p-4",
+  sm: "p-3.5",
+  md: "p-5",
   lg: "p-6",
 };
 

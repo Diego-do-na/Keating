@@ -39,7 +39,6 @@ export function SelectorRol({
     value && !esRolPredefinido(value) ? value : "",
   );
 
-  // Si un agente externo o preset actualiza value hacia otro rol libre, reflejarlo.
   const valorCampoLibre =
     campoLibre !== ""
       ? campoLibre
@@ -68,8 +67,8 @@ export function SelectorRol({
     <div className={compacto ? "flex flex-col gap-3" : "flex flex-col gap-3.5"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <span className="label">Tu rol en el contrato</span>
-          <p className="m-0 text-kt-sm text-secundario">
+          <span className="text-[13px] font-medium text-tinta">Tu rol en el contrato</span>
+          <p className="m-0 text-kt-sm text-tinta-suave">
             La contraparte atacará las cláusulas desde el lado opuesto al que elijas.
           </p>
         </div>
@@ -77,7 +76,7 @@ export function SelectorRol({
         {rolTrimmed ? (
           <Pill tone="savings">{rolTrimmed}</Pill>
         ) : (
-          <span className="font-mono text-[11px] text-muted uppercase tracking-[0.06em]">
+          <span className="text-[12px] text-tinta-suave">
             Sin elegir
           </span>
         )}
@@ -105,14 +104,14 @@ export function SelectorRol({
             onChange={(e) => manejarCambioLibre(e.target.value)}
             placeholder="Otro rol (ej. Franquiciatario, Comprador…)"
             maxLength={60}
-            className="w-full min-h-[36px] px-3 py-1.5 rounded-kt-sm bg-surface border border-borde-fuerte text-kt-sm text-texto placeholder:text-muted transition-colors hover:border-savings-border focus:border-savings disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full min-h-[36px] px-3 py-1.5 rounded-kt-sm bg-papel border border-linea text-kt-sm text-tinta placeholder:text-tinta-suave/70 transition-colors hover:border-oro/65 focus:border-oro disabled:opacity-50 disabled:cursor-not-allowed"
           />
           {valorCampoLibre && !disabled && (
             <button
               type="button"
               onClick={() => manejarCambioLibre("")}
               aria-label="Limpiar rol personalizado"
-              className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-kt-sm border border-borde bg-surface text-secundario hover:text-texto hover:bg-surface-muted transition-colors"
+              className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-kt-sm border border-linea bg-papel text-tinta-suave hover:text-tinta hover:bg-marfil transition-colors"
             >
               <svg
                 width="14"

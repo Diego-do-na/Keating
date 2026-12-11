@@ -25,7 +25,7 @@ export function EstadoError({
       padding="lg"
       animate
       role="alert"
-      className="border-danger-border flex flex-col gap-5"
+      className="border-riesgo-alto/40 border-t-2 border-t-riesgo-alto flex flex-col gap-5"
     >
       <AgentPresence
         state="error"
@@ -34,13 +34,13 @@ export function EstadoError({
         phrase="Se detuvo al leer el documento"
       />
 
-      <div className="rounded-kt bg-danger-soft border border-danger-border px-4 py-3.5 flex flex-col gap-1.5">
-        <h2 className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-danger-text">
+      <div className="rounded-kt bg-riesgo-alto/8 border border-riesgo-alto/30 px-4 py-3.5 flex flex-col gap-1.5">
+        <h2 className="m-0 font-serif text-[20px] font-semibold text-riesgo-alto">
           No se pudo procesar el contrato
           {nombreArchivo ? ` (${nombreArchivo})` : ""}
         </h2>
-        <p className="m-0 text-kt-base text-texto leading-relaxed">{mensaje}</p>
-        <p className="m-0 text-kt-sm text-secundario">
+        <p className="m-0 text-kt-base text-tinta leading-relaxed">{mensaje}</p>
+        <p className="m-0 text-kt-sm text-tinta-suave">
           No se guardó ningún archivo incompleto ni se envió información fuera de tu computadora.
           Puedes reintentar o elegir otro PDF o archivo .txt con texto seleccionable.
         </p>
@@ -51,7 +51,6 @@ export function EstadoError({
           variant="primario"
           size="md"
           onClick={onReintentar}
-          className="!text-inverso"
         >
           Reintentar
         </Button>

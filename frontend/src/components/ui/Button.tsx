@@ -14,19 +14,19 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primario:
-    "bg-savings text-inverso border-transparent enabled:hover:bg-savings-hover",
+    "bg-tinta text-inverso border-tinta enabled:hover:opacity-90",
   secundario:
-    "bg-surface text-texto border-borde-fuerte enabled:hover:bg-surface-muted",
+    "bg-papel text-tinta border-linea enabled:hover:border-oro/70 enabled:hover:bg-marfil",
   peligro:
-    "bg-danger text-inverso border-transparent enabled:hover:bg-danger-hover",
+    "bg-riesgo-alto text-inverso border-transparent enabled:hover:opacity-90",
   fantasma:
-    "bg-transparent text-secundario border-transparent enabled:hover:bg-surface-muted enabled:hover:text-texto",
+    "bg-transparent text-tinta-suave border-transparent enabled:hover:bg-marfil enabled:hover:text-tinta",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "min-h-[32px] px-3 text-kt-sm",
   md: "min-h-[38px] px-4 text-kt-base",
-  lg: "min-h-[44px] px-5 text-kt-base",
+  lg: "min-h-[42px] px-5 text-kt-base",
 };
 
 export function Button({
@@ -51,10 +51,10 @@ export function Button({
       aria-busy={loading || undefined}
       title={resolvedTitle}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-kt-sm border font-semibold leading-none select-none",
+        "inline-flex items-center justify-center gap-2 rounded-kt-sm border font-medium leading-none select-none",
         "transition-[background-color,color,border-color,transform,opacity] duration-150",
-        "enabled:hover:-translate-y-[1px] enabled:active:translate-y-[1px] enabled:active:scale-[0.98]",
-        "disabled:opacity-50 disabled:cursor-not-allowed",
+        "enabled:hover:-translate-y-[0.5px] enabled:active:translate-y-[0.5px]",
+        "disabled:opacity-45 disabled:cursor-not-allowed",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

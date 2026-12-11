@@ -44,6 +44,11 @@ export function AnimatedNumber({
       return;
     }
 
+    if (value === 0 && !yaAnimoRef.current) {
+      setMostrado(0);
+      return;
+    }
+
     if (yaAnimoRef.current) {
       setMostrado(value);
       return;

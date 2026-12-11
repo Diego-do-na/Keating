@@ -52,29 +52,31 @@ export function ZonaCarga({
   };
 
   return (
-    <GlassCard variant="glass" padding="lg" animate className="flex flex-col gap-6">
-      {/* Presencia idle grande + invitación */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-3">
-          <AgentPresence
-            state="idle"
-            size="lg"
-            name="Contraparte"
-            phrase="En reposo · lista para revisar tus cláusulas"
-          />
-          <div>
-            <h2 className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight">
-              Sube el contrato que vas a negociar
-            </h2>
-            <p className="mt-1.5 mb-0 text-kt-base text-secundario max-w-[60ch]">
-              Keating detecta y numera cada cláusula para que tu contraparte señale trampas,
-              riesgos ocultos y puntos débiles antes de firmar.
-            </p>
-          </div>
+    <GlassCard
+      variant="glass"
+      padding="lg"
+      animate
+      className="border-t-2 border-t-oro flex flex-col gap-6"
+    >
+      <div className="flex flex-col gap-3">
+        <AgentPresence
+          state="idle"
+          size="md"
+          name="Contraparte"
+          phrase="En reposo · lista para revisar tus cláusulas"
+        />
+        <div>
+          <h2 className="m-0 font-serif text-[24px] font-semibold tracking-[-0.015em] text-tinta leading-tight">
+            Sube el contrato que vas a negociar
+          </h2>
+          <p className="mt-1.5 mb-0 text-kt-base text-tinta-suave max-w-[62ch]">
+            Keating detecta y numera cada cláusula para que la contraparte señale trampas,
+            riesgos ocultos y puntos débiles antes de firmar.
+          </p>
         </div>
       </div>
 
-      {/* Zona de arrastre con borde punteado savings */}
+      {/* Zona de carga en papelería con borde discontinuo dorado */}
       <div
         role="button"
         tabIndex={0}
@@ -87,10 +89,10 @@ export function ZonaCarga({
         onDrop={manejarDrop}
         className={[
           "group relative flex flex-col items-center justify-center text-center gap-4",
-          "rounded-kt border-2 border-dashed px-6 py-10 transition-colors cursor-pointer",
+          "rounded-kt border border-dashed px-6 py-10 transition-colors cursor-pointer",
           arrastrando
-            ? "border-savings bg-savings-soft"
-            : "border-savings bg-surface hover:bg-savings-soft/50",
+            ? "border-oro bg-oro/10"
+            : "border-oro/65 bg-marfil/65 hover:border-oro hover:bg-marfil",
         ].join(" ")}
       >
         <input
@@ -106,7 +108,7 @@ export function ZonaCarga({
         />
 
         <div
-          className="inline-flex items-center justify-center w-12 h-12 rounded-kt bg-savings-soft border border-savings-border text-savings-text"
+          className="inline-flex items-center justify-center w-12 h-12 rounded-kt bg-papel border border-oro/45 text-oro"
           aria-hidden="true"
         >
           <svg
@@ -115,7 +117,7 @@ export function ZonaCarga({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.7"
+            strokeWidth="1.65"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -127,15 +129,15 @@ export function ZonaCarga({
         </div>
 
         <div className="flex flex-col gap-1">
-          <p className="m-0 text-kt-base font-semibold text-texto">
+          <p className="m-0 text-kt-base font-medium text-tinta">
             {arrastrando
               ? "Suelta el archivo para comenzar la lectura"
               : "Arrastra y suelta tu contrato aquí"}
           </p>
-          <p className="m-0 text-kt-sm text-secundario">
+          <p className="m-0 text-kt-sm text-tinta-suave">
             Formatos compatibles:{" "}
-            <span className="font-mono text-texto">.pdf</span> o{" "}
-            <span className="font-mono text-texto">.txt</span> · hasta{" "}
+            <span className="font-mono text-tinta">.pdf</span> o{" "}
+            <span className="font-mono text-tinta">.txt</span> · hasta{" "}
             <span className="font-mono">{MAX_ARCHIVO_MB} MB</span>
           </p>
         </div>
@@ -149,7 +151,6 @@ export function ZonaCarga({
             size="md"
             loading={cargando}
             onClick={abrirSelector}
-            className="!text-inverso"
           >
             Subir contrato
           </Button>
@@ -164,11 +165,11 @@ export function ZonaCarga({
         </div>
       </div>
 
-      {/* Nota de privacidad con candado */}
-      <div className="flex items-center gap-2.5 rounded-kt-sm bg-surface-muted border border-borde px-3.5 py-2.5 text-kt-sm text-secundario">
+      {/* Nota de privacidad */}
+      <div className="flex items-center gap-2.5 rounded-kt-sm bg-marfil/70 border border-linea px-3.5 py-2.5 text-kt-sm text-tinta-suave">
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -176,14 +177,14 @@ export function ZonaCarga({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="shrink-0 text-savings-text"
+          className="shrink-0 text-oro"
         >
           <rect x="5" y="11" width="14" height="10" rx="2" />
           <path d="M8 11V7a4 4 0 0 1 8 0v4" />
         </svg>
         <span>
-          <strong className="font-semibold text-texto">Privacidad local:</strong> tu contrato se
-          procesa 100% en esta computadora con Qwen local y nunca sale de tu equipo.
+          <strong className="font-medium text-tinta">Secreto profesional:</strong> tu contrato se
+          procesa por completo en esta computadora y nunca sale de tu equipo.
         </span>
       </div>
     </GlassCard>

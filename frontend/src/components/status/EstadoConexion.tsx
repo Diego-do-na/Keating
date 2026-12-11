@@ -14,11 +14,31 @@ export interface EstadoConexionProps {
   className?: string;
 }
 
+function IconoEscudo({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8-4-1.6-7-5.3-7-9.8V6l7-3Z" />
+      <path d="M9.5 12l1.8 1.8 3.4-3.6" />
+    </svg>
+  );
+}
+
 /**
- * Chip discreto del estado de la red.
- * Sin internet: "Sin internet, Keating sigue funcionando" en tono de
- * ahorro (savings) con punto vivo. Con internet: "En línea" en tono
- * apagado. Todo Keating corre en local, así que la app sigue funcionando.
+ * Sello de privacidad en la barra superior.
+ * - Sin conexión (`navigator.onLine === false`): "Sin conexión, todo en local"
+ * - Con red (`navigator.onLine === true`): "Funciona sin internet"
+ * Cambia en vivo ante los eventos `online` y `offline` del navegador.
  */
 export function EstadoConexion({ className = "" }: EstadoConexionProps) {
   const [enLinea, setEnLinea] = useState(enLineaInicial);
@@ -35,19 +55,21 @@ export function EstadoConexion({ className = "" }: EstadoConexionProps) {
     };
   }, []);
 
-  if (enLinea) {
+  if (!enLinea) {
     return (
       <span
         role="status"
         aria-live="polite"
-        data-en-linea=""
-        className={`glass-control inline-flex items-center gap-2 min-h-[32px] px-3 text-[12px] leading-none text-muted ${className}`}
+        data-estado="offline"
+        className={`inline-flex items-center gap-2 min-h-[30px] px-3 rounded-[4px] border border-riesgo-bajo/45 bg-riesgo-bajo/12 text-[12px] font-medium leading-none text-riesgo-bajo transition-colors duration-200 ${className}`}
       >
         <span
           aria-hidden="true"
-          className="w-2 h-2 rounded-full shrink-0 bg-borde-fuerte"
+          className="w-2 h-2 rounded-full shrink-0 bg-riesgo-bajo"
+          style={{ animation: "kt-led 2s ease-out infinite" }}
         />
-        <span>En línea</span>
+        <IconoEscudo />
+        <span>Sin conexión, todo en local</span>
       </span>
     );
   }
@@ -56,14 +78,12 @@ export function EstadoConexion({ className = "" }: EstadoConexionProps) {
     <span
       role="status"
       aria-live="polite"
-      className={`glass-control inline-flex items-center gap-2 min-h-[32px] px-3 text-[12px] leading-none bg-savings-soft border-savings-border text-savings-text ${className}`}
+      data-en-linea=""
+      data-estado="online"
+      className={`inline-flex items-center gap-1.5 min-h-[30px] px-3 rounded-[4px] border border-linea bg-papel text-[12px] leading-none text-tinta-suave transition-colors duration-200 ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className="w-2 h-2 rounded-full shrink-0 bg-savings"
-        style={{ animation: "kt-led 2s ease-out infinite" }}
-      />
-      <span>Sin internet, Keating sigue funcionando</span>
+      <IconoEscudo className="text-oro" />
+      <span>Funciona sin internet</span>
     </span>
   );
 }

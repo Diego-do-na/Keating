@@ -155,9 +155,9 @@ export function formatearErrorCarga(error: unknown): string {
   return raw;
 }
 
-/** Formatea número de cláusula como "CL. 01". */
+/** Formatea número de cláusula como "Cl. 01". */
 export function formatoClausulaId(n: number): string {
-  return `CL. ${String(n).padStart(2, "0")}`;
+  return `Cl. ${String(n).padStart(2, "0")}`;
 }
 
 /** Limpia el extracto quitando el título repetido al inicio del texto si aplica. */

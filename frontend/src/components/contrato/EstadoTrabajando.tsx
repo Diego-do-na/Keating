@@ -25,23 +25,22 @@ export function EstadoTrabajando({
         animate
         className="relative overflow-hidden flex flex-col gap-5"
       >
-        <FxEscaneo activo tono="savings" opacidad={0.5} />
+        <FxEscaneo activo tono="attention" opacidad={0.7} />
         <div className="relative z-[1] flex flex-wrap items-center justify-between gap-4">
           <AgentPresence
             state="working"
             size="lg"
             name="Contraparte"
-            phrase="Leyendo cláusulas"
+            phrase="Leyendo cláusulas en local"
           />
           <div className="flex flex-col items-start sm:items-end gap-0.5">
-            <span className="label">Documento en lectura</span>
-            <span className="font-mono text-kt-sm text-texto break-all">
+            <span className="text-[12px] text-tinta-suave">Documento en lectura</span>
+            <span className="font-mono text-kt-sm text-tinta break-all">
               {nombreArchivo}
             </span>
           </div>
         </div>
 
-        {/* Lista de pasos en vivo (§10) */}
         <ol className="relative z-[1] m-0 p-0 list-none flex flex-col gap-2">
           {PASOS_LECTURA.map((paso, idx) => {
             const completado = idx < pasoActual;
@@ -51,18 +50,18 @@ export function EstadoTrabajando({
               <li
                 key={paso}
                 className={[
-                  "flex items-center gap-3 rounded-kt-sm px-3 py-2.5 border transition-colors",
+                  "flex items-center gap-3 rounded-kt-sm px-3.5 py-2.5 border transition-colors",
                   activo
-                    ? "bg-surface border-savings-border text-texto"
+                    ? "bg-marfil border-oro/60 text-tinta"
                     : completado
-                      ? "bg-surface/60 border-borde text-secundario"
-                      : "bg-transparent border-transparent text-muted",
+                      ? "bg-papel border-linea text-tinta-suave"
+                      : "bg-transparent border-transparent text-tinta-suave/65",
                 ].join(" ")}
               >
                 {completado ? (
                   <span
                     aria-hidden="true"
-                    className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-savings-soft border border-savings-border text-savings-text font-mono text-[11px] font-semibold shrink-0"
+                    className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-riesgo-bajo/12 border border-riesgo-bajo/40 text-riesgo-bajo font-mono text-[11px] font-semibold shrink-0"
                   >
                     ✓
                   </span>
@@ -79,23 +78,23 @@ export function EstadoTrabajando({
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="inline-block w-2 h-2 mx-1.5 rounded-full bg-borde-fuerte shrink-0"
+                    className="inline-block w-2 h-2 mx-1.5 rounded-full bg-linea shrink-0"
                   />
                 )}
 
                 <span
                   className={
                     activo
-                      ? "text-kt-base font-medium text-texto"
+                      ? "text-kt-base font-medium text-tinta"
                       : completado
-                        ? "text-kt-sm text-secundario"
-                        : "text-kt-sm text-muted"
+                        ? "text-kt-sm text-tinta-suave"
+                        : "text-kt-sm text-tinta-suave/70"
                   }
                 >
                   {paso}
                 </span>
 
-                <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.06em]">
+                <span className="ml-auto text-[12px] text-tinta-suave">
                   {completado ? "Hecho" : activo ? "En curso" : "Pendiente"}
                 </span>
               </li>
@@ -104,23 +103,14 @@ export function EstadoTrabajando({
         </ol>
       </GlassCard>
 
-      {/* Esqueletos de tarjetas KPI y tabla de cláusulas */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3" aria-hidden="true">
-        <GlassCard variant="glass" padding="md" className="min-h-[118px] flex flex-col justify-between">
-          <Skeleton width="55%" height={12} rounded="sm" />
-          <Skeleton width="35%" height={34} rounded="sm" />
-          <Skeleton width="75%" height={12} rounded="sm" />
-        </GlassCard>
-        <GlassCard variant="glass" padding="md" className="min-h-[118px] flex flex-col justify-between">
-          <Skeleton width="48%" height={12} rounded="sm" />
-          <Skeleton width="62%" height={26} rounded="sm" />
-          <Skeleton width="70%" height={12} rounded="sm" />
-        </GlassCard>
-        <GlassCard variant="glass" padding="md" className="min-h-[118px] flex flex-col justify-between">
-          <Skeleton width="52%" height={12} rounded="sm" />
-          <Skeleton width="44%" height={26} rounded="sm" />
-          <Skeleton width="60%" height={12} rounded="sm" />
-        </GlassCard>
+        {[0, 1, 2].map((i) => (
+          <GlassCard key={i} variant="glass" padding="md" className="min-h-[116px] flex flex-col justify-between">
+            <Skeleton width="52%" height={12} rounded="sm" />
+            <Skeleton width="38%" height={30} rounded="sm" />
+            <Skeleton width="70%" height={12} rounded="sm" />
+          </GlassCard>
+        ))}
       </div>
 
       <GlassCard variant="glass" padding="md" className="flex flex-col gap-3" aria-hidden="true">
@@ -128,7 +118,7 @@ export function EstadoTrabajando({
         {[0, 1, 2, 3].map((row) => (
           <div
             key={row}
-            className="flex items-center gap-4 py-2.5 border-t border-borde"
+            className="flex items-center gap-4 py-2.5 border-t border-linea"
           >
             <Skeleton width={56} height={14} rounded="sm" />
             <Skeleton width="24%" height={14} rounded="sm" />

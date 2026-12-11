@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { Agente } from "../../api/types";
 import { FxPulso, type FxTono } from "../../fx";
 import {
@@ -19,30 +19,35 @@ export interface SalaJuicioProps {
   huboError: boolean;
 }
 
-interface ColumnaConfig {
+interface BancaConfig {
   agente: Agente;
   nombre: string;
+  cargo: string;
   subtituloVacio: string;
   esJuez?: boolean;
 }
 
-const COLUMNAS: readonly ColumnaConfig[] = [
+const BANCA_JUEZ: BancaConfig = {
+  agente: "juez",
+  nombre: "Juez",
+  cargo: "Estrado del tribunal",
+  subtituloVacio:
+    "El cierre del tribunal y la valoración de las cláusulas aparecerán en vivo al concluir los alegatos.",
+  esJuez: true,
+};
+
+const BANCAS_PARTES: readonly BancaConfig[] = [
   {
     agente: "actor",
     nombre: "Actor",
+    cargo: "Parte actora",
     subtituloVacio:
-      "Los alegatos de la parte actora aparecerán aquí en vivo al iniciar el juicio.",
-  },
-  {
-    agente: "juez",
-    nombre: "Juez",
-    subtituloVacio:
-      "El cierre del tribunal y la valoración de las cláusulas aparecerán al concluir el debate.",
-    esJuez: true,
+      "Los alegatos de la parte actora aparecerán aquí en vivo al iniciar la audiencia.",
   },
   {
     agente: "demandado",
     nombre: "Demandado",
+    cargo: "Parte demandada",
     subtituloVacio:
       "La contestación y defensas de la parte demandada aparecerán aquí en vivo.",
   },
@@ -72,22 +77,42 @@ function calcularFraseAgente(
   if (estado === "working") {
     if (agente === "actor") return "Exponiendo demanda…";
     if (agente === "demandado") return "Exponiendo defensa…";
-    return "Valorando el debate…";
+    return "Deliberando y valorando el debate…";
   }
-  if (estado === "done") return "Veredicto emitido";
+  if (estado === "done") return "Sentencia emitida";
   if (estado === "error") return "Intervención interrumpida";
   if (tieneTexto) {
-    if (agente === "juez") return "Cierre registrado";
+    if (agente === "juez") return "Valoración registrada";
     return "Intervención registrada";
   }
   if (enCurso) {
-    return agente === "juez" ? "Escuchando a las partes" : "Esperando turno";
+    return agente === "juez" ? "Escuchando a las partes" : "En espera de turno";
   }
   return agente === "juez" ? "En espera de audiencia" : "En reposo";
 }
 
-interface ColumnaAgenteProps {
-  config: ColumnaConfig;
+function tonoPulsoAgente(esJuez: boolean | undefined, esLadoUsuario: boolean): FxTono {
+  if (esJuez) return "attention";
+  if (esLadoUsuario) return "savings";
+  return "info";
+}
+
+const HALO_VAR: Record<FxTono, string> = {
+  attention: "var(--color-oro)",
+  savings: "var(--color-riesgo-bajo)",
+  info: "var(--color-azul-tinta)",
+  danger: "var(--color-riesgo-alto)",
+};
+
+const BORDE_ACTIVO: Record<FxTono, string> = {
+  attention: "!border-oro",
+  savings: "!border-riesgo-bajo",
+  info: "!border-azul-tinta",
+  danger: "!border-riesgo-alto",
+};
+
+interface BancaAgenteProps {
+  config: BancaConfig;
   orden: number;
   turnos: string[];
   estado: AgentState;
@@ -97,20 +122,7 @@ interface ColumnaAgenteProps {
   enCurso: boolean;
 }
 
-function tonoPulsoAgente(esJuez: boolean | undefined, esLadoUsuario: boolean): FxTono {
-  if (esJuez) return "attention";
-  if (esLadoUsuario) return "savings";
-  return "info";
-}
-
-const BORDE_ACTIVO: Record<FxTono, string> = {
-  savings: "!border-savings-border",
-  attention: "!border-attention-border",
-  info: "!border-info-border",
-  danger: "!border-danger-border",
-};
-
-function ColumnaAgente({
+function BancaAgente({
   config,
   orden,
   turnos,
@@ -119,7 +131,7 @@ function ColumnaAgente({
   esLadoUsuario,
   esHablante,
   enCurso,
-}: ColumnaAgenteProps) {
+}: BancaAgenteProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textoCombinado = turnos.join("");
   const tieneTexto = textoCombinado.trim().length > 0;
@@ -130,6 +142,11 @@ function ColumnaAgente({
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [esHablante, textoCombinado]);
 
+  const estiloTarjeta: CSSProperties = {
+    animationDelay: `${orden * 50}ms`,
+    ...(esHablante ? { ["--halo-color" as string]: HALO_VAR[tonoPulso] } : {}),
+  };
+
   return (
     <GlassCard
       variant="glass"
@@ -137,46 +154,62 @@ function ColumnaAgente({
       animate
       as="article"
       aria-label={`Intervenciones de ${config.nombre}`}
-      style={{ animationDelay: `${orden * 50}ms` }}
+      data-hablando={esHablante ? "true" : undefined}
+      style={estiloTarjeta}
       className={[
-        "relative overflow-hidden flex flex-col gap-3 transition-[border-color,box-shadow] duration-200",
-        config.esJuez
-          ? "lg:min-h-[380px] border-borde-fuerte"
-          : "lg:my-4 lg:min-h-[320px]",
-        esHablante ? BORDE_ACTIVO[tonoPulso] : "",
-        estado === "done" && config.esJuez ? "!border-savings-border" : "",
+        "relative overflow-hidden flex flex-col gap-3.5 transition-[border-color,box-shadow] duration-200",
+        config.esJuez ? "border-t-2 border-t-oro" : "",
+        esHablante ? `kt-halo-activo ${BORDE_ACTIVO[tonoPulso]}` : "",
+        estado === "done" && config.esJuez ? "!border-riesgo-bajo/60" : "",
       ].join(" ")}
     >
-      <FxPulso activo={esHablante} tono={tonoPulso} intensidad={0.72} />
+      <FxPulso activo={esHablante} tono={tonoPulso} intensidad={0.68} />
 
-      {/* Cabecera de la columna */}
-      <div className="relative z-[1] flex items-start justify-between gap-2 pb-2.5 border-b border-borde">
-        <AgentPresence
-          state={estado}
-          size="md"
-          name={config.nombre}
-          phrase={frase}
-          className="min-w-0"
-        />
+      {/* Cabecera de la banca / estrado */}
+      <div className="relative z-[1] flex items-start justify-between gap-3 pb-3 border-b border-linea">
+        <div className="flex flex-col gap-1 min-w-0">
+          <div className="flex items-center gap-2">
+            {config.esJuez && (
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="text-oro shrink-0"
+              >
+                <path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z" />
+              </svg>
+            )}
+            <span className="text-[12px] font-medium text-oro">{config.cargo}</span>
+          </div>
+          <AgentPresence
+            state={estado}
+            size="md"
+            name={config.nombre}
+            phrase={frase}
+            className="min-w-0"
+          />
+        </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {config.esJuez && (
-            <span className="label px-1.5 py-0.5 rounded-[3px] bg-surface-muted border border-borde">
-              Tribunal
-            </span>
-          )}
+          {esHablante && <Pill tone="attention">En uso de la voz</Pill>}
           {esLadoUsuario && <Pill tone="savings">Tu lado</Pill>}
         </div>
       </div>
 
-      {/* Cuerpo sólido (máx. 2 niveles de vidrio: superficie sólida dentro de GlassCard) */}
+      {/* Hoja de transcripción en vivo */}
       <div
         ref={scrollRef}
         className={[
-          "relative z-[1] flex-1 rounded-kt-sm bg-surface border border-borde px-3.5 py-3 overflow-y-auto",
+          "relative z-[1] flex-1 rounded-kt-sm bg-marfil/60 border border-linea px-4 py-3.5 overflow-y-auto",
           config.esJuez
-            ? "min-h-[210px] max-h-[360px]"
-            : "min-h-[175px] max-h-[310px]",
+            ? "min-h-[150px] max-h-[280px]"
+            : "min-h-[190px] max-h-[320px]",
         ].join(" ")}
       >
         {tieneTexto ? (
@@ -187,15 +220,15 @@ function ColumnaAgente({
                 <div
                   key={idx}
                   className={
-                    idx > 0 ? "pt-2.5 border-t border-borde/70" : undefined
+                    idx > 0 ? "pt-3 border-t border-linea" : undefined
                   }
                 >
                   {turnos.length > 1 && (
-                    <span className="label block mb-1">
-                      Ronda {String(idx + 1).padStart(2, "0")}
+                    <span className="text-[12px] font-medium text-oro block mb-1">
+                      Ronda {idx + 1}
                     </span>
                   )}
-                  <p className="m-0 text-kt-base text-texto leading-relaxed whitespace-pre-wrap break-words">
+                  <p className="m-0 text-kt-base text-tinta leading-relaxed whitespace-pre-wrap break-words">
                     {texto}
                     {esHablante && esUltimo && (
                       <span
@@ -209,34 +242,33 @@ function ColumnaAgente({
             })}
           </div>
         ) : esHablante ? (
-          <p className="m-0 text-kt-sm text-secundario leading-relaxed">
+          <p className="m-0 text-kt-sm text-tinta-suave leading-relaxed">
             Iniciando intervención
             <span className="kt-juicio-cursor" aria-hidden="true" />
           </p>
         ) : enCurso ? (
           <div className="flex flex-col gap-2.5 py-1" aria-label="Esperando turno">
-            <Skeleton height={12} width="92%" rounded="sm" />
-            <Skeleton height={12} width="84%" rounded="sm" />
-            <Skeleton height={12} width="68%" rounded="sm" />
-            <Skeleton height={12} width="76%" rounded="sm" />
+            <Skeleton height={12} width="90%" rounded="sm" />
+            <Skeleton height={12} width="82%" rounded="sm" />
+            <Skeleton height={12} width="66%" rounded="sm" />
           </div>
         ) : (
-          <p className="m-0 text-kt-sm text-muted leading-relaxed">
+          <p className="m-0 text-kt-sm text-tinta-suave/80 leading-relaxed">
             {config.subtituloVacio}
           </p>
         )}
       </div>
 
-      {/* Pie discreto con conteo de turnos si ya participó */}
+      {/* Pie discreto con conteo de intervenciones */}
       {tieneTexto && (
-        <div className="relative z-[1] flex items-center justify-between text-[11px] font-mono text-muted">
-          <span>
+        <div className="relative z-[1] flex items-center justify-between text-[12px] text-tinta-suave">
+          <span className="font-mono text-[11.5px]">
             {turnos.length === 1
               ? "1 intervención"
               : `${turnos.length} intervenciones`}
           </span>
           {esHablante && (
-            <span className="text-savings-text font-medium">EN VIVO</span>
+            <span className="text-oro font-medium">Transcribiendo en vivo</span>
           )}
         </div>
       )}
@@ -252,63 +284,93 @@ export function SalaJuicio({
   tieneVeredicto,
   huboError,
 }: SalaJuicioProps) {
+  const turnosJuez = transcripcion.juez;
+  const tieneTextoJuez = turnosJuez.some((t) => t.trim().length > 0);
+  const estadoJuez = calcularEstadoAgente(
+    "juez",
+    agenteActivo,
+    enCurso,
+    tieneVeredicto,
+    huboError,
+  );
+  const fraseJuez = calcularFraseAgente("juez", estadoJuez, tieneTextoJuez, enCurso);
+  const juezHablando = enCurso && agenteActivo === "juez";
+
   return (
-    <section aria-labelledby="sala-titulo" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section aria-labelledby="sala-titulo" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <span className="label">SALA DE AUDIENCIA</span>
+          <span className="text-[12px] font-medium text-oro">Sala de audiencia</span>
           <h2
             id="sala-titulo"
-            className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-texto"
+            className="m-0 font-serif text-[23px] font-semibold tracking-[-0.01em] text-tinta"
           >
             Debate en vivo
           </h2>
         </div>
 
-        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
+        <span className="text-[12.5px] text-tinta-suave">
           {enCurso
-            ? "Streaming local en curso"
+            ? "Audiencia en curso en modo local"
             : tieneVeredicto
               ? "Audiencia concluida"
-              : "Sala lista"}
+              : "Sala lista para abrir audiencia"}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.14fr_1fr] lg:items-stretch">
-        {COLUMNAS.map((col, idx) => {
-          const turnos = transcripcion[col.agente];
-          const tieneTexto = turnos.some((t) => t.trim().length > 0);
-          const estado = calcularEstadoAgente(
-            col.agente,
-            agenteActivo,
-            enCurso,
-            tieneVeredicto,
-            huboError,
-          );
-          const frase = calcularFraseAgente(
-            col.agente,
-            estado,
-            tieneTexto,
-            enCurso,
-          );
-          const esLadoUsuario =
-            !col.esJuez && col.agente === ladoUsuario;
-          const esHablante = enCurso && agenteActivo === col.agente;
+      {/* Jerarquía de juzgado: Juez arriba al centro en estrado, Actor y Demandado a los lados */}
+      <div className="flex flex-col">
+        <div className="w-full max-w-[760px] mx-auto">
+          <BancaAgente
+            config={BANCA_JUEZ}
+            orden={0}
+            turnos={turnosJuez}
+            estado={estadoJuez}
+            frase={fraseJuez}
+            esLadoUsuario={false}
+            esHablante={juezHablando}
+            enCurso={enCurso}
+          />
+        </div>
 
-          return (
-            <ColumnaAgente
-              key={col.agente}
-              config={col}
-              orden={idx}
-              turnos={turnos}
-              estado={estado}
-              frase={frase}
-              esLadoUsuario={esLadoUsuario}
-              esHablante={esHablante}
-              enCurso={enCurso}
-            />
-          );
-        })}
+        <div className="kt-estrado-divisor hidden lg:flex" aria-hidden="true" />
+        <div className="h-4 lg:hidden" aria-hidden="true" />
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-stretch">
+          {BANCAS_PARTES.map((col, idx) => {
+            const turnos = transcripcion[col.agente];
+            const tieneTexto = turnos.some((t) => t.trim().length > 0);
+            const estado = calcularEstadoAgente(
+              col.agente,
+              agenteActivo,
+              enCurso,
+              tieneVeredicto,
+              huboError,
+            );
+            const frase = calcularFraseAgente(
+              col.agente,
+              estado,
+              tieneTexto,
+              enCurso,
+            );
+            const esLadoUsuario = col.agente === ladoUsuario;
+            const esHablante = enCurso && agenteActivo === col.agente;
+
+            return (
+              <BancaAgente
+                key={col.agente}
+                config={col}
+                orden={idx + 1}
+                turnos={turnos}
+                estado={estado}
+                frase={frase}
+                esLadoUsuario={esLadoUsuario}
+                esHablante={esHablante}
+                enCurso={enCurso}
+              />
+            );
+          })}
+        </div>
       </div>
     </section>
   );

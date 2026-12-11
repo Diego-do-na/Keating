@@ -20,32 +20,26 @@ export function Kpi({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 min-h-[118px] px-4 py-3.5",
-        hero
-          ? "rounded-kt border border-[rgba(255,255,255,0.18)] text-on-dark shadow-[var(--kt-shadow-md)]"
-          : "glass text-texto",
+        "flex flex-col gap-2 min-h-[116px] px-5 py-4 rounded-kt border bg-papel text-tinta shadow-[var(--papel-sombra)]",
+        hero ? "border-linea border-t-2 border-t-oro" : "border-linea",
         className,
       )}
-      style={
-        hero
-          ? {
-              background:
-                "linear-gradient(130deg, var(--kt-side-a), var(--kt-side-b) 70%, var(--kt-side-c))",
-              ...style,
-            }
-          : style
-      }
+      style={style}
       {...rest}
     >
-      <span className={cn("label", hero && "!text-on-dark-2")}>{label}</span>
-      <div className={cn("figure mt-auto", hero && "!text-[34px]")}>{figure}</div>
+      <span className="text-[12.5px] font-medium text-tinta-suave leading-snug">
+        {label}
+      </span>
+      <div
+        className={cn(
+          "figure mt-auto",
+          hero ? "text-[34px] text-tinta" : "text-[26px] text-tinta",
+        )}
+      >
+        {figure}
+      </div>
       {sub !== undefined && sub !== null && (
-        <span
-          className={cn(
-            "text-[12px] leading-snug",
-            hero ? "text-on-dark-2" : "text-secundario",
-          )}
-        >
+        <span className="text-[12px] leading-snug text-tinta-suave">
           {sub}
         </span>
       )}

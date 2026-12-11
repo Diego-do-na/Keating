@@ -12,7 +12,7 @@ export interface SegProps<T extends string = string> {
   value: T;
   onChange: (value: T) => void;
   ariaLabel?: string;
-  /** Usa superficie sólida (sin vidrio) cuando vive dentro de una tarjeta GlassCard. */
+  /** Conservado por compatibilidad: el control segmentado usa superficie sólida de papelería. */
   solid?: boolean;
   className?: string;
 }
@@ -22,7 +22,6 @@ export function Seg<T extends string = string>({
   value,
   onChange,
   ariaLabel,
-  solid = false,
   className,
 }: SegProps<T>) {
   return (
@@ -30,9 +29,7 @@ export function Seg<T extends string = string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        solid
-          ? "bg-surface-muted border border-borde rounded-kt-sm"
-          : "glass-control",
+        "bg-marfil border border-linea rounded-kt-sm",
         "inline-flex items-center p-[3px] gap-[2px]",
         className,
       )}
@@ -50,10 +47,10 @@ export function Seg<T extends string = string>({
             className={cn(
               "min-h-[28px] px-3 border-0 rounded-[3px] text-[12.5px] leading-none whitespace-nowrap",
               "transition-[background-color,color,box-shadow] duration-150",
-              "disabled:opacity-50 disabled:cursor-not-allowed",
+              "disabled:opacity-45 disabled:cursor-not-allowed",
               active
-                ? "bg-surface text-texto font-semibold shadow-[var(--kt-shadow-sm)]"
-                : "bg-transparent text-secundario hover:text-texto",
+                ? "bg-papel text-tinta font-semibold shadow-[0_1px_2px_rgba(28,26,23,0.08)]"
+                : "bg-transparent text-tinta-suave hover:text-tinta",
             )}
           >
             {opt.label}
