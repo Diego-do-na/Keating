@@ -4143,11 +4143,21 @@ tasks:
   - claude
   - agy
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T028
+  claimed_at: '2026-12-11T20:20:21+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 3.657
+    tier: standard
+    kind: frontend
+    reasons:
+    - frontend is a strength (+2.5)
+    - pinned to agy (+2.0)
+    - history on frontend (-0.3)
 - id: T029
   title: 'Recuperación: expansión de consultas jurídicas y evaluación de aciertos'
   description: 'El índice real ya existe (T019) pero 5 de 10 consultas de prueba salieron
