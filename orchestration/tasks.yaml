@@ -272,11 +272,11 @@ tasks:
   agents:
   - copilot
   kind: data
-  status: claimed
+  status: done
   owner: diego-copilot
   branch: task/T004
   claimed_at: '2026-12-11T18:07:47+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:14:09+00:00'
   agent: copilot
   route:
     mode: router
@@ -286,6 +286,77 @@ tasks:
     reasons:
     - unlocks 3 (+6.0)
     - pinned to copilot (+2.0)
+  handoff:
+    files:
+    - demo/TRAMPAS.md
+    - demo/arrendamiento_local.pdf
+    - demo/arrendamiento_local.txt
+    - demo/generar_pdfs.py
+    - demo/prestacion_servicios.pdf
+    - demo/prestacion_servicios.txt
+    commits:
+    - Agrega contratos ficticios demo y PDFs
+    notes: '# Handoff T004
+
+
+      Qué hice:
+
+      - Creé dos contratos ficticios mexicanos en `demo/*.txt`, con 13 y 14 cláusulas
+      respectivamente.
+
+      - Creé `demo/generar_pdfs.py`, que convierte ambos archivos con PyMuPDF y genera
+      los PDF con fines de demo.
+
+      - Creé `demo/TRAMPAS.md` con la ubicación exacta de las trampas y dos escenarios
+      listos para pegar.
+
+
+      Expuestos:
+
+      - Ejecutar `python demo/generar_pdfs.py` desde la raíz del repositorio.
+
+      - PDF disponibles: `demo/arrendamiento_local.pdf` y `demo/prestacion_servicios.pdf`.
+
+      - Los contratos mantienen encabezados `PRIMERA.`, `SEGUNDA.`, etc. para que
+      `backend/app/ingest.py` los reconozca.
+
+
+      Pendiente:
+
+      - Ninguno dentro del scope T004.
+
+
+      ## Lessons
+
+      - Ejecutar el generador desde la raíz permite que las rutas relativas resuelvan
+      `demo/` correctamente.
+
+      - El divisor existente reconoce los encabezados ordinales en las líneas iniciales;
+      mantener esa forma evita caer al respaldo por párrafos.'
+    card: "**INTERFACE CARD · T004 (contratos de ejemplo con trampas)**\n- **Provee:**\
+      \ `demo/arrendamiento_local.txt` (13 cláusulas) y `demo/prestacion_servicios.txt`\
+      \ (14 cláusulas), contratos mexicanos ficticios, con sus PDF committeados.\n\
+      - **Trampas:** ubicación exacta en `demo/TRAMPAS.md`, con dos escenarios de\
+      \ conflicto listos para pegar en el juicio.\n- **Generar PDF:** desde la raíz\
+      \ del repo, `python demo/generar_pdfs.py`. Produce `demo/arrendamiento_local.pdf`\
+      \ y `demo/prestacion_servicios.pdf`.\n- **API de `demo/generar_pdfs.py`** (PyMuPDF/fitz):\n\
+      \  - `DEMO = ...`, `CONTRATOS = ...` (constantes)\n  - `envolverse(texto: str,\
+      \ ancho: int=92) -> list[str]`\n  - `agregar_pagina(doc: fitz.Document, titulo:\
+      \ str) -> tuple[fitz.Page, float]`\n  - `generar(txt_nombre: str, pdf_nombre:\
+      \ str) -> Path`\n  - `main() -> None`\n- **Cautela 1:** ejecutar siempre desde\
+      \ la raíz; las rutas relativas resuelven `demo/` solo así.\n- **Cautela 2:**\
+      \ conservar los encabezados `PRIMERA.`, `SEGUNDA.`, etc. El divisor de `backend/app/ingest.py`\
+      \ los reconoce; si no están, cae al respaldo por párrafos.\n- **Cautela 3:**\
+      \ no cambiar la forma de la API en `backend/app/schemas.py` ni `frontend/src/api/types.ts`.\n\
+      - **Cautela 4:** si se editan los `.txt`, hay que regenerar los PDF; son archivos\
+      \ committeados.\n- **Pendiente:** ninguno dentro del scope de T004."
+  tokens:
+    input: 16
+    output: 10273
+    cache_read: 380670
+    cache_write: 61927
+    sessions: 1
+  duration_min: 6.4
 - id: T005
   title: Kit de componentes del sistema de diseño
   description: 'Crea frontend/src/components/ui/ con componentes escritos hoy a partir
@@ -642,3 +713,21 @@ memory:
   - backend
   source: T001
   at: '2026-12-11T18:14:03+00:00'
+- id: M005
+  text: Ejecutar el generador desde la raíz permite que las rutas relativas resuelvan
+    `demo/` correctamente.
+  paths:
+  - demo/
+  kinds:
+  - data
+  source: T004
+  at: '2026-12-11T18:14:09+00:00'
+- id: M006
+  text: El divisor existente reconoce los encabezados ordinales en las líneas iniciales;
+    mantener esa forma evita caer al respaldo por párrafos.
+  paths:
+  - demo/
+  kinds:
+  - data
+  source: T004
+  at: '2026-12-11T18:14:09+00:00'
