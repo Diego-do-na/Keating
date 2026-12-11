@@ -3064,11 +3064,21 @@ tasks:
   - muse
   - claude
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-muse
+  branch: task/T026
+  claimed_at: '2026-12-11T19:16:10+00:00'
   done_at: null
+  agent: muse
+  route:
+    mode: router
+    score: 5.755
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 2 (+4.8)
+    - standard task for cost 2 agent (-0.5)
+    - pinned to muse (+2.0)
 - id: T027
   title: 'Dinamismo: integrar efectos, animaciones y estado de conexión'
   description: 'Con la capa frontend/src/fx/ y <EstadoConexion/> ya mergeadas, intégralas
