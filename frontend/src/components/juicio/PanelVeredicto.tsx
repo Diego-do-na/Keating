@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Contrato, Veredicto } from "../../api/types";
+import type { Contrato, Fundamento, Veredicto } from "../../api/types";
+import { ListaFundamentos, unirFundamentos } from "../fundamentos";
 import { AgentPresence, Button, GlassCard, Kpi, Pill, Skeleton } from "../ui";
 import {
   buscarClausula,
@@ -13,6 +14,7 @@ export interface PanelVeredictoProps {
   rolUsuario: string;
   ladoUsuario: LadoProcesal;
   cargando: boolean;
+  fundamentosAdicionales?: Fundamento[];
   onNuevoJuicio: () => void;
   onVolverSparring: () => void;
 }
@@ -23,6 +25,7 @@ export function PanelVeredicto({
   rolUsuario,
   ladoUsuario,
   cargando,
+  fundamentosAdicionales,
   onNuevoJuicio,
   onVolverSparring,
 }: PanelVeredictoProps) {
@@ -90,6 +93,10 @@ export function PanelVeredicto({
   const clausulasDecisivas = Array.from(new Set(veredicto.clausulas_decisivas));
   const clausulaDetalle =
     clausulaActiva !== null ? buscarClausula(contrato, clausulaActiva) : undefined;
+  const fundamentos = unirFundamentos(
+    veredicto.fundamentos,
+    fundamentosAdicionales,
+  );
 
   return (
     <section
@@ -157,6 +164,15 @@ export function PanelVeredicto({
                 ? "cláusula decisiva"
                 : "cláusulas decisivas"}
             </span>
+            {fundamentos.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {fundamentos.length}{" "}
+                  {fundamentos.length === 1 ? "fundamento" : "fundamentos"}
+                </span>
+              </>
+            )}
           </div>
         </GlassCard>
       </div>
@@ -319,6 +335,39 @@ export function PanelVeredicto({
           )}
         </GlassCard>
       </div>
+
+      {/* Sección de fundamentos legales */}
+      <GlassCard
+        variant="glass"
+        padding="md"
+        as="section"
+        aria-labelledby="veredicto-fundamentos-titulo"
+        className="flex flex-col gap-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span id="veredicto-fundamentos-titulo" className="label">
+            Fundamentos
+          </span>
+          <span className="font-mono text-[11px] text-muted">
+            {fundamentos.length}
+          </span>
+        </div>
+
+        {fundamentos.length > 0 ? (
+          <div className="flex flex-col gap-2.5">
+            <ListaFundamentos fundamentos={fundamentos} />
+            <p className="m-0 text-[12px] text-muted">
+              Haz clic en cualquier cita para consultar el extracto y la fuente
+              oficial.
+            </p>
+          </div>
+        ) : (
+          <p className="m-0 rounded-kt-sm bg-surface border border-borde px-3.5 py-3 text-kt-sm text-secundario">
+            No se registraron fundamentos normativos específicos en este
+            veredicto.
+          </p>
+        )}
+      </GlassCard>
 
       {/* Acciones de cierre */}
       <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
