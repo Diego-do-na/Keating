@@ -3047,6 +3047,55 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T029
+  title: 'Recuperación: expansión de consultas jurídicas y evaluación de aciertos'
+  description: 'El índice real ya existe (T019) pero 5 de 10 consultas de prueba salieron
+    parciales o indirectas: pena convencional excesiva, depósito en garantía, jurisdicción
+    Mérida, subordinación laboral, intereses moratorios. Causa probable: el lenguaje
+    coloquial o de contrato no coincide con el de la ley (por ejemplo ''pena convencional''
+    vs ''cláusula penal''). Mejora backend/app/rag SIN reconstruir el índice: (1)
+    tabla de expansión de consultas (backend/app/rag/expansion.py) que mapea términos
+    de contrato a términos legales y a sinónimos, aplicada antes de BM25 y de embeddings,
+    sin sustituir la consulta original; (2) bonificación por coincidencia de frase
+    exacta; (3) reordenamiento ligero. Cada término de la tabla debe haberse verificado
+    buscando en data/leyes/*.jsonl que la ley realmente use ese concepto: NUNCA agregues
+    un artículo ni un número de memoria. Crea scripts/eval_rag.py con un conjunto
+    de 20 a 25 consultas reales de contratos (arrendamiento y prestación de servicios,
+    mercantil, laboral, datos personales, competencia) y, para cada una, los artículos
+    esperados que SÍ encontraste leyendo el texto del corpus (guarda ley, artículo
+    y por qué en docs/eval_rag.json). Métricas: recall@5 y MRR, antes y después, en
+    docs/eval_rag.md. Meta: recall@5 de al menos 0.8 y que ''pena convencional'' traiga
+    artículos de cláusula penal del CCF y del CCJ entre los 3 primeros. Si algo no
+    existe en el corpus (por ejemplo depósito en garantía), anótalo como ''sin norma
+    específica'' y no lo cuentes como fallo. Tests en backend/tests/test_rag.py con
+    fixtures (no dependas del índice real). Lleva el modo híbrido: imprime ''modo:
+    híbrido'' o ''modo: solo BM25''. Reglas: lee SPEC.md y AGENTS.md primero. Todo
+    el código es nuevo y se escribe hoy. Toca SOLO los archivos de tu scope; si necesitas
+    otro, detente y dilo. Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md
+    con lo que expones y una sección ## Lessons. Todo debe funcionar SIN internet
+    (Ollama local, nada de CDN).'
+  scope:
+  - backend/app/rag/
+  - backend/tests/test_rag.py
+  - scripts/eval_rag.py
+  - docs/eval_rag.md
+  - docs/eval_rag.json
+  depends_on:
+  - T019
+  test_paths:
+  - backend/tests/test_rag.py
+  suggested_model: sonnet
+  agents:
+  - copilot
+  - claude
+  - muse
+  tier: heavy
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
