@@ -1166,6 +1166,10 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] Endurecer: en sparring y juicio atrapar OverflowError e inf/nan
+      al redondear puntajes y probabilidades; en /defensa no convertir cualquier KeyError
+      en 404, solo el de cláusula inexistente.'
 - id: T011
   title: Pulido visual con la lista de comprobación
   description: 'Recorre la lista de comprobación de docs/DISENO.md §14 en tema noche
