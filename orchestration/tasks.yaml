@@ -1441,11 +1441,11 @@ tasks:
   suggested_model: sonnet
   agents: []
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-muse
   branch: task/T013
   claimed_at: '2026-12-11T18:31:11+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:47:58+00:00'
   agent: muse
   route:
     mode: router
@@ -1454,6 +1454,89 @@ tasks:
     kind: frontend
     reasons:
     - standard task for cost 2 agent (-0.5)
+  handoff:
+    files:
+    - frontend/src/pages/Sparring.tsx
+    commits:
+    - 'Sparring: sin setState en updaters y conserva estado al volver'
+    notes: "# Handoff T013 — Fix Sparring: StrictMode y conservar estado al volver\n\
+      \n## Qué hice\n- Reescribí `cargar()` y el callback de streaming en `frontend/src/pages/Sparring.tsx`:\n\
+      \  - Ya no hay `setSesion` dentro del updater de `setAtaques`. Cada ataque nuevo\
+      \ se acumula en un ref (`acumulados`), con guarda anti-duplicados por `n`, y\
+      \ luego se hace un solo `setAtaques(sig)` + un solo `setSesion(... ataques:\
+      \ sig)`, sin efectos dentro de updaters.\n  - `cargar(forzar = false)`: si `sesion.ataques`\
+      \ ya tiene elementos y el contrato no cambió, reutiliza (pinta guardados, `carga\
+      \ = \"listo\"`) sin pedir `api.ataques` y sin resetear `defendidas`, `perdidas`\
+      \ ni `resultados`. Solo pide y resetea cuando está vacío o cambió `contrato.id`.\
+      \ El botón Reintentar llama `cargar(true)` para forzar.\n  - Estado inicial\
+      \ del montaje sale de la sesión (`sesion.ataques ?? []`, `carga` inicia en `listo`\
+      \ si hay ataques), así al volver a la página se muestra lo guardado sin parpadeo.\n\
+      \  - `sesionRef` evita que `sesion.ataques` entre en las deps del `useCallback`\
+      \ (evita bucle efecto→sesión→efecto); `contratoCargado` detecta cambio de contrato.\n\
+      - Verificación: `tsc -b` desde `frontend/` con `./node_modules/.bin/tsc` sale\
+      \ limpio (exit 0). Enlace a node_modules del checkout principal retirado después,\
+      \ más `frontend/tsconfig.tsbuildinfo` borrado.\n\n## Funciones / archivos que\
+      \ otros pueden usar\n- Sin cambios de API ni de firmas exportadas. `Sparring`\
+      \ sigue recibiendo `PaginaProps`; `cargar` ahora acepta `forzar?: boolean` (interno\
+      \ al archivo).\n- `TablaAtaques`, `PanelDefensa`, `frontend/src/components/sparring/index.ts`:\
+      \ sin cambios.\n\n## Pendiente\n- Nada de este task. Nota: `resultados` (puntajes/réplicas)\
+      \ es estado local; sobrevive al doble-efecto de StrictMode y a reintentos, pero\
+      \ un desmontaje total lo reinicia (la sesión no guarda puntajes y `App.tsx`\
+      \ está fuera de mi scope). Las filas siguen marcadas DEFENDIDA/PERDIDA vía sesión.\n\
+      \n## Lessons\n- `npx tsc -b` falla por caché npm con archivos root-owned; usar\
+      \ `./node_modules/.bin/tsc -b` desde `frontend/` con el symlink temporal al\
+      \ checkout principal, y borrar symlink + `tsconfig.tsbuildinfo` al terminar.\n\
+      - El `onClick={cargar}` directo pasa el evento como primer argumento: al añadir\
+      \ parámetros a un handler hay que envolverlo (`() => cargar(true)`).\n- Para\
+      \ releer la sesión dentro de un `useCallback` sin crear bucles de efectos, usar\
+      \ un `useRef` espejo actualizado en cada render en vez de meter `sesion` en\
+      \ las deps."
+    card: '**INTERFACE CARD: T013, Sparring (`frontend/src/pages/Sparring.tsx`)**
+
+
+      1. **Provides:** `export default function Sparring`, still taking `PaginaProps`.
+      No exported signature or API changed.
+
+      2. **Internal:** `cargar(forzar = false)`. It is not exported.
+
+      3. **Reuse:** if `sesion.ataques` is non-empty and `contrato.id` is unchanged,
+      it paints the saved ataques, sets `carga="listo"`, and skips `api.ataques`.
+      It does not reset `defendidas`, `perdidas`, or `resultados`.
+
+      4. **Fetch:** otherwise it calls `api.ataques` and resets `defendidas`, `perdidas`,
+      and `resultados`. `cargar(true)` forces a fetch; the Reintentar button uses
+      it.
+
+      5. **Streaming:** each ataque accumulates in the `acumulados` ref, deduplicated
+      by `n`. Then one `setAtaques(sig)` and one `setSesion` with `ataques: sig`.
+
+      6. **Deps:** `sesionRef` (a `useRef` updated each render) reads the session
+      inside `useCallback`, so `sesion.ataques` stays out of the deps. `contratoCargado`
+      detects contract changes.
+
+      7. **Init:** state comes from `sesion.ataques ?? []`, and `carga` starts as
+      `"listo"` when ataques exist.
+
+      8. **Unchanged:** `TablaAtaques`, `PanelDefensa`, `frontend/src/components/sparring/index.ts`.
+
+      9. **Caution:** never call `setSesion` inside a `setAtaques` updater, and keep
+      side effects out of updaters (StrictMode double-invokes them).
+
+      10. **Caution:** `onClick={cargar}` passes the event as the first argument.
+      Use `() => cargar(true)`.
+
+      11. **Caution:** `resultados` (scores/replicas) is local state. A full unmount
+      resets it, and the session does not store scores. `App.tsx` is out of scope.
+
+      12. **Verify:** `npx tsc -b` fails here (root-owned npm cache). Run `./node_modules/.bin/tsc
+      -b` from `frontend/`; the agent reported exit 0.'
+  tokens:
+    input: 23
+    output: 14407
+    cache_read: 676609
+    cache_write: 62512
+    sessions: 1
+  duration_min: 16.8
 - id: T014
   title: 'Corpus: Código Civil Federal y Código Civil de Jalisco'
   description: 'Descarga y parsea COMPLETOS el Código Civil Federal (ley CCF, jurisdiccion
@@ -2439,3 +2522,35 @@ memory:
   - data
   source: T014
   at: '2026-12-11T18:47:30+00:00'
+- id: M030
+  text: '`npx tsc -b` falla por caché npm con archivos root-owned; usar `./node_modules/.bin/tsc
+    -b` desde `frontend/` con el symlink temporal al checkout principal, y borrar
+    symlink + `tsconfig.tsbuildinfo` al terminar.'
+  paths:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  kinds:
+  - frontend
+  source: T013
+  at: '2026-12-11T18:47:58+00:00'
+- id: M031
+  text: 'El `onClick={cargar}` directo pasa el evento como primer argumento: al añadir
+    parámetros a un handler hay que envolverlo (`() => cargar(true)`).'
+  paths:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  kinds:
+  - frontend
+  source: T013
+  at: '2026-12-11T18:47:58+00:00'
+- id: M032
+  text: Para releer la sesión dentro de un `useCallback` sin crear bucles de efectos,
+    usar un `useRef` espejo actualizado en cada render en vez de meter `sesion` en
+    las deps.
+  paths:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  kinds:
+  - frontend
+  source: T013
+  at: '2026-12-11T18:47:58+00:00'
