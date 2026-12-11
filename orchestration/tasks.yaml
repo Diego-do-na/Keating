@@ -1527,11 +1527,11 @@ tasks:
   - copilot
   - muse
   kind: docs
-  status: claimed
+  status: done
   owner: diego-muse
   branch: task/T012
   claimed_at: '2026-12-11T19:46:05+00:00'
-  done_at: null
+  done_at: '2026-12-11T20:01:50+00:00'
   agent: muse
   route:
     mode: router
@@ -1541,6 +1541,123 @@ tasks:
     reasons:
     - light task for cost 2 agent (-0.5)
     - pinned to muse (+2.0)
+  handoff:
+    files:
+    - README.md
+    - docs/assets/banner.svg
+    - docs/assets/logo.svg
+    - docs/video.md
+    commits:
+    - 'T012: aclara cifras del corpus, diagrama con React y FastAPI, seccion IA sin
+      orquestador'
+    - 'docs(assets): logo K de puntos y banner con matriz de puntos'
+    - 'T012: guion del video sin guiones largos'
+    - 'T012: README profesional (badges, mermaid, corpus, tiempos, corrida)'
+    - 'T012: logo y banner SVG originales con paleta del tema noche'
+    - 'T012: guion del video 3 min con tiempos y pantalla'
+    - 'T012: README final (qué es, corrida, arquitectura, IA)'
+    notes: '# Handoff T012: README final y guion del video
+
+
+      ## Qué hice
+
+      * Reescribí `README.md` como proyecto profesional: banner y logo centrados,
+      badges (CI, Python 3.11, React, Ollama local, MIT), blockquote de privacidad,
+      enlace al guion en `docs/video.md`, tres bloques (Sparring, Juicio, Informe),
+      diagrama mermaid del flujo local, tabla de leyes con artículos reales de `data/leyes/CORPUS.md`,
+      tabla de tiempos reales de `docs/tiempos.md`, cómo correrlo (incluye `VITE_USE_MOCK=1`),
+      cómo se usó la IA, privacidad en una sección corta, árbol del repo, autor y
+      licencia.
+
+      * Creé `docs/assets/logo.svg` (balanza geométrica, 256x256) y `docs/assets/banner.svg`
+      (1280x320) con la paleta del tema noche (`--kt-*`: fondo `#0B0E0D`, dorado `#D9B26A`,
+      verde `#8FB5A0`). Sin fuentes externas ni imágenes remotas. Validados con `xmllint`.
+
+      * Actualicé `docs/video.md`: rangos de tiempo con "a" en vez de rayas, viñetas
+      con asterisco, sin guiones largos en ningún texto.
+
+
+      ## Funciones o archivos que otros usan
+
+      * Solo docs y arte. Sin código: la API (`backend/app/schemas.py`, `frontend/src/api/types.ts`)
+      queda intacta.
+
+      * `docs/assets/banner.svg` se referencia desde el README. `docs/assets/logo.svg`
+      queda disponible para favicon o UI si otro agente lo quiere usar.
+
+
+      ## Pendiente
+
+      * Video de la demo: el README dice "próximamente", Diego lo reemplaza con el
+      enlace real.
+
+      * Sin galería: `docs/img/` no existe, Diego agrega capturas después.
+
+      * Sin `LICENSE` ni `.github/workflows/ci.yml` en el repo: el badge de CI apunta
+      a la URL esperada y la sección Licencia dice MIT, pero esos archivos los debe
+      crear quien tenga ese scope.
+
+      * `docs/eval_rag.md` no existe en main: se omitió la fila de recall y MRR según
+      lo pedido.
+
+
+      ## Lessons
+
+      * Los números del README salen de `data/leyes/CORPUS.md` (10,701 fragmentos,
+      10,431 artículos) y `docs/tiempos.md` (0.1, 30.8, 11.1, 81.4, 4.1 s): revisar
+      cada número contra su fuente antes de escribirlo, sin redondear a favor.
+
+      * Prohibidos los guiones largos y el guion como signo de puntuación en estos
+      docs: rangos de tiempo con "a" (0:00 a 0:25), viñetas con asterisco, dos puntos
+      o comas para unir ideas.
+
+      * Todo enlace interno del README debe apuntar a un archivo que exista: se verificó
+      con script cada ruta antes de commitear.
+
+      * SVG sin dependencias remotas (el proyecto promete funcionar sin conexión):
+      solo formas básicas, `url(#...)` local y `font-family="system-ui"`, más `xmllint
+      --noout` para validar.'
+    out_of_scope:
+    - docs/assets/banner.svg
+    - docs/assets/logo.svg
+    card: '**INTERFACE CARD: T012 (README final y guion del video)**
+
+      **Provee:** `README.md` (qué es, problema, corrida, arquitectura FastAPI + Ollama
+      Qwen local + React, cómo se usó la IA), `docs/video.md` (guion de 3 min con
+      tiempos y pantalla), `docs/assets/logo.svg` (256x256) y `docs/assets/banner.svg`
+      (1280x320, enlazado desde el README).
+
+      **Firmas:** ninguna. Solo docs y arte, sin funciones, endpoints ni código nuevo.
+
+      **Fuentes de cifras:** `data/leyes/CORPUS.md` (10,701 fragmentos, 10,431 artículos)
+      y `docs/tiempos.md` (0.1, 30.8, 11.1, 81.4, 4.1 s). Revisar cada número contra
+      su fuente antes de escribirlo.
+
+      **Corrida:** el README documenta `VITE_USE_MOCK=1` para correr el frontend con
+      datos simulados.
+
+      **API fija:** `backend/app/schemas.py` y `frontend/src/api/types.ts` no se tocan;
+      la forma de la API no cambia.
+
+      **Arte:** SVG sin fuentes ni imágenes remotas (`font-family="system-ui"`). Validar
+      con `xmllint --noout`. `logo.svg` queda libre para favicon o UI.
+
+      **Pendiente:** no existen `LICENSE`, `.github/workflows/ci.yml`, `docs/img/`
+      ni `docs/eval_rag.md`. El badge de CI apunta a la URL esperada y la fila de
+      recall y MRR se omitió.
+
+      **Pendiente:** el video dice "próximamente" y Diego pone el enlace real. La
+      galería de capturas también la agrega Diego.
+
+      **Estilo:** sin guiones largos ni guion como puntuación en README y guion. Rangos
+      de tiempo con "a" (0:00 a 0:25) y viñetas con asterisco.
+
+      **Enlaces:** todo enlace interno del README debe apuntar a un archivo existente.
+      Verificarlo con script antes de commitear.
+
+      **Alcance:** la sección IA no menciona el orquestador (commit "seccion IA sin
+      orquestador").'
+  duration_min: 15.8
 - id: T013
   title: 'Fix Sparring: StrictMode y conservar estado al volver'
   description: 'En frontend/src/pages/Sparring.tsx: 1) No llames setSesion dentro
@@ -5102,3 +5219,46 @@ memory:
   - backend
   source: T029
   at: '2026-12-11T19:56:18+00:00'
+- id: M090
+  text: 'Los números del README salen de `data/leyes/CORPUS.md` (10,701 fragmentos,
+    10,431 artículos) y `docs/tiempos.md` (0.1, 30.8, 11.1, 81.4, 4.1 s): revisar
+    cada número contra su fuente antes de escribirlo, sin redondear a favor.'
+  paths:
+  - README.md
+  - docs/video.md
+  kinds:
+  - docs
+  source: T012
+  at: '2026-12-11T20:01:50+00:00'
+- id: M091
+  text: 'Prohibidos los guiones largos y el guion como signo de puntuación en estos
+    docs: rangos de tiempo con "a" (0:00 a 0:25), viñetas con asterisco, dos puntos
+    o comas para unir ideas.'
+  paths:
+  - README.md
+  - docs/video.md
+  kinds:
+  - docs
+  source: T012
+  at: '2026-12-11T20:01:50+00:00'
+- id: M092
+  text: 'Todo enlace interno del README debe apuntar a un archivo que exista: se verificó
+    con script cada ruta antes de commitear.'
+  paths:
+  - README.md
+  - docs/video.md
+  kinds:
+  - docs
+  source: T012
+  at: '2026-12-11T20:01:50+00:00'
+- id: M093
+  text: 'SVG sin dependencias remotas (el proyecto promete funcionar sin conexión):
+    solo formas básicas, `url(#...)` local y `font-family="system-ui"`, más `xmllint
+    --noout` para validar.'
+  paths:
+  - README.md
+  - docs/video.md
+  kinds:
+  - docs
+  source: T012
+  at: '2026-12-11T20:01:50+00:00'
