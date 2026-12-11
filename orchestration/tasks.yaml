@@ -3108,7 +3108,18 @@ tasks:
       indexar ley y rubro con cada fragmento, reescritura de consulta con Qwen, multiconsulta
       con RRF, rerank solo si un ataque completo queda bajo 45 s. Conjunto de evaluacion
       dividido: ajustar con una parte y reportar solo sobre la parte retenida. Guardar
-      antes y despues en docs/eval_trampas.md. Numeros honestos, sin tocar los esperados.'
+      antes y despues en docs/eval_trampas.md. Numeros honestos, sin tocar los esperados.
+
+      [human note] Pendientes del review de T029 en backend/app/rag/: 1) el bonus
+      de 0.12 por coincidencia domina el RRF (cada lista aporta unos 0.016), reducirlo
+      o normalizarlo. 2) terminos genericos de TABLA_EXPANSION (responsabilidad, informacion,
+      renta, titular) dan bonus a fragmentos sin relacion, quitarlos o exigir coincidencia
+      de frase. 3) tokenizar puede generar bigramas con stopwords (de la, en el),
+      filtrarlos. 4) buscar() no reinicia _ultimo_modo en los retornos tempranos,
+      modo_busqueda() puede mentir. 5) TABLA_EXPANSION se importa en rag/__init__.py
+      sin usarse. 6) el test del reordenamiento de clausula penal pasa solo porque
+      el fixture tiene tres documentos, hacerlo discriminante. Validar siempre con
+      scripts/eval_rag.py y el conjunto dividido.'
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
   description: 'Lee docs/eval.md y mejora el núcleo hasta lograr: recall de trampas
