@@ -2478,11 +2478,20 @@ tasks:
   - muse
   - claude
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-copilot
+  branch: task/T019
+  claimed_at: '2026-12-11T19:00:25+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 9.395
+    tier: light
+    kind: data
+    reasons:
+    - unlocks 5 (+7.8)
+    - pinned to copilot (+2.0)
 - id: T020
   title: 'Agentes fundados: glosario, RAG y citas validadas en sparring y juicio'
   description: '1) prompts.py: agrega a base() un glosario breve de derecho civil
