@@ -2159,11 +2159,11 @@ tasks:
   - copilot
   - muse
   kind: data
-  status: claimed
+  status: done
   owner: diego-muse
   branch: task/T017
   claimed_at: '2026-12-11T18:48:01+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:58:29+00:00'
   agent: muse
   route:
     mode: router
@@ -2174,6 +2174,76 @@ tasks:
     - data is a strength (+2.5)
     - standard task for cost 2 agent (-0.5)
     - pinned to muse (+2.0)
+  handoff:
+    files:
+    - data/tesis/tesis.jsonl
+    - scripts/tesis/fetch_tesis.py
+    commits:
+    - 'T017: script de recolección de tesis sjf2 (fetch_tesis.py) + tesis.jsonl vacío'
+    notes: "# Handoff T017 — Tesis y jurisprudencia SCJN (curadas)\n\n## Qué hice\n\
+      - Creé `scripts/tesis/fetch_tesis.py`: descarga fichas de\n  `https://sjf2.scjn.gob.mx/detalle/tesis/<registro>`,\
+      \ extrae\n  rubro/texto/época/instancia/tipo y escribe `data/tesis/tesis.jsonl`\n\
+      \  con el esquema pedido (`id: \"SCJN:<registro>\"`, `registro_digital`,\n \
+      \ `rubro`, `texto`, `epoca`, `instancia`, `tipo`, `fuente_url`, `tema`).\n \
+      \ Incluye lista semilla de 6 registros citados por fuentes secundarias\n  (temas:\
+      \ arrendamiento, datos personales, rescisión, relación laboral).\n- `data/tesis/tesis.jsonl`\
+      \ quedó VACÍO (0 registros): el sitio sjf2\n  bloquea toda consulta automatizada\
+      \ (Incapsula; responde página de\n  ~850 bytes sin contenido). Verificado con\
+      \ curl, web_fetch y el propio\n  script (sale con código 2 sin escribir nada\
+      \ antes de bloquearse).\n- NO se inventó ninguna tesis ni texto, por instrucción\
+      \ expresa.\n- Commit `15877ef` en `task/T017` (script + jsonl vacío). Sin push.\n\
+      \n## Qué expongo a otros agentes\n- `scripts/tesis/fetch_tesis.py --registros\
+      \ TEMA:REG,...` (o\n  `--registros-file`, o la lista `REGISTROS_SEMILLA` del\
+      \ archivo).\n  Corrige `extraer()` si el HTML real trae otros campos.\n- Para\
+      \ conseguir las 30–60 tesis: abrir sjf2 en navegador real,\n  resolver los registros\
+      \ semilla y pasar más registros al script.\n\n## Pendiente\n- Todo el corpus:\
+      \ 0/30–60 tesis verificadas. El texto debe salir SOLO\n  de sjf2; ningún agregador\
+      \ (opendata.best, jurisnet, Croma) está\n  permitido como fuente.\n\n## Lessons\n\
+      - sjf2.scjn.gob.mx está tras Incapsula desde 2022: curl, fetch\n  server-side\
+      \ y Chrome headless (falla con Abort 134 en este entorno)\n  no pasan; solo\
+      \ un navegador real con JS resuelve el reto.\n- Las fichas son SPA: el HTML\
+      \ sin JS no trae rubro ni texto, así que el\n  scraper debe validar tamaño/contenido\
+      \ o escribirá basura.\n- Los registros semilla vienen de citas de terceros (firmas,\
+      \ ICSID);\n  sirven como IDs candidatos pero su texto sigue sin verificar.\n\
+      - `python3 -I` desde la raíz evita que el entorno contamine imports."
+    card: '# INTERFACE CARD: T017 Tesis SCJN (curadas). Estado: 0 tesis verificadas
+
+      1. Provee `scripts/tesis/fetch_tesis.py`, que escribe `data/tesis/tesis.jsonl`
+      (`SALIDA`). Hoy el archivo está VACÍO (0 registros).
+
+      2. Esquema por línea: `id` ("SCJN:<registro>"), `registro_digital`, `rubro`,
+      `texto`, `epoca`, `instancia`, `tipo` ("jurisprudencia"|"aislada"), `fuente_url`,
+      `tema`.
+
+      3. `descargar_html(registro: str, timeout: int=30) -> str`: GET `BASE` + registro
+      (`https://sjf2.scjn.gob.mx/detalle/tesis/<registro>`), con cabecera `UA`.
+
+      4. `extraer(html: str, registro: str) -> dict`: obtiene rubro, texto, época,
+      instancia y tipo. No está validada contra HTML real.
+
+      5. `main() -> int`: ejecutar desde la raíz con `python3 -I scripts/tesis/fetch_tesis.py
+      --registros TEMA:REG,...` o `--registros-file <ruta>`. Sin argumentos usa `REGISTROS_SEMILLA`.
+
+      6. Constantes: `RAIZ`, `SALIDA`, `BASE`, `UA`, `REGISTROS_SEMILLA` (6 IDs candidatos),
+      `RE_BLOQUEO`.
+
+      7. CAUTION: sjf2 está tras Incapsula. curl, fetch server-side y Chrome headless
+      no pasan. Al bloquearse, el script sale con código 2 sin escribir nada.
+
+      8. CAUTION: las fichas son SPA. El HTML sin JS no trae rubro ni texto, así que
+      valida tamaño y contenido antes de escribir.
+
+      9. CAUTION: los registros semilla vienen de citas de terceros. Son IDs candidatos;
+      su texto no está verificado.
+
+      10. CAUTION: nunca inventes tesis ni texto. Solo sjf2 es fuente válida; no uses
+      opendata.best, jurisnet ni Croma.
+
+      11. Siguiente paso: abrir sjf2 en un navegador real, resolver los semillas,
+      pasar más registros y corregir `extraer()` contra el HTML real.
+
+      12. Commit `15877ef` en `task/T017` (script + jsonl vacío). Sin push.'
+  duration_min: 10.5
 - id: T018
   title: 'Motor RAG: índice híbrido, búsqueda y validación de citas'
   description: 'Crea el paquete backend/app/rag/ (escrito hoy) que lee data/leyes/*.jsonl
@@ -2915,3 +2985,75 @@ memory:
   - data
   source: T016
   at: '2026-12-11T18:53:23+00:00'
+- id: M039
+  text: 'sjf2.scjn.gob.mx está tras Incapsula desde 2022: curl, fetch'
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M040
+  text: server-side y Chrome headless (falla con Abort 134 en este entorno)
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M041
+  text: no pasan; solo un navegador real con JS resuelve el reto.
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M042
+  text: 'Las fichas son SPA: el HTML sin JS no trae rubro ni texto, así que el'
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M043
+  text: scraper debe validar tamaño/contenido o escribirá basura.
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M044
+  text: Los registros semilla vienen de citas de terceros (firmas, ICSID);
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M045
+  text: sirven como IDs candidatos pero su texto sigue sin verificar.
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
+- id: M046
+  text: '`python3 -I` desde la raíz evita que el entorno contamine imports.'
+  paths:
+  - data/tesis/
+  - scripts/tesis/
+  kinds:
+  - data
+  source: T017
+  at: '2026-12-11T18:58:29+00:00'
