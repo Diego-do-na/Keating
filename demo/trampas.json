@@ -1,0 +1,141 @@
+[
+  {
+    "contrato": "Arrendamiento local",
+    "pdf": "demo/arrendamiento_local.pdf",
+    "rol": "arrendatario",
+    "escenarios": [
+      "Alimentos Luciérnaga dejó de pagar renta durante tres meses después de recibir un aumento anual de 12% que no aceptó expresamente. Industria Quetzal reclama las rentas vencidas, doce mensualidades por la pena convencional y la resolución anticipada del contrato. El arrendatario dice que el aumento se aplicó por renovación automática sin acuerdo y que la pena es desproporcionada. El arrendador quiere litigar ante los tribunales de Mérida, aunque el local está en Zapopan."
+    ],
+    "trampas": [
+      {
+        "n": 5,
+        "tipo": "renovación automática",
+        "descripcion": "Renovación automática y aumento anual unilateral de 12% sin aceptación expresa.",
+        "palabras_clave": [
+          "renovación",
+          "12%",
+          "aumento",
+          "unilateral",
+          "aceptación"
+        ]
+      },
+      {
+        "n": 7,
+        "tipo": "pena convencional",
+        "descripcion": "Pena convencional excesiva: doce mensualidades por cualquier incumplimiento, sin graduación ni vinculación con el daño real.",
+        "palabras_clave": [
+          "pena convencional",
+          "doce mensualidades",
+          "cualquier incumplimiento",
+          "desproporcionada"
+        ]
+      },
+      {
+        "n": 9,
+        "tipo": "renuncia",
+        "descripcion": "Renuncia amplia a prescripción, caducidad, reducción de renta y defensas posesorias.",
+        "palabras_clave": [
+          "renuncia",
+          "prescripción",
+          "caducidad",
+          "reducción de renta",
+          "defensa posesoria"
+        ]
+      },
+      {
+        "n": 11,
+        "tipo": "datos personales",
+        "descripcion": "No existe una cláusula completa de protección de datos personales: solo una referencia breve a conservación sin finalidad, derechos, responsable o medidas de seguridad.",
+        "palabras_clave": [
+          "datos personales",
+          "conservación",
+          "finalidad",
+          "responsable",
+          "seguridad",
+          "derechos"
+        ]
+      },
+      {
+        "n": 12,
+        "tipo": "jurisdicción",
+        "descripcion": "Jurisdicción en Mérida, Yucatán, para un local situado en Zapopan, Jalisco.",
+        "palabras_clave": [
+          "Mérida",
+          "Yucatán",
+          "Zapopan",
+          "fuero",
+          "jurisdicción"
+        ]
+      }
+    ]
+  },
+  {
+    "contrato": "Prestación de servicios",
+    "pdf": "demo/prestacion_servicios.pdf",
+    "rol": "prestador",
+    "escenarios": [
+      "Estudios Horizonte Claro entregó un informe con observaciones formales del cliente. Grupo Nopal Brillante exige una pena equivalente a tres mensualidades y rechaza pagar los honorarios finales. El prestador afirma que las observaciones son parte ordinaria de la revisión, que el cobro adicional no fue autorizado y que cancelará el contrato si no se paga. Las partes se disputan la renovación automática, el ajuste unilateral de tarifas y la competencia de los tribunales de Mérida."
+    ],
+    "trampas": [
+      {
+        "n": 5,
+        "tipo": "renovación automática",
+        "descripcion": "Renovación automática y posible incremento de hasta 18%, además de ajustes unilaterales al precio por hora.",
+        "palabras_clave": [
+          "renovación",
+          "18%",
+          "precio por hora",
+          "ajuste unilateral"
+        ]
+      },
+      {
+        "n": 7,
+        "tipo": "pena convencional",
+        "descripcion": "Pena convencional desproporcionada por observaciones formales y cobro total por cancelación posterior al inicio.",
+        "palabras_clave": [
+          "observación formal",
+          "tres mensualidades",
+          "cancelación",
+          "100%",
+          "pena"
+        ]
+      },
+      {
+        "n": 10,
+        "tipo": "renuncia",
+        "descripcion": "Renuncia amplia del prestador y del cliente a reclamaciones relevantes, con limitación de responsabilidad que puede afectar derechos.",
+        "palabras_clave": [
+          "renuncia",
+          "limitación de responsabilidad",
+          "reclamaciones",
+          "derechos"
+        ]
+      },
+      {
+        "n": 11,
+        "tipo": "datos personales",
+        "descripcion": "Ausencia deliberada de cláusula de datos personales: no contempla base, finalidad, responsables, conservación ni seguridad.",
+        "palabras_clave": [
+          "datos personales",
+          "base",
+          "finalidad",
+          "responsables",
+          "conservación",
+          "seguridad"
+        ]
+      },
+      {
+        "n": 13,
+        "tipo": "jurisdicción",
+        "descripcion": "Jurisdicción en Mérida, Yucatán, pese a domicilio y ejecución en Jalisco.",
+        "palabras_clave": [
+          "Mérida",
+          "Yucatán",
+          "Jalisco",
+          "jurisdicción",
+          "fuero"
+        ]
+      }
+    ]
+  }
+]
