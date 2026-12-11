@@ -3922,11 +3922,11 @@ tasks:
   - muse
   tier: heavy
   kind: backend
-  status: claimed
+  status: done
   owner: diego-copilot
   branch: task/T029
   claimed_at: '2026-12-11T19:16:25+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:56:18+00:00'
   agent: copilot
   route:
     mode: router
@@ -3937,6 +3937,108 @@ tasks:
     - unlocks 2 (+4.8)
     - heavy task for cost 1 agent (-2.0)
     - pinned to copilot (+2.0)
+  handoff:
+    files:
+    - backend/app/rag/__init__.py
+    - backend/app/rag/expansion.py
+    - backend/tests/test_rag.py
+    - docs/eval_rag.json
+    - docs/eval_rag.md
+    - scripts/eval_rag.py
+    commits:
+    - Quitar reglas RAG por articulo concreto
+    - Agregar evaluacion RAG de contratos
+    - Mejorar recuperacion RAG de contratos
+    notes: '# T029
+
+
+      ## Qué hizo
+
+      - Añadió expansión controlada de consultas legales en `backend/app/rag/expansion.py`.
+
+      - Aplicó expansión a BM25 y embeddings conservando la consulta original, con
+      bonificación general por frases exactas en texto o rubro y reordenamiento ligero.
+
+      - Añadió modo visible mediante `modo_busqueda()`: `modo: híbrido` o `modo: solo
+      BM25`.
+
+      - Añadió fixtures y pruebas de expansión/frase exacta en `backend/tests/test_rag.py`.
+
+      - Creó `scripts/eval_rag.py` y el conjunto de 20 consultas en `docs/eval_rag.json`.
+
+      - Generó `docs/eval_rag.md`: recall@5 0.778→0.833 y MRR 0.479→0.576 sin reglas
+      específicas por ley/artículo.
+
+
+      ## Interfaces
+
+      - `backend/app/rag/expansion.py`: `expandir_consulta(consulta: str) -> str`
+
+      - `backend/app/rag/expansion.py`: `obtener_terminos_expansion(consulta: str)
+      -> tuple[str, ...]`
+
+      - `backend/app/rag/__init__.py`: `buscar(...) -> list[Fragmento]`
+
+      - `backend/app/rag/__init__.py`: `modo_busqueda() -> str`
+
+      - `scripts/eval_rag.py`: ejecutable con `python3 -m scripts.eval_rag`
+
+
+      ## Validación
+
+      - Ejecutado: `backend/tests/test_rag.py` — 12 pruebas pasaron.
+
+      - Ejecutado: evaluación RAG real — modo híbrido, recall@5 y MRR anteriores/posteriores.
+
+      - No ejecutado: el resto de la suite ni pruebas Docker.
+
+
+      ## Pendientes
+
+      - Ninguno en el scope; la evaluación depende de que exista Ollama para embeddings
+      y conserva BM25 si no está disponible.
+
+
+      ## Lessons
+
+      - Verifica cada término legal contra `data/leyes/*.jsonl`; no inventes números
+      de artículo.'
+    card: '- **Provee:** expansión de consultas de contrato a términos legales y sinónimos,
+      aplicada antes de BM25 y embeddings sin sustituir la consulta original; bonificación
+      por frase exacta; reordenamiento ligero.
+
+      - **Expansión:** `backend/app/rag/expansion.py`: `expandir_consulta(consulta:
+      str) -> str` y `obtener_terminos_expansion(consulta: str) -> tuple[str, ...]`.
+
+      - **Búsqueda:** `backend/app/rag/__init__.py`: `buscar(consulta: str, k: int=5,
+      leyes=None, materias=None, jurisdiccion: str | None=None) -> list[Fragmento]`.
+
+      - **Modo:** `modo_busqueda() -> str` devuelve `modo: híbrido` o `modo: solo
+      BM25`; sin Ollama para embeddings se conserva BM25.
+
+      - **Otras funciones:** `recargar()`, `tokenizar(texto: str)`, `articulo(ley:
+      str, numero: str)`, `contexto(frags, max_chars=6000)`, `validar_citas(texto,
+      permitidos)`.
+
+      - **Evaluación:** `python3 -m scripts.eval_rag`; `evaluar(casos: list[dict])
+      -> tuple[dict, dict, dict]`, `main() -> int`; escribe `docs/eval_rag.json` y
+      `docs/eval_rag.md`.
+
+      - **Casos:** `docs/eval_rag.json` tiene 20 consultas con ley, artículo y razón
+      tomados del texto del corpus.
+
+      - **Resultado:** recall@5 0.778→0.833 y MRR 0.479→0.576. La meta de "pena convencional"
+      en top 3 (CCF y CCJ) no está confirmada en las notas.
+
+      - **Tests:** `backend/tests/test_rag.py`, 12 pruebas pasaron, con fixtures y
+      sin depender del índice real.
+
+      - **Cautela:** cada término de la tabla debe verificarse en `data/leyes/*.jsonl`;
+      no agregar artículos ni números de memoria, y no reconstruir el índice.
+
+      - **Cautela:** no se ejecutó la suite completa ni pruebas Docker. No reintroducir
+      reglas por artículo concreto, que se quitaron.'
+  duration_min: 39.9
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
@@ -4976,3 +5078,16 @@ memory:
   - frontend
   source: T027
   at: '2026-12-11T19:56:07+00:00'
+- id: M089
+  text: Verifica cada término legal contra `data/leyes/*.jsonl`; no inventes números
+    de artículo.
+  paths:
+  - backend/app/rag/
+  - backend/tests/test_rag.py
+  - scripts/eval_rag.py
+  - docs/eval_rag.md
+  - docs/eval_rag.json
+  kinds:
+  - backend
+  source: T029
+  at: '2026-12-11T19:56:18+00:00'
