@@ -1860,11 +1860,11 @@ tasks:
   - copilot
   - agy
   kind: data
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T016
   claimed_at: '2026-12-11T18:47:33+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:53:23+00:00'
   agent: claude
   route:
     mode: router
@@ -1876,6 +1876,154 @@ tasks:
     - data is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
+  handoff:
+    files:
+    - data/leyes/_fuentes/procesal/cnpcf.pdf
+    - data/leyes/_fuentes/procesal/cpcj.pdf
+    - data/leyes/cnpcf.jsonl
+    - data/leyes/cpcj.jsonl
+    - scripts/leyes/procesal.py
+    commits:
+    - 'feat(corpus): CPCJ y CNPCF (procesal civil) con script procesal.py'
+    notes: '# T016 — Corpus procesal civil
+
+
+      ## Qué hice
+
+      - `scripts/leyes/procesal.py` descarga (si falta) y parsea con PyMuPDF los PDF
+      oficiales; reutiliza helpers de `scripts/leyes/civil.py` (importados, no modificado).
+      Correr desde la raíz: `python3 -I scripts/leyes/procesal.py [--refresh]`.
+
+      - Salidas: `data/leyes/cpcj.jsonl`, `data/leyes/cnpcf.jsonl` (formato del corpus,
+      `materia: "procesal"`). Fuentes en `data/leyes/_fuentes/procesal/{cpcj,cnpcf}.pdf`.
+
+      - CPCJ: https://congresoweb.congresojal.gob.mx/bibliotecavirtual/legislacion/C%C3%B3digos/Documentos_PDF-C%C3%B3digos/C%C3%B3digo%20de%20Procedimientos%20Civiles%20del%20Estado%20de%20Jalisco-250424.pdf
+      (versión 25/04/24, la más reciente; las de 28/06/23 eran anteriores; el listado
+      del Congreso marca última modificación 05/09/2023, Declaratoria SCJN 9/2022
+      sobre art. 66). `ultima_reforma` toma esa nota final de la fuente.
+
+      - CNPCF: https://www.diputados.gob.mx/LeyesBiblio/pdf/CNPCF.pdf, "Última reforma
+      DOF 15-01-2026".
+
+
+      ## Estadísticas
+
+      - CPCJ: 1071 registros / 1060 artículos únicos (11 fragmentos extra por partir
+      a 2500). Artículos 1–1113 con sufijos A–G, Bis, Ter. Los huecos son derogados/"Se
+      suprime" en la fuente (se omiten); el 626 no tiene encabezado en la fuente.
+
+      - CNPCF: 1222 registros / 1191 artículos (1–1191 sin huecos; 31 fragmentos extra).
+
+      - Verificación: todos los fragmentos del CPCJ aparecen literalmente en el PDF;
+      en el CNPCF, tras quitar el encabezado de página, solo 5 difieren y es porque
+      la fuente intercala notas de reforma ("Párrafo reformado DOF 15-01-2026") que
+      se excluyen a propósito. Cero encabezados/pies/notas en el texto. 5 artículos
+      al azar por ley comparados contra la fuente: OK. Sin ids duplicados.
+
+
+      ## Entrada en vigor del CNPCF en Jalisco (lo que dice la fuente, sin inventar)
+
+      - La nota inicial del PDF del CNPCF cita el Decreto DOF 07-06-2023, transitorios
+      Primero y Segundo: el decreto entra en vigor al día siguiente de su publicación;
+      la aplicación del Código en las entidades federativas entra en vigor "de conformidad
+      con la Declaratoria que al efecto emita el Congreso Local, previa solicitud
+      del Poder Judicial del Estado", sin exceder del 1o. de abril de 2027; entre
+      la Declaratoria y la entrada en vigor deben mediar máximo 120 días naturales;
+      vencido el plazo sin Declaratoria, la entrada en vigor es automática en todo
+      el territorio sin exceder el 1o. de abril de 2027.
+
+      - Ni el PDF del CPCJ ni el del CNPCF dicen la fecha concreta para Jalisco ni
+      mencionan una Declaratoria de Jalisco. No lo verifiqué en otra fuente: la fecha
+      para Jalisco queda sin confirmar. El CPCJ sigue siendo el texto vigente en la
+      fuente (VIGENCIA: 1 de enero de 1939, con reformas).
+
+
+      ## Expone
+
+      - Archivos JSONL arriba; ids `CPCJ:<art>[#n]`, `CNPCF:<art>[#n]`. Sin funciones
+      públicas más allá de `parsear(clave, pdf)` en el script.
+
+
+      ## Pendiente
+
+      - Nada del alcance. Notas: "Título Decimo" (sin acento) y "Capítulo Unico" salen
+      tal como en la fuente.
+
+
+      ## Lessons
+
+      - El CPCJ tiene "Artículos 119.-" (plural), "Artículo 303 Una vez" (sin punto)
+      y sufijos en minúscula ("686 ter"); `procesal.py` ya los cubre con su propio
+      RE_ART.
+
+      - En el CPCJ los derogados aparecen como "Se deroga", "Derogado" y "Se suprime.";
+      todos se omiten.
+
+      - Los nombres de título del CPCJ a veces vienen tras una línea en blanco y partidos
+      en dos bloques; el parser los une.
+
+      - El Congreso de Jalisco publica varias versiones del mismo código con fecha
+      en el nombre (-280623, -250424); la URL con la fecha más reciente es la vigente.
+      WebSearch con allowed_domains del congreso las encuentra; el listado HTML es
+      dinámico.
+
+      - El PDF del CNPCF intercala notas "Párrafo/Fracción reformado DOF ..." dentro
+      del artículo; se filtran por regex sin tocar líneas "Artículo N".
+
+      - Para verificar contra la fuente, compara con espacios normalizados y quita
+      antes el encabezado de página.'
+    card: '```
+
+      INTERFACE CARD: T016 corpus procesal (CPCJ + CNPCF)
+
+      - Outputs: data/leyes/cpcj.jsonl (CPCJ, jalisco) and data/leyes/cnpcf.jsonl
+      (CNPCF, federal); materia "procesal"; ids CPCJ:<art>[#n], CNPCF:<art>[#n].
+
+      - Run from repo root: python3 -I scripts/leyes/procesal.py [--refresh]. Imports
+      helpers from scripts/leyes/civil.py (not modified).
+
+      - Script API: constants RAIZ, FUENTES, SALIDA, RE_ART, RE_DEROGA, LEYES, RE_BASURA,
+      RE_NOTA_REFORMA, ORD, RE_ENC, NIVEL, ETIQ; quitar_acentos(s); descargar(clave,
+      refresh); parsear(clave, pdf).
+
+      - Sources cached at data/leyes/_fuentes/procesal/{cpcj,cnpcf}.pdf; downloaded
+      only if missing or with --refresh.
+
+      - Record fields: id, ley, ley_nombre, jurisdiccion, materia, articulo (string;
+      keeps Bis/Ter/A), texto, ubicacion ("Libro > Título > Capítulo"), fuente_url,
+      ultima_reforma.
+
+      - Source URLs: CPCJ congresoweb.congresojal.gob.mx PDF dated 25/04/24; CNPCF
+      diputados.gob.mx/LeyesBiblio/pdf/CNPCF.pdf ("Última reforma DOF 15-01-2026").
+
+      - Counts: CPCJ 1071 records / 1060 unique articles; CNPCF 1222 records / 1191
+      articles; no duplicate ids.
+
+      - CPCJ ultima_reforma is the source''s final note (listing says 05/09/2023);
+      CPCJ shows VIGENCIA 1 de enero de 1939, with reforms.
+
+      - Jalisco entry into force is UNCONFIRMED: neither PDF gives a Jalisco date
+      or mentions a Jalisco Declaratoria. CNPCF transitorios: state application follows
+      the local Congress Declaratoria, not beyond 1 Apr 2027. Do not invent a date.
+
+      - Cautions: transitorios and derogated articles ("Se deroga", "Derogado", "Se
+      suprime") are omitted; CNPCF reform notes are filtered on purpose; CPCJ art.
+      626 has no heading in the source.
+
+      - Keep source spelling ("Título Decimo", "Capítulo Unico"); do not write legal
+      text from memory; if the official PDF can''t be downloaded, stop and report.
+
+      - Verification: 5 random articles per law matched to source, zero header/footer
+      residue; compare with normalized spaces after stripping page headers.
+
+      ```'
+  tokens:
+    input: 66
+    output: 22918
+    cache_read: 3058120
+    cache_write: 96099
+    sessions: 2
+  duration_min: 5.8
 - id: T017
   title: 'Corpus: tesis y jurisprudencia de la SCJN (curadas)'
   description: 'Del Semanario Judicial de la Federación (sjf2.scjn.gob.mx), reúne
@@ -2564,3 +2712,76 @@ memory:
   - frontend
   source: T013
   at: '2026-12-11T18:47:58+00:00'
+- id: M033
+  text: El CPCJ tiene "Artículos 119.-" (plural), "Artículo 303 Una vez" (sin punto)
+    y sufijos en minúscula ("686 ter"); `procesal.py` ya los cubre con su propio RE_ART.
+  paths:
+  - data/leyes/cpcj.jsonl
+  - data/leyes/cnpcf.jsonl
+  - data/leyes/_fuentes/procesal/
+  - scripts/leyes/procesal.py
+  kinds:
+  - data
+  source: T016
+  at: '2026-12-11T18:53:23+00:00'
+- id: M034
+  text: En el CPCJ los derogados aparecen como "Se deroga", "Derogado" y "Se suprime.";
+    todos se omiten.
+  paths:
+  - data/leyes/cpcj.jsonl
+  - data/leyes/cnpcf.jsonl
+  - data/leyes/_fuentes/procesal/
+  - scripts/leyes/procesal.py
+  kinds:
+  - data
+  source: T016
+  at: '2026-12-11T18:53:23+00:00'
+- id: M035
+  text: Los nombres de título del CPCJ a veces vienen tras una línea en blanco y partidos
+    en dos bloques; el parser los une.
+  paths:
+  - data/leyes/cpcj.jsonl
+  - data/leyes/cnpcf.jsonl
+  - data/leyes/_fuentes/procesal/
+  - scripts/leyes/procesal.py
+  kinds:
+  - data
+  source: T016
+  at: '2026-12-11T18:53:23+00:00'
+- id: M036
+  text: El Congreso de Jalisco publica varias versiones del mismo código con fecha
+    en el nombre (-280623, -250424); la URL con la fecha más reciente es la vigente.
+    WebSearch con allowed_domains del congreso las encuentra; el listado HTML es dinámico.
+  paths:
+  - data/leyes/cpcj.jsonl
+  - data/leyes/cnpcf.jsonl
+  - data/leyes/_fuentes/procesal/
+  - scripts/leyes/procesal.py
+  kinds:
+  - data
+  source: T016
+  at: '2026-12-11T18:53:23+00:00'
+- id: M037
+  text: El PDF del CNPCF intercala notas "Párrafo/Fracción reformado DOF ..." dentro
+    del artículo; se filtran por regex sin tocar líneas "Artículo N".
+  paths:
+  - data/leyes/cpcj.jsonl
+  - data/leyes/cnpcf.jsonl
+  - data/leyes/_fuentes/procesal/
+  - scripts/leyes/procesal.py
+  kinds:
+  - data
+  source: T016
+  at: '2026-12-11T18:53:23+00:00'
+- id: M038
+  text: Para verificar contra la fuente, compara con espacios normalizados y quita
+    antes el encabezado de página.
+  paths:
+  - data/leyes/cpcj.jsonl
+  - data/leyes/cnpcf.jsonl
+  - data/leyes/_fuentes/procesal/
+  - scripts/leyes/procesal.py
+  kinds:
+  - data
+  source: T016
+  at: '2026-12-11T18:53:23+00:00'
