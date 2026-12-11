@@ -3097,7 +3097,18 @@ tasks:
       entran al top 3 (recall@5 honesto 0.833). Es la trampa central del demo. Mejorar
       la recuperacion de forma general (indexar el rubro o titulo del articulo, consultas
       por clausula penal) sin nombrar articulos, y medir con scripts/eval_rag.py antes
-      y despues.'
+      y despues.
+
+      [human note] Objetivo accuracy, en este orden. 1) Arreglar fundamentos vacios
+      en Juicio real (turnos validados con fundamentos []): revisar agents/juicio.py
+      y fundamentos_de, y que consulte el indice RAG. 2) Medir tasa de deteccion de
+      trampas de demo/TRAMPAS.md con Qwen real (trampas encontradas sobre plantadas)
+      y tasa de citas validas, contando las citas removidas por depurar (texto crudo
+      del modelo contra depurado). 3) Mejorar recuperacion sin nombrar articulos concretos:
+      indexar ley y rubro con cada fragmento, reescritura de consulta con Qwen, multiconsulta
+      con RRF, rerank solo si un ataque completo queda bajo 45 s. Conjunto de evaluacion
+      dividido: ajustar con una parte y reportar solo sobre la parte retenida. Guardar
+      antes y despues en docs/eval_trampas.md. Numeros honestos, sin tocar los esperados.'
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
   description: 'Lee docs/eval.md y mejora el núcleo hasta lograr: recall de trampas
