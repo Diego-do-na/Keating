@@ -183,3 +183,39 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T006
+  title: 'Shell: barra lateral, barra superior, fondo y tema'
+  description: 'Reescribe frontend/src/App.tsx y crea frontend/src/components/shell/
+    siguiendo §5 de docs/DISENO.md y las reglas 0.2 a 0.5: estructura .shell con dos
+    manchas difusas fijas, barra lateral flotante oscura de 232px (68px colapsada,
+    se colapsa sola bajo 900px) con KeatingMark arriba y botón de colapsar, navegación
+    Contrato / Sparring / Juicio (aria-current, contador de ataques sin defender en
+    Sparring; Sparring y Juicio deshabilitados con title hasta que haya contrato),
+    Modo noche abajo (data-theme en <html>, default noche, localStorage con try/catch).
+    Barra superior con StatusChip de api.status cada 10 s y el título del contrato
+    en mono. Contenido centrado de 1160px y pie con las dos frases de la regla 0.5.
+    Conserva el estado Sesion y las props PaginaProps que ya existen; agrega a Sesion
+    lo que el contador necesite sin romper a las páginas. Reglas: lee SPEC.md y AGENTS.md
+    primero. La forma de la API vive en backend/app/schemas.py y frontend/src/api/types.ts:
+    no la cambies. Todo el código es nuevo y se escribe hoy (nada copiado de otros
+    proyectos). Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo.
+    Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones
+    y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo que funcione bien
+    antes de pulir.'
+  scope:
+  - frontend/src/App.tsx
+  - frontend/src/components/shell/
+  depends_on:
+  - T005
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  - cursor-agent
+  - copilot
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
