@@ -155,11 +155,20 @@ tasks:
   agents:
   - copilot
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-copilot
+  branch: task/T004
+  claimed_at: '2026-12-11T18:07:47+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 7.94
+    tier: light
+    kind: data
+    reasons:
+    - unlocks 3 (+6.0)
+    - pinned to copilot (+2.0)
 - id: T005
   title: Kit de componentes del sistema de diseño
   description: 'Crea frontend/src/components/ui/ con componentes escritos hoy a partir
