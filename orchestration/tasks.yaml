@@ -3209,10 +3209,10 @@ tasks:
   - muse
   - copilot
   kind: tests
-  status: claimed
-  owner: diego-copilot
+  status: todo
+  owner: null
   branch: task/T022
-  claimed_at: '2026-12-11T19:56:22+00:00'
+  claimed_at: null
   done_at: null
   handoff:
     notes: '[human note] Juicio llega con fundamentos vacios en real (Muse lo vio
@@ -3258,6 +3258,7 @@ tasks:
     - tests is a strength (+2.5)
     - standard task for cost 1 agent (-1.0)
     - pinned to copilot (+2.0)
+  released_from: diego-copilot
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
   description: 'Lee docs/eval.md y mejora el núcleo hasta lograr: recall de trampas
