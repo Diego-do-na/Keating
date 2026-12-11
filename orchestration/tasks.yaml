@@ -4709,11 +4709,23 @@ tasks:
   - agy
   tier: heavy
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T030
+  claimed_at: '2026-12-11T21:00:34+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 5.68
+    tier: heavy
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - frontend is a strength (+2.5)
+    - heavy task for cost 3 agent (-1.0)
+    - pinned to agy (+2.0)
+    - history on frontend (-0.2)
 - id: T031
   title: 'Rediseño B: almacén de expedientes y detalle con hoja resaltada'
   description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
