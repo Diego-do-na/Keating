@@ -628,11 +628,21 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T007
+  claimed_at: '2026-12-11T18:15:36+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 10.38
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 3 (+6.0)
+    - frontend is a strength (+2.5)
+    - pinned to agy (+2.0)
 - id: T008
   title: 'Sección Sparring: ataques, defensa y marcador'
   description: 'Implementa frontend/src/pages/Sparring.tsx. Al entrar llama api.ataques;
