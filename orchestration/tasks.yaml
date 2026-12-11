@@ -1902,11 +1902,21 @@ tasks:
   - copilot
   - muse
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-muse
+  branch: task/T017
+  claimed_at: '2026-12-11T18:48:01+00:00'
   done_at: null
+  agent: muse
+  route:
+    mode: router
+    score: 3.68
+    tier: standard
+    kind: data
+    reasons:
+    - data is a strength (+2.5)
+    - standard task for cost 2 agent (-0.5)
+    - pinned to muse (+2.0)
 - id: T018
   title: 'Motor RAG: índice híbrido, búsqueda y validación de citas'
   description: 'Crea el paquete backend/app/rag/ (escrito hoy) que lee data/leyes/*.jsonl
