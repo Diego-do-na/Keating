@@ -2478,11 +2478,11 @@ tasks:
   - muse
   - claude
   kind: data
-  status: claimed
+  status: done
   owner: diego-copilot
   branch: task/T019
   claimed_at: '2026-12-11T19:00:25+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:16:17+00:00'
   agent: copilot
   route:
     mode: router
@@ -2492,6 +2492,74 @@ tasks:
     reasons:
     - unlocks 5 (+7.8)
     - pinned to copilot (+2.0)
+  handoff:
+    files:
+    - data/leyes/CORPUS.md
+    - data/leyes/index/embeddings.npy
+    - data/leyes/index/meta.jsonl
+    commits:
+    - Construir índice RAG del corpus completo
+    notes: '# Handoff T019
+
+
+      Construí `data/leyes/index/embeddings.npy` y `data/leyes/index/meta.jsonl` con
+      10,701 documentos y embeddings float16 de dimensión 768.
+
+
+      Expuesto:
+
+      - Índice RAG en `data/leyes/index/`.
+
+      - Informe `data/leyes/CORPUS.md` con tabla por ley y resultados de 10 consultas.
+
+
+      Pendiente: nada dentro del scope.
+
+
+      ## Lessons
+
+      - Usar el intérprete explícito de `.venv`; `python3 -I scripts/build_index.py`
+      no necesita aislar el entorno para este repositorio.
+
+      - Validar conteos contra `meta.jsonl` y conservar la tabla del corpus sin editar
+      JSONL manualmente.'
+    card: 'INTERFACE CARD: T019, índice RAG del corpus de leyes
+
+      1. **Provee:** índice RAG sobre `data/leyes/` con 10,701 documentos, embeddings
+      float16 de dimensión 768, e informe `data/leyes/CORPUS.md`.
+
+      2. **Archivos:** `data/leyes/index/embeddings.npy` (embeddings) y `data/leyes/index/meta.jsonl`
+      (metadatos).
+
+      3. **Generador:** `scripts/build_index.py`. Requiere Ollama corriendo con `nomic-embed-text`
+      instalado.
+
+      4. **Firmas y endpoints:** n/a. El material no define funciones, firmas ni endpoints.
+
+      5. **Invocación:** usar el intérprete explícito de `.venv`. El handoff anota
+      que `python3 -I scripts/build_index.py` no era necesario aislar el entorno en
+      este repo.
+
+      6. **Validación:** comparar conteos contra `meta.jsonl`. No editar el JSONL
+      a mano.
+
+      7. **CORPUS.md:** tabla por ley con columnas ley, nombre, artículos, fragmentos,
+      fuente y última reforma, más el total y los 3 primeros resultados de 10 consultas.
+
+      8. **Cautela:** el material no dice si las 10 consultas dieron buenos resultados.
+      Revisar CORPUS.md antes de confiar en el ranking.
+
+      9. **Cautela:** el material no dice si `data/tesis/` se indexó. Confirmarlo
+      en `meta.jsonl` antes de asumir cobertura.
+
+      10. **Cautela:** el informe no tiene dato de re-indexado tras cambios en `data/leyes/`.
+      Regenerar con `scripts/build_index.py` si el corpus cambia.
+
+      11. **Estado:** el handoff no marca pendientes dentro del scope de T019.
+
+      12. **Scope:** tocar solo los archivos de T019. Si otro archivo hace falta,
+      detenerse y reportarlo.'
+  duration_min: 15.9
 - id: T020
   title: 'Agentes fundados: glosario, RAG y citas validadas en sparring y juicio'
   description: '1) prompts.py: agrega a base() un glosario breve de derecho civil
@@ -3961,3 +4029,23 @@ memory:
   - frontend
   source: T025
   at: '2026-12-11T19:16:07+00:00'
+- id: M065
+  text: Usar el intérprete explícito de `.venv`; `python3 -I scripts/build_index.py`
+    no necesita aislar el entorno para este repositorio.
+  paths:
+  - data/leyes/index/
+  - data/leyes/CORPUS.md
+  kinds:
+  - data
+  source: T019
+  at: '2026-12-11T19:16:17+00:00'
+- id: M066
+  text: Validar conteos contra `meta.jsonl` y conservar la tabla del corpus sin editar
+    JSONL manualmente.
+  paths:
+  - data/leyes/index/
+  - data/leyes/CORPUS.md
+  kinds:
+  - data
+  source: T019
+  at: '2026-12-11T19:16:17+00:00'
