@@ -22,6 +22,7 @@ const LISTA_BLANCA = [
   // mensajes de error de React y el banner de licencia de Tailwind.
   "react.dev",
   "tailwindcss.com",
+  "github.com/vercel-labs/vgpu",
 ];
 
 function esPermitido(host) {
