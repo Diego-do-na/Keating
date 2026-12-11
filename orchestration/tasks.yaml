@@ -1336,6 +1336,51 @@ tasks:
     kind: frontend
     reasons:
     - standard task for cost 2 agent (-0.5)
+- id: T014
+  title: 'Corpus: Código Civil Federal y Código Civil de Jalisco'
+  description: 'Descarga y parsea COMPLETOS el Código Civil Federal (ley CCF, jurisdiccion
+    federal, materia civil) y el Código Civil del Estado de Jalisco (ley CCJ, jurisdiccion
+    jalisco, materia civil). Salida: data/leyes/ccf.jsonl y data/leyes/ccj.jsonl.
+    Script reproducible en scripts/leyes/civil.py. FORMATO DEL CORPUS (obligatorio,
+    un objeto JSON por línea, UTF-8): {"id": "CCJ:1987", "ley": "CCJ", "ley_nombre":
+    "Código Civil del Estado de Jalisco", "jurisdiccion": "federal"|"jalisco", "materia":
+    "civil"|"mercantil"|"laboral"|"consumidor"|"datos"|"procesal", "articulo": "1987"
+    (texto, conserva Bis, Ter, A), "texto": "texto íntegro del artículo, sin encabezados
+    ni pies de página", "ubicacion": "Libro > Título > Capítulo", "fuente_url": "URL
+    oficial de la que descargaste", "ultima_reforma": "tal como lo dice la fuente"}.
+    Omite artículos transitorios y derogados ("Se deroga"). Si un artículo pasa de
+    2500 caracteres, parte en fragmentos con id CCJ:1987#2 conservando articulo. REGLA
+    DE ORO: el texto de la ley SOLO sale de la fuente oficial descargada (diputados.gob.mx/LeyesBiblio
+    para leyes federales; el portal del Congreso del Estado de Jalisco para leyes
+    de Jalisco). NUNCA escribas texto legal de memoria ni lo resumas. Si no puedes
+    descargar la fuente oficial, detente y dilo en el handoff. Usa la versión vigente
+    más reciente. Descarga a data/leyes/_fuentes/ (lo puedes commitear) y parsea con
+    PyMuPDF (fitz) o el formato que publique la fuente. Verifica al final: número
+    de artículos, 5 artículos al azar comparados contra la fuente, y que no haya basura
+    de encabezados. Escribe las estadísticas en tu handoff.  Reglas: lee SPEC.md y
+    AGENTS.md primero. Todo el código es nuevo y se escribe hoy. Toca SOLO los archivos
+    de tu scope; si necesitas otro, detente y dilo. Commits pequeños en tu rama, sin
+    push. Deja .cauce-handoff.md con lo que expones y una sección ## Lessons. Entrega
+    antes de pulir: hay poco tiempo.'
+  scope:
+  - data/leyes/ccf.jsonl
+  - data/leyes/ccj.jsonl
+  - data/leyes/_fuentes/civil/
+  - scripts/leyes/civil.py
+  depends_on: []
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - claude
+  - muse
+  - copilot
+  - agy
+  kind: data
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
