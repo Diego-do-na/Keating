@@ -327,7 +327,7 @@ export default function App() {
           {vista.tipo === "expediente" && (
             <PaginaExpediente
               id={vista.id}
-              onSimular={(id) => void simularExpediente(id, "sparring")}
+              onSimular={(id, pantalla) => void simularExpediente(id, pantalla)}
               onVolver={() => setVista({ tipo: "expedientes" })}
             />
           )}

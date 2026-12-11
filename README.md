@@ -2,10 +2,6 @@
 
 ![Keating](docs/assets/banner.svg)
 
-# Keating
-
-**Tu contraparte, tu juez y tu sparring.**
-
 [![CI](https://github.com/Diego-do-na/Keating/actions/workflows/ci.yml/badge.svg)](https://github.com/Diego-do-na/Keating/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite%2BTypeScript-61DAFB?logo=react&logoColor=white)

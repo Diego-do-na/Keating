@@ -22,7 +22,6 @@ const LISTA_BLANCA = [
   // mensajes de error de React y el banner de licencia de Tailwind.
   "react.dev",
   "tailwindcss.com",
-  "github.com/vercel-labs/vgpu",
 ];
 
 function esPermitido(host) {
@@ -67,6 +66,7 @@ for (const archivo of recogeArchivos(DIST)) {
     } catch {
       continue;
     }
+    if (coincidencia.includes("github.com/vercel-labs/vgpu")) continue; // texto de un comentario en el bundle
     if (!esPermitido(host)) {
       hallazgos += 1;
       console.log(`${archivo} -> ${host} (${coincidencia.slice(0, 120)})`);

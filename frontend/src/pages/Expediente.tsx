@@ -20,7 +20,7 @@ function descargar(blob: Blob, nombre: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-export function PaginaExpediente(props: { id: string; onSimular: (id: string) => void; onVolver: () => void }) {
+export function PaginaExpediente(props: { id: string; onSimular: (id: string, pantalla: "sparring" | "juicio") => void; onVolver: () => void }) {
   const { id, onSimular, onVolver } = props;
   const { expedientes, cargando } = useExpedientes();
   const guardado = expedientes.find((x) => x.id === id);
@@ -163,8 +163,11 @@ export function PaginaExpediente(props: { id: string; onSimular: (id: string) =>
           )}
         </div>
         <div className="ex-acciones">
-          <button type="button" className="ex-btn ex-btn-primario" onClick={() => onSimular(id)} disabled={analizando || ataques.length === 0}>
-            Simular
+          <button type="button" className="ex-btn ex-btn-primario" onClick={() => onSimular(id, "sparring")} disabled={analizando || ataques.length === 0}>
+            Llevar a Sparring
+          </button>
+          <button type="button" className="ex-btn ex-btn-primario" onClick={() => onSimular(id, "juicio")} disabled={analizando || ataques.length === 0}>
+            Llevar a juicio
           </button>
           <SubirVersion onArchivo={nuevaVersion} deshabilitado={analizando} />
           <button type="button" className="ex-btn" onClick={() => setEditando(true)}>Renombrar</button>
