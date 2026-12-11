@@ -1307,6 +1307,27 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T013
+  title: 'Fix Sparring: StrictMode y conservar estado al volver'
+  description: 'En frontend/src/pages/Sparring.tsx: 1) No llames setSesion dentro
+    del updater de setAtaques; usa un solo setSesion con el arreglo nuevo, sin efectos
+    dentro de updaters. 2) En cargar(), solo pide api.ataques y resetea defendidas,
+    perdidas y resultados si sesion.ataques está vacío o si cambió sesion.contrato.id;
+    si ya hay ataques, muéstralos y conserva defensas, perdidas y resultados. Corre
+    npx tsc -b. Toca SOLO tu scope.'
+  scope:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  depends_on: []
+  test_paths: []
+  suggested_model: sonnet
+  agents: []
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
