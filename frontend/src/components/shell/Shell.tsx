@@ -296,7 +296,17 @@ export function Shell({
       <div className="main">
         <header className="top">
           <div className="top-inner">
-            <span className="top-ruta">{rotulo[pantalla] ?? ""}</span>
+            <button
+              type="button"
+              className="top-buscar"
+              onClick={() =>
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }))
+              }
+            >
+              <Icono d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />
+              <span>Buscar en expedientes y cláusulas</span>
+              <kbd>⌘K</kbd>
+            </button>
 
             {tituloContrato && (
               <span className="top-contrato" title={tituloContrato}>

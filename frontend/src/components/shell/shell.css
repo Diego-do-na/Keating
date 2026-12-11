@@ -435,3 +435,25 @@
 .top-contrato {
   text-transform: none;
 }
+.top-buscar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 320px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--color-linea);
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--color-tinta-suave);
+  font-size: 12.5px;
+}
+.top-buscar:hover { color: var(--color-tinta); border-color: var(--linea-fuerte); }
+.top-buscar kbd {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-linea);
+  border-radius: 4px;
+}
+[data-theme="noche"] .top-buscar { background: rgba(255, 255, 255, 0.04); }

@@ -1,3 +1,4 @@
+import { DocumentoOriginal } from "../components/expediente/DocumentoOriginal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Ataque } from "../api/types";
@@ -235,6 +236,24 @@ export function PaginaExpediente(props: { id: string; onSimular: (id: string) =>
           </section>
         </div>
       </div>
+
+      <DocumentoOriginal id={e.id} />
+
+      <section className="ex-seccion kt-vidrio" style={{ borderRadius: 10, padding: "1rem 1.25rem", marginTop: "1.25rem" }}>
+        <div className="ex-etiqueta">Anotaciones del expediente</div>
+        <h2 style={{ marginTop: 0 }}>Notas extra</h2>
+        <p className="ex-resumen" style={{ marginBottom: ".6rem" }}>
+          Acuerdos con el cliente, pendientes para la negociación o cualquier cosa que quieras recordar. Se guardan solo en esta computadora.
+        </p>
+        <textarea
+          className="ex-nota"
+          rows={6}
+          style={{ width: "100%", minHeight: 140 }}
+          defaultValue={notas[0] ?? ""}
+          placeholder="Escribe aquí tus anotaciones…"
+          onBlur={(ev) => nota(0, ev.target.value)}
+        />
+      </section>
 
       <footer className="ex-pie">
         <span><b>Simulación con fines de preparación. No constituye asesoría legal.</b></span>

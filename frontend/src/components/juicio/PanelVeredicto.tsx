@@ -195,6 +195,24 @@ export function PanelVeredicto({
             />
           </div>
 
+          <div className="rounded-kt border border-linea bg-papel/70 px-5 py-4 flex flex-col gap-1">
+            <span className="text-[12px] font-medium text-oro">Fallo</span>
+            <p className="m-0 font-serif text-[22px] font-semibold text-tinta leading-snug">
+              {probActor === probDemandado
+                ? "Empate técnico: el Juez no se inclina por ninguna de las partes."
+                : probActor > probDemandado
+                  ? `Gana la parte actora (quien demanda), con ${probActor}% de probabilidad.`
+                  : `Gana la parte demandada (quien se defiende), con ${probDemandado}% de probabilidad.`}
+            </p>
+            <p className="m-0 text-kt-sm text-tinta-suave">
+              {probActor > probDemandado === nombreLadoUsuario.toLowerCase().includes("actor")
+                ? "El fallo te favorece."
+                : probActor === probDemandado
+                  ? "El resultado depende de cómo se prueben los hechos."
+                  : "El fallo no te favorece: revisa los puntos vulnerables de abajo antes de firmar o litigar."}
+            </p>
+          </div>
+
           <blockquote className="m-0 pl-4 border-l-2 border-l-oro text-[15.5px] text-tinta leading-relaxed">
             {veredicto.resumen.trim() ||
               "El tribunal concluyó el debate ponderando las cláusulas citadas y los argumentos expuestos por ambas partes."}

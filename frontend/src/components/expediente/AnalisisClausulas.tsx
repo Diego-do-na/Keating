@@ -49,6 +49,14 @@ export function AnalisisClausulas({ contrato, ataques, defensas, aceptadas, nota
               <p className="ex-costo"><b>Costo posible:</b> {a.costo_posible}</p>
             )}
             <ListaFundamentos fundamentos={a.fundamentos} />
+            {(a.fundamentos ?? []).filter((f) => f.extracto?.trim()).slice(0, 2).map((f, k) => (
+              <blockquote key={k} className="ex-cita" style={{ fontSize: "0.92em" }}>
+                «{f.extracto.trim()}»
+                <span style={{ display: "block", marginTop: 4, fontStyle: "normal", fontSize: "0.85em", opacity: 0.75 }}>
+                  {f.ley} · artículo {f.articulo}
+                </span>
+              </blockquote>
+            ))}
 
             {defensa && (
               <div className="ex-defensa" onClick={(e) => e.stopPropagation()}>

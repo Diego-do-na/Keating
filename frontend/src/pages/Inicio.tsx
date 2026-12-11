@@ -21,6 +21,7 @@ import {
 import { RecientesInicio } from "../components/inicio";
 import { Button, GlassCard } from "../components/ui";
 import { crearExpediente, type Expediente } from "../expedientes";
+import { guardarPdf } from "../expedientes/pdf";
 
 export interface InicioProps {
   expedientes: Expediente[];
@@ -124,6 +125,7 @@ export default function Inicio({
             : "Parte del contrato";
 
         const expediente = await crearExpediente(contrato, rolFinal);
+        void guardarPdf(expediente.id, archivo);
         if (solicitudRef.current !== idActual) return;
 
         setEstadoCarga("reposo");

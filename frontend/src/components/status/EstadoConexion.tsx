@@ -69,7 +69,7 @@ export function EstadoConexion({ className = "" }: EstadoConexionProps) {
           style={{ animation: "kt-led 2s ease-out infinite" }}
         />
         <IconoEscudo />
-        <span>Sin conexión, todo en local</span>
+        <span>Sin internet · todo sigue en local</span>
       </span>
     );
   }
@@ -83,7 +83,7 @@ export function EstadoConexion({ className = "" }: EstadoConexionProps) {
       className={`inline-flex items-center gap-1.5 min-h-[30px] px-3 rounded-[4px] border border-linea bg-papel text-[12px] leading-none text-tinta-suave transition-colors duration-200 ${className}`}
     >
       <IconoEscudo className="text-oro" />
-      <span>Funciona sin internet</span>
+      <span>Conectado a internet</span>
     </span>
   );
 }

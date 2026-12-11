@@ -342,7 +342,7 @@ export default function Juicio({
           </h1>
           <p className="m-0 text-kt-base text-tinta-suave">
             {contrato
-              ? "Pon a prueba el contrato ante Actor, Demandado y Juez bajo un escenario concreto de conflicto."
+              ? "Imagina que este contrato terminó en tribunales. Describe el conflicto y verás un juicio completo: la parte actora demanda, la parte demandada se defiende y el Juez decide quién gana, con base solo en las cláusulas del contrato y la ley."
               : "Simula cómo resolvería un tribunal ante un incumplimiento real de tu contrato."}
           </p>
           <ResumenFundamentos
