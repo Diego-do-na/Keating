@@ -2540,15 +2540,156 @@ tasks:
   - claude
   - muse
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T020
   claimed_at: '2026-12-11T19:00:22+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:10:38+00:00'
   handoff:
-    notes: '[human note] RAG: nunca llamar rag.articulo() con ley vacia (devuelve
-      el primer registro con ese numero de cualquier ley). Siempre pasar la ley. _embed_query
+    files:
+    - backend/app/agents/fundamentos.py
+    - backend/app/agents/juicio.py
+    - backend/app/agents/prompts.py
+    - backend/app/agents/sparring.py
+    - backend/app/config.py
+    - backend/app/routes/juicio.py
+    - backend/app/schemas.py
+    - backend/tests/test_juicio.py
+    - backend/tests/test_prompts.py
+    - backend/tests/test_sparring.py
+    - frontend/src/api/mock.ts
+    - frontend/src/api/types.ts
+    commits:
+    - 'fix(agentes): sin fundamentos no se cita; veredicto depura argumentos; test
+      de ruta turno_validado'
+    - 'feat(juicio): evento SSE turno_validado con texto limpio y fundamentos'
+    - 'feat(agentes): RAG con citas validadas en sparring y juicio'
+    - 'feat(prompts): glosario civil/mercantil y bloque FUNDAMENTOS DISPONIBLES'
+    - 'feat(api): Fundamento en Ataque/DefensaOut/Veredicto, NUM_CTX 24576, tipos
+      y mock'
+    notes: '# T020 handoff
+
+      ## Qué hice
+
+      - `schemas.Fundamento {ley, articulo, extracto(≤280), fuente_url, tipo}` y `fundamentos:
+      list[Fundamento] = []` en Ataque, DefensaOut y Veredicto (espejo en types.ts;
+      mock.ts con fundamentos marcados [MOCK]).
+
+      - `prompts.base()`: glosario, materia civil/mercantil, regla de citar solo de
+      FUNDAMENTOS DISPONIBLES. Nuevo `prompts.bloque_fundamentos(ctx)`; `contraparte_user/arbitro_user/turno_user/veredicto_user`
+      aceptan `fundamentos: str = ""` al final.
+
+      - Nuevo `agents/fundamentos.py`: `recuperar` (async, rag.buscar en thread, []
+      si falla), `unir` (sin repetir, máx 20), `contexto`, `a_fundamento`, `depurar(texto,
+      frags) -> (texto_limpio, frags_citados)`, `fundamentos_de(citados, respaldo)`.
+
+      - Sparring: k=3 por cláusula, unión ≤20; ataque sin citas inválidas, fundamentos
+      = citas válidas o 2 primeros de su cláusula. Defensa igual (réplica y redacción).
+
+      - Juicio: una recuperación (escenario + texto de cláusulas perdidas, k=8) compartida;
+      transcript y resumen depurados; Veredicto con fundamentos.
+
+      - config: NUM_CTX 24576.
+
+      - Juicio SSE: tras los tokens de cada turno emite `TurnoValidado {tipo:"turno_validado",
+      agente, n(1-5), texto(limpio), fundamentos(solo citas válidas del turno)}`.
+      La UI debe reemplazar lo mostrado en streaming por `texto`. Tipo en schemas.py,
+      types.ts (`EventoJuicio` lo incluye) y mock.ts (el mock "alucina" una cita y
+      la quita).
+
+      - `fundamentos.depurar` sin fragmentos permitidos (sin índice/sin resultados)
+      quita TODA cita explícita a artículo (art. N, artículo N, CCJ art. N, art. N
+      del CCJ, CCJ N); nombres de ley sin número se conservan.
+
+      - Veredicto: `resumen` y cada item de `argumentos_debiles` se depuran (items
+      que quedan vacíos se descartan); `clausulas_decisivas` son enteros, sin texto
+      que validar.
+
+      - routes/juicio.py + sse.evento serializan por `model_dump` (sin Union que limite
+      tipos): `turno_validado` pasa tal cual; test recorre el stream completo por
+      la ruta.
+
+      ## Tests corridos
+
+      test_prompts, test_sparring, test_juicio (28 ok) y test_rag. No corrí la suite
+      completa.
+
+      ## Pendiente / límites
+
+      - Los tokens en vivo aún traen la cita inválida hasta que llega `turno_validado`;
+      la UI debe consumirlo.
+
+      - Sin índice todo funciona con fundamentos [].
+
+      - UI no consume `fundamentos` todavía.
+
+      ## Lessons
+
+      - Sin índice, el modelo no debe citar nada: `depurar` con [] borra citas explícitas
+      (el conteo de inválidas no se expone, solo se limpian).
+
+      - Quien filtre eventos del juicio por `hasattr(e,"agente")` ahora también atrapa
+      `turno_validado`; usar `token` o `tipo`.
+
+      - `rag.validar_citas` NO modifica el texto: quien lo llama debe quitar las citas
+      inválidas (ver `fundamentos.depurar`).
+
+      - `rag.buscar` es síncrono y puede llamar a Ollama: desde async usar `asyncio.to_thread`.
+
+      - En tests monkeypatchear `app.rag.buscar` (autouse) para no depender de si
+      existe el índice.
+
+      - Venv local: `UV_CACHE_DIR=/tmp/uv-cache uv venv .venv && uv pip install -p
+      .venv/bin/python -r backend/requirements.txt pytest`; el venv ambiente no tiene
+      python-multipart.
+
+      [human note] RAG: nunca llamar rag.articulo() con ley vacia (devuelve el primer
+      registro con ese numero de cualquier ley). Siempre pasar la ley. _embed_query
       tiene localhost:11434 fijo: usar KEATING_OLLAMA_URL de config.py si se toca.'
+    card: 'INTERFACE CARD · T020 · agentes fundados (glosario, RAG, citas validadas)
+
+      1. Schema: `Fundamento{ley, articulo, extracto(≤280), fuente_url, tipo}` en
+      schemas.py; `Ataque`, `DefensaOut` y `Veredicto` llevan `fundamentos: list[Fundamento]
+      = []`.
+
+      2. `agents/fundamentos.py`: `async recuperar(consulta: str, k: int) -> list[rag.Fragmento]`
+      (rag.buscar vía to_thread; `[]` si falla); `unir(listas, maximo=20)`; `contexto(frags)
+      -> str`; `a_fundamento(frag) -> Fundamento`.
+
+      3. `depurar(texto, permitidos) -> (texto_limpio, frags_citados)`; `fundamentos_de(citados,
+      respaldo, n_respaldo=2)`: citas válidas, o los 2 primeros recuperados de la
+      cláusula si no citó nada.
+
+      4. `prompts.base()` trae glosario civil/mercantil y la regla de citar solo FUNDAMENTOS
+      DISPONIBLES; `bloque_fundamentos(contexto='''')`; `contraparte_user`, `arbitro_user`,
+      `turno_user` y `veredicto_user` aceptan `fundamentos: str=''''` al final.
+
+      5. `sparring.py`: por cláusula `recuperar(..., k=3)`, `unir` ≤20, `rag.contexto`;
+      ataque y defensa pasan por `depurar`.
+
+      6. `juicio.simular_juicio(contrato_texto, escenario, clausulas_perdidas=None)`:
+      una recuperación k=8 compartida por todos los turnos; transcript y veredicto
+      depurados.
+
+      7. SSE de juicio: tras los tokens de cada turno emite `TurnoValidado{tipo:"turno_validado",
+      agente, n(1-5), texto(limpio), fundamentos}`; la UI debe reemplazar el streaming
+      por `texto`.
+
+      8. Filtra eventos por `token` o `tipo`, no por `hasattr(e,"agente")` (también
+      atrapa `turno_validado`).
+
+      9. `config.NUM_CTX = 24576`.
+
+      10. Sin índice: fundamentos `[]`; `depurar` con lista vacía borra toda cita
+      explícita a artículo (nombres de ley sin número se conservan).
+
+      11. Cautions: `rag.validar_citas` NO modifica el texto, hay que usar `depurar`;
+      `rag.buscar` es síncrono; en tests monkeypatchear `app.rag.buscar` (autouse)
+      y `app.llm`.
+
+      12. Pendiente: tokens en vivo traen la cita inválida hasta `turno_validado`;
+      la UI aún no consume `fundamentos`; los fundamentos de `mock.ts` son [MOCK];
+      no se corrió la suite comp'
   agent: claude
   route:
     mode: router
@@ -2560,6 +2701,13 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
+  tokens:
+    input: 42
+    output: 23907
+    cache_read: 1839291
+    cache_write: 97624
+    sessions: 1
+  duration_min: 10.3
 - id: T021
   title: UI de fundamentos legales en Sparring y Juicio
   description: 'Crea frontend/src/components/fundamentos/ con FundamentoPill (mono,
@@ -3473,3 +3621,123 @@ memory:
   - backend
   source: T018
   at: '2026-12-11T19:00:18+00:00'
+- id: M054
+  text: 'Sin índice, el modelo no debe citar nada: `depurar` con [] borra citas explícitas
+    (el conteo de inválidas no se expone, solo se limpian).'
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
+- id: M055
+  text: Quien filtre eventos del juicio por `hasattr(e,"agente")` ahora también atrapa
+    `turno_validado`; usar `token` o `tipo`.
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
+- id: M056
+  text: '`rag.validar_citas` NO modifica el texto: quien lo llama debe quitar las
+    citas inválidas (ver `fundamentos.depurar`).'
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
+- id: M057
+  text: '`rag.buscar` es síncrono y puede llamar a Ollama: desde async usar `asyncio.to_thread`.'
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
+- id: M058
+  text: En tests monkeypatchear `app.rag.buscar` (autouse) para no depender de si
+    existe el índice.
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
+- id: M059
+  text: 'Venv local: `UV_CACHE_DIR=/tmp/uv-cache uv venv .venv && uv pip install -p
+    .venv/bin/python -r backend/requirements.txt pytest`; el venv ambiente no tiene
+    python-multipart.'
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
+- id: M060
+  text: '[human note] RAG: nunca llamar rag.articulo() con ley vacia (devuelve el
+    primer registro con ese numero de cualquier ley). Siempre pasar la ley. _embed_query
+    tiene localhost:11434 fijo: usar KEATING_OLLAMA_URL de config.py si se toca.'
+  paths:
+  - backend/app/agents/
+  - backend/app/routes/
+  - backend/app/schemas.py
+  - backend/app/config.py
+  - backend/tests/test_prompts.py
+  - backend/tests/test_sparring.py
+  - backend/tests/test_juicio.py
+  - frontend/src/api/types.ts
+  - frontend/src/api/mock.ts
+  kinds:
+  - backend
+  source: T020
+  at: '2026-12-11T19:10:38+00:00'
