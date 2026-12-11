@@ -2950,11 +2950,11 @@ tasks:
   - muse
   - copilot
   kind: backend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T024
   claimed_at: '2026-12-11T19:10:41+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:17:46+00:00'
   agent: claude
   route:
     mode: router
@@ -2966,6 +2966,131 @@ tasks:
     - backend is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
+  handoff:
+    files:
+    - backend/app/informe.py
+    - backend/app/main.py
+    - backend/app/routes/informe.py
+    - backend/app/schemas.py
+    - backend/tests/test_informe.py
+    - frontend/src/api/client.ts
+    - frontend/src/api/mock.ts
+    - frontend/src/api/types.ts
+    commits:
+    - 'fix(informe): f-strings sin barras, citas fallan cerrado, conteos tolera riesgos
+      desconocidos'
+    - 'feat(informe): POST /api/informe con resumen ejecutivo y HTML imprimible'
+    notes: '# T024 · Informe de auditoría exportable
+
+
+      ## Qué hice
+
+      - `POST /api/informe` (InformeIn -> InformeOut{html, resumen}).
+
+      - `backend/app/informe.py`: `async generar(body) -> (html, resumen)`, `resumen_ejecutivo(body,
+      titulo)`, `construir_html(body, titulo, resumen, clausulas, ahora=None)`, `conteos(body)`.
+
+      - `backend/app/routes/informe.py` (router en main.py). Modelos nuevos en schemas.py:
+      `DefensaInforme{n, defensa, resultado: DefensaOut}`, `InformeIn`, `InformeOut`.
+
+      - Frontend: tipos en `api/types.ts`, `api.informe(body)` en `client.ts`, mock
+      en `mock.ts`.
+
+      - Test: `backend/tests/test_informe.py` (4 pasan). También corrí test_juicio
+      y test_sparring (20 ok). No corrí tsc (no hay node_modules) ni la suite completa.
+
+
+      ## Notas
+
+      - HTML autocontenido: @page A4 18mm, 11pt, fuentes del sistema, paleta clara
+      de DISENO.md, todo texto con html.escape.
+
+      - Resumen: un llamado a `llm.chat`; las citas se limpian con `rag.validar_citas`
+      contra los fundamentos recibidos (sin fundamentos se quitan todas las citas
+      explícitas). Si Ollama falla, resumen de respaldo determinista.
+
+      - Título y nombres de cláusula salen de `store` si el contrato existe; si no,
+      "Contrato".
+
+      - Pendiente: botón de UI (a propósito no se hizo). Para imprimir: abrir `html`
+      en una ventana y `window.print()`.
+
+
+      ## Arreglos posteriores
+
+      - Sin barras invertidas dentro de expresiones de f-string (compatible con Python
+      3.10+); hay un test que lo vigila.
+
+      - `_limpiar_citas` falla cerrado: sin fundamentos, import roto o cualquier excepción
+      de `validar_citas` quita TODAS las citas explícitas.
+
+      - `conteos` ignora riesgos desconocidos (nunca KeyError); el orden los manda
+      al final. Tests: test_informe.py (8 pasan).
+
+
+      ## Lessons
+
+      - `rag.validar_citas` acepta dicts `{ley, articulo}` como permitidos; no hace
+      falta tener Fragmentos.
+
+      - En macOS `sed -i` necesita `''''`; usa python o Edit para modificar archivos.
+
+      - Venv local en `.venv` (ignorado por git); el venv ambiente no tiene python-multipart
+      y rompe los tests con TestClient.
+
+      - Python <3.12 no permite barras invertidas en expresiones de f-string: usa
+      variables intermedias.
+
+      - Para tests de datos inválidos que Pydantic rechazaría, usa `Modelo.model_construct(...)`.'
+    card: 'INTERFACE CARD · T024 Informe de auditoría exportable
+
+      1. Provee: `POST /api/informe` → `InformeOut{html, resumen}`. `html` es un documento
+      A4 autocontenido para imprimir; `resumen` es el resumen ejecutivo de 5 a 8 líneas.
+
+      2. `backend/app/informe.py`: `conteos(body: InformeIn) -> dict[str,int]`; `async
+      resumen_ejecutivo(body: InformeIn, titulo: str) -> str`; `construir_html(body:
+      InformeIn, titulo: str, resumen: str, clausulas: dict[int,str], ahora: datetime|None=None)
+      -> str`; `async generar(body: InformeIn) -> tuple[str,str]` (html, resumen).
+
+      3. `backend/app/routes/informe.py`: `async generar_informe(body: InformeIn)`;
+      el router está incluido en `main.py`.
+
+      4. `backend/app/schemas.py`: `DefensaInforme{n, defensa, resultado: DefensaOut}`,
+      `InformeIn{id, rol_usuario, ataques, defensas, escenario='''', veredicto: Veredicto|None}`,
+      `InformeOut{html, resumen}`.
+
+      5. Frontend: tipos `InformeIn` y `DefensaInforme` en `frontend/src/api/types.ts`;
+      `api.informe(body)` en `client.ts` (con `USE_MOCK`); `informe(body)` mock en
+      `mock.ts`.
+
+      6. Uso: `POST` JSON `InformeIn` y lee `html` y `resumen`. Para imprimir: abre
+      `html` en una ventana y llama `window.print()`. No hay botón de UI todavía.
+
+      7. Test: `backend/tests/test_informe.py` (8 pasan, con monkeypatch). Usa el
+      `.venv` local; el venv ambiente no tiene python-multipart y rompe TestClient.
+
+      8. Citas: el resumen pasa por `rag.validar_citas` contra los fundamentos recibidos.
+      Si falla algo, o no hay fundamentos, se quitan TODAS las citas explícitas (falla
+      cerrado).
+
+      9. Si Ollama falla, `resumen` usa un respaldo determinista; el endpoint no cae.
+
+      10. Título y nombres de cláusula salen de `store` si hay contrato; si no, "Contrato".
+      `conteos` ignora riesgos desconocidos.
+
+      11. Todo texto del HTML pasa por `html.escape`; sin recursos externos ni CDN;
+      fuentes del sistema.
+
+      12. Cuidados: en Python <3.12 no uses barras invertidas dentro de expresiones
+      f-string (un test lo vigila); para datos inválidos en tests usa `Modelo.model_construct`.
+      Sin veri'
+  tokens:
+    input: 40
+    output: 22264
+    cache_read: 1458926
+    cache_write: 134356
+    sessions: 2
+  duration_min: 7.1
 - id: T025
   title: 'vgpu: capa de efectos con respaldo CSS'
   description: 'Instala vgpu con npm (`npm i vgpu` dentro de frontend/; docs en https://vgpu.sh,
@@ -4075,3 +4200,71 @@ memory:
   - data
   source: T019
   at: '2026-12-11T19:16:17+00:00'
+- id: M067
+  text: '`rag.validar_citas` acepta dicts `{ley, articulo}` como permitidos; no hace
+    falta tener Fragmentos.'
+  paths:
+  - backend/app/informe.py
+  - backend/app/routes/informe.py
+  - backend/app/main.py
+  - backend/app/schemas.py
+  - backend/tests/test_informe.py
+  - frontend/src/api/
+  kinds:
+  - backend
+  source: T024
+  at: '2026-12-11T19:17:46+00:00'
+- id: M068
+  text: En macOS `sed -i` necesita `''`; usa python o Edit para modificar archivos.
+  paths:
+  - backend/app/informe.py
+  - backend/app/routes/informe.py
+  - backend/app/main.py
+  - backend/app/schemas.py
+  - backend/tests/test_informe.py
+  - frontend/src/api/
+  kinds:
+  - backend
+  source: T024
+  at: '2026-12-11T19:17:46+00:00'
+- id: M069
+  text: Venv local en `.venv` (ignorado por git); el venv ambiente no tiene python-multipart
+    y rompe los tests con TestClient.
+  paths:
+  - backend/app/informe.py
+  - backend/app/routes/informe.py
+  - backend/app/main.py
+  - backend/app/schemas.py
+  - backend/tests/test_informe.py
+  - frontend/src/api/
+  kinds:
+  - backend
+  source: T024
+  at: '2026-12-11T19:17:46+00:00'
+- id: M070
+  text: 'Python <3.12 no permite barras invertidas en expresiones de f-string: usa
+    variables intermedias.'
+  paths:
+  - backend/app/informe.py
+  - backend/app/routes/informe.py
+  - backend/app/main.py
+  - backend/app/schemas.py
+  - backend/tests/test_informe.py
+  - frontend/src/api/
+  kinds:
+  - backend
+  source: T024
+  at: '2026-12-11T19:17:46+00:00'
+- id: M071
+  text: Para tests de datos inválidos que Pydantic rechazaría, usa `Modelo.model_construct(...)`.
+  paths:
+  - backend/app/informe.py
+  - backend/app/routes/informe.py
+  - backend/app/main.py
+  - backend/app/schemas.py
+  - backend/tests/test_informe.py
+  - frontend/src/api/
+  kinds:
+  - backend
+  source: T024
+  at: '2026-12-11T19:17:46+00:00'
