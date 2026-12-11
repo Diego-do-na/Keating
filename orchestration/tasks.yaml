@@ -1777,11 +1777,22 @@ tasks:
   - copilot
   - agy
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T016
+  claimed_at: '2026-12-11T18:47:33+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 12.122
+    tier: standard
+    kind: data
+    reasons:
+    - unlocks 6 (+8.4)
+    - data is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
 - id: T017
   title: 'Corpus: tesis y jurisprudencia de la SCJN (curadas)'
   description: 'Del Semanario Judicial de la Federación (sjf2.scjn.gob.mx), reúne
