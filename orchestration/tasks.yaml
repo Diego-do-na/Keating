@@ -1639,6 +1639,43 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T021
+  title: UI de fundamentos legales en Sparring y Juicio
+  description: 'Crea frontend/src/components/fundamentos/ con FundamentoPill (mono,
+    ''CCJ art. 1987'', tono info; tesis con tono savings y ''SCJN 2012345'') y FundamentoPopover
+    (glass-pop con ley_nombre, extracto, enlace ''Ver fuente oficial'' a fuente_url
+    que abre en pestaña nueva). Muéstralos: en la tabla de Sparring (columna ''Fundamento''
+    con la primera cita), en el panel de defensa (todos los del ataque y los de la
+    réplica), en el veredicto del Juicio (sección ''Fundamentos'' con todos). Agrega
+    en la barra de cada sección una línea mono tenue ''Fundado en N artículos de M
+    leyes'' si hay datos. Trabaja con VITE_USE_MOCK=1. Usa SOLO tokens y componentes
+    de frontend/src/components/ui; lee docs/DISENO.md. Reglas: lee SPEC.md y AGENTS.md
+    primero. Todo el código es nuevo y se escribe hoy. Toca SOLO los archivos de tu
+    scope; si necesitas otro, detente y dilo. Commits pequeños en tu rama, sin push.
+    Deja .cauce-handoff.md con lo que expones y una sección ## Lessons. Entrega antes
+    de pulir: hay poco tiempo.'
+  scope:
+  - frontend/src/components/fundamentos/
+  - frontend/src/components/sparring/
+  - frontend/src/components/juicio/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  depends_on:
+  - T020
+  - T013
+  - T009
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  - claude
+  - copilot
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
