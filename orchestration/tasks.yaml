@@ -1,3 +1,43 @@
 # tasks.yaml — the single source of truth for Cauce's task board.
 # NEVER edit this file by hand outside of orchestration/scripts/*.py.
-tasks: []
+# See git history / README.md for the full schema.
+tasks:
+- id: T001
+  title: Prompts de los agentes legales
+  description: 'Crea backend/app/agents/prompts.py con prompts en español, derecho
+    mexicano (Código Civil Federal y de Jalisco, Código de Comercio, LFT, LFPDPPP
+    según aplique; nunca inventar números de artículo). Expón funciones que regresen
+    strings: base(), contraparte_system(rol_usuario), contraparte_user(contrato_texto)
+    que pide JSON {"ataques": [{n, ataque, riesgo: alto|medio|bajo, costo_posible}]}
+    con máximo 6 ataques a las cláusulas más débiles para quien representa rol_usuario,
+    cada ataque de máximo 60 palabras, tono de abogado contrario agresivo y profesional
+    ("esta indemnización te va a costar"); arbitro_system(), arbitro_user(clausula_texto,
+    ataque, defensa) que pide JSON {replica, puntaje 0 a 100, redaccion_sugerida};
+    actor_system(), demandado_system(), juez_system(), turno_user(contrato_texto,
+    escenario, transcript, clausulas_perdidas) para un turno de máximo 120 palabras
+    citando cláusulas por número; veredicto_user(transcript) que pide JSON {prob_actor,
+    prob_demandado (suman 100), argumentos_debiles [str], clausulas_decisivas [int],
+    resumen}. Test simple en backend/tests/test_prompts.py (que las funciones regresen
+    texto con las llaves JSON esperadas). Reglas: lee SPEC.md y AGENTS.md primero.
+    La forma de la API vive en backend/app/schemas.py y frontend/src/api/types.ts:
+    no la cambies. Todo el código es nuevo y se escribe hoy (nada copiado de otros
+    proyectos). Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo.
+    Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones
+    y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo que funcione bien
+    antes de pulir.'
+  scope:
+  - backend/app/agents/prompts.py
+  - backend/tests/test_prompts.py
+  depends_on: []
+  test_paths:
+  - backend/tests/test_prompts.py
+  suggested_model: sonnet
+  agents:
+  - copilot
+  - cursor-agent
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
