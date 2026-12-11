@@ -2753,11 +2753,22 @@ tasks:
   - muse
   - claude
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T025
+  claimed_at: '2026-12-11T19:02:18+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 8.659
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 2 (+4.8)
+    - frontend is a strength (+2.5)
+    - pinned to agy (+2.0)
+    - history on frontend (-0.1)
 - id: T026
   title: Modo sin conexión visible y verificador de dependencias externas
   description: '(1) Componente <EstadoConexion/> en frontend/src/components/status/EstadoConexion.tsx:
