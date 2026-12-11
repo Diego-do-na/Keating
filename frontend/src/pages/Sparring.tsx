@@ -9,6 +9,20 @@ import type { PaginaProps } from "./Upload";
 
 type Carga = "trabajando" | "listo" | "error";
 
+const PASOS_SPARRING = [
+  "Leyendo cláusulas del contrato en local",
+  "Identificando riesgos y trampas contra tu rol",
+  "Validando fundamentos legales aplicables",
+] as const;
+
+function horaActual(): string {
+  return new Date().toLocaleTimeString("es-MX", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
 export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const contrato = sesion.contrato;
   const [ataques, setAtaques] = useState<Ataque[]>(() => sesion.ataques ?? []);
@@ -16,6 +30,8 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const [carga, setCarga] = useState<Carga>(() => (sesion.ataques?.length ? "listo" : "trabajando"));
   const [resultados, setResultados] = useState<Record<number, ResultadoDefensa>>({});
   const [abierto, setAbierto] = useState<number | null>(null);
+  const [horaCompletado, setHoraCompletado] = useState<string | null>(null);
+  const [avisoExitoCerrado, setAvisoExitoCerrado] = useState(false);
   const ctrl = useRef<AbortController | null>(null);
   const sesionRef = useRef(sesion);
   sesionRef.current = sesion;
@@ -40,6 +56,8 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     setAtaques([]);
     setRecientes([]);
     setResultados({});
+    setHoraCompletado(null);
+    setAvisoExitoCerrado(false);
     setSesion((s) => ({ ...s, ataques: [], defendidas: [], perdidas: [] }));
     setCarga("trabajando");
     const rol = sesionRef.current.rol;
@@ -67,6 +85,11 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     if (!contrato) return;
     const r = await api.defensa(contrato.id, n, defensa);
     setResultados((prev) => ({ ...prev, [n]: { ...r, defensa } }));
+    const siguientesDefendidas = Array.from(new Set([...(sesionRef.current.defendidas ?? []), n]));
+    if (ataques.length > 0 && siguientesDefendidas.length >= ataques.length) {
+      setHoraCompletado(horaActual());
+      setAvisoExitoCerrado(false);
+    }
     setSesion((s) => {
       const defendidas = Array.from(new Set([...(s.defendidas ?? []), n]));
       const resto = s.perdidas.filter((x) => x !== n);
@@ -76,11 +99,79 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
 
   if (!contrato) {
     return (
-      <GlassCard padding="lg" className="flex flex-col gap-4 items-start">
-        <h1 className="m-0 font-titulo text-2xl text-texto">Sparring</h1>
-        <p className="m-0 text-secundario">Aún no hay un contrato cargado. Sube uno para que la Contraparte busque sus cláusulas débiles.</p>
-        <Button variant="primario" className="!text-inverso" onClick={() => ir("upload")}>Cargar contrato</Button>
-      </GlassCard>
+      <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-[22px]">
+        <header className="flex flex-col gap-1">
+          <span className="label">SPARRING</span>
+          <h1
+            id="sparring-titulo-pagina"
+            className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight"
+          >
+            Contraparte fantasma
+          </h1>
+          <p className="m-0 text-kt-base text-secundario">
+            Pon a prueba cada cláusula frente a la contraparte antes de sentarte a negociar.
+          </p>
+        </header>
+
+        <GlassCard
+          variant="glass"
+          padding="lg"
+          animate
+          className="flex flex-col items-center text-center gap-5 py-10"
+        >
+          <AgentPresence
+            state="idle"
+            size="lg"
+            name="Contraparte"
+            phrase="En reposo · sin contrato cargado"
+          />
+
+          <div className="flex flex-col gap-1.5 max-w-[520px]">
+            <h2 className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-texto">
+              Sube un contrato para comenzar el sparring
+            </h2>
+            <p className="m-0 text-kt-base text-secundario leading-relaxed">
+              La Contraparte necesita tus cláusulas para detectar trampas, calcular riesgos y retar tus argumentos de negociación.
+            </p>
+          </div>
+
+          <div className="w-full max-w-[460px] rounded-kt border-2 border-dashed border-savings bg-surface px-5 py-5 flex flex-col items-center gap-3.5">
+            <p className="m-0 text-kt-sm text-secundario">
+              Carga tu PDF o prueba con el contrato de ejemplo desde la sección{" "}
+              <strong className="font-semibold text-texto">Contrato</strong>.
+            </p>
+            <Button
+              variant="primario"
+              size="lg"
+              className="!text-inverso"
+              onClick={() => ir("upload")}
+            >
+              Subir contrato
+            </Button>
+          </div>
+
+          <div className="inline-flex items-center gap-2 text-[12px] text-muted">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 text-savings"
+            >
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 1 1 8 0v4" />
+            </svg>
+            <span>
+              Secreto profesional: el análisis corre 100% en tu computadora con Qwen local.
+            </span>
+          </div>
+        </GlassCard>
+      </section>
     );
   }
 
@@ -89,22 +180,31 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const promedio = puntajes.length ? Math.round(puntajes.reduce((a, b) => a + b, 0) / puntajes.length) : null;
   const ataqueAbierto = ataques.find((a) => a.n === abierto) ?? null;
   const trabajando = carga === "trabajando";
+  const pasoSparring = ataques.length === 0 ? 1 : 2;
   const fundamentosSparring = unirFundamentos(
     ...ataques.map((a) => a.fundamentos),
     ...Object.values(resultados).map((r) => r.fundamentos),
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="m-0 font-titulo text-2xl text-texto">Sparring</h1>
-          <p className="m-0 mt-1 text-secundario text-kt-base">La Contraparte ataca tu contrato; defiende cada cláusula.</p>
-          <ResumenFundamentos fundamentos={fundamentosSparring} className="mt-1.5" />
+    <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-[22px]">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1 min-w-0">
+          <span className="label">SPARRING</span>
+          <h1
+            id="sparring-titulo-pagina"
+            className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight"
+          >
+            Contraparte fantasma
+          </h1>
+          <p className="m-0 text-secundario text-kt-base">
+            La Contraparte ataca tu contrato; defiende cada cláusula y guarda las redacciones sugeridas.
+          </p>
+          <ResumenFundamentos fundamentos={fundamentosSparring} className="mt-0.5" />
         </div>
         <Button
           variant="primario"
-          className="!text-inverso"
+          className="!text-inverso shrink-0"
           disabled={trabajando || ataques.length === 0}
           disabledReason="Espera a que lleguen los ataques"
           onClick={() => ir("juicio")}
@@ -113,7 +213,32 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
         </Button>
       </header>
 
-      <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
+      {/* Estado Éxito: todas las cláusulas defendidas */}
+      {carga === "listo" &&
+        ataques.length > 0 &&
+        defendidas.length === ataques.length &&
+        !avisoExitoCerrado && (
+          <Aviso
+            tipo="exito"
+            titulo="Defendiste todas las cláusulas atacadas"
+            detalle={
+              <span>
+                {sesion.perdidas.length > 0
+                  ? `Perdiste ${sesion.perdidas.length} ${sesion.perdidas.length === 1 ? "cláusula" : "cláusulas"}; llegarán al juicio como punto vulnerable.`
+                  : "Ninguna cláusula se perdió en el sparring."}{" "}
+                {horaCompletado && (
+                  <>
+                    Cerrado a las <span className="font-mono">{horaCompletado}</span> ·{" "}
+                  </>
+                )}
+                Folio <span className="font-mono text-texto">{contrato.id}</span>.
+              </span>
+            }
+            onClose={() => setAvisoExitoCerrado(true)}
+          />
+        )}
+
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
         <Kpi
           className="kt-in"
           style={{ animationDelay: "0ms" }}
@@ -138,47 +263,161 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
         />
       </div>
 
+      {/* Estado Trabajando */}
       {trabajando && (
         <GlassCard
           padding="md"
           animate
-          className="relative overflow-hidden flex flex-wrap items-center justify-between gap-3"
+          aria-busy="true"
+          className="relative overflow-hidden flex flex-col gap-4"
         >
           <FxEscaneo activo={trabajando} tono="danger" opacidad={0.46} />
-          <AgentPresence
-            state="working"
-            size="md"
-            name="Contraparte"
-            phrase="Buscando cláusulas débiles…"
-            className="relative z-[1]"
-          />
-          <span className="relative z-[1] font-mono text-[11px] uppercase tracking-[0.06em] text-secundario">
-            {ataques.length > 0
-              ? `${ataques.length} ${ataques.length === 1 ? "ataque detectado" : "ataques detectados"}`
-              : "Escaneando cláusulas"}
-          </span>
+          <div className="relative z-[1] flex flex-wrap items-center justify-between gap-3">
+            <AgentPresence
+              state="working"
+              size={ataques.length === 0 ? "lg" : "md"}
+              name="Contraparte"
+              phrase={
+                ataques.length > 0
+                  ? "Analizando más cláusulas débiles…"
+                  : "Buscando cláusulas débiles…"
+              }
+            />
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-secundario">
+              {ataques.length > 0
+                ? `${ataques.length} ${ataques.length === 1 ? "ataque detectado" : "ataques detectados"}`
+                : "Escaneando cláusulas"}
+            </span>
+          </div>
+
+          <ol className="relative z-[1] m-0 p-0 list-none grid grid-cols-1 gap-2 md:grid-cols-3">
+            {PASOS_SPARRING.map((paso, idx) => {
+              const hecho = idx < pasoSparring;
+              const actual = idx === pasoSparring;
+              return (
+                <li
+                  key={paso}
+                  className={
+                    actual
+                      ? "flex items-center gap-2 rounded-kt-sm bg-surface border border-savings-border px-3 py-2 text-kt-sm text-texto font-medium"
+                      : hecho
+                        ? "flex items-center gap-2 rounded-kt-sm bg-surface/70 border border-borde px-3 py-2 text-kt-sm text-secundario"
+                        : "flex items-center gap-2 rounded-kt-sm bg-surface-muted border border-borde/70 px-3 py-2 text-kt-sm text-muted"
+                  }
+                >
+                  {hecho ? (
+                    <span
+                      aria-hidden="true"
+                      className="font-mono text-[12px] font-semibold text-savings-text shrink-0"
+                    >
+                      ✓
+                    </span>
+                  ) : actual ? (
+                    <AgentPresence
+                      state="working"
+                      size="sm"
+                      name=""
+                      phrase=""
+                      role="presentation"
+                      aria-hidden="true"
+                      className="gap-0 [&>span:last-child]:hidden"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="w-2 h-2 rounded-full border border-borde-fuerte shrink-0"
+                    />
+                  )}
+                  <span className="truncate">{paso}</span>
+                </li>
+              );
+            })}
+          </ol>
         </GlassCard>
       )}
 
+      {/* Estado Error */}
       {carga === "error" && (
-        <Aviso
-          tipo="error"
-          titulo="No se pudieron generar los ataques"
-          detalle="Revisa que el modelo local esté activo e inténtalo de nuevo."
-          action={<Button variant="secundario" size="sm" onClick={() => cargar(true)}>Reintentar</Button>}
-        />
+        <GlassCard
+          variant="glass"
+          padding="lg"
+          animate
+          role="alert"
+          className="border-danger-border flex flex-col gap-5"
+        >
+          <AgentPresence
+            state="error"
+            size="md"
+            name="Contraparte"
+            phrase="Se detuvo al analizar el contrato"
+          />
+
+          <div className="rounded-kt bg-danger-soft border border-danger-border px-4 py-3.5 flex flex-col gap-1.5">
+            <h2 className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-danger-text">
+              No se pudieron generar los ataques
+            </h2>
+            <p className="m-0 text-kt-base text-texto leading-relaxed">
+              No hubo respuesta completa del modelo local al revisar las cláusulas.
+            </p>
+            <p className="m-0 text-kt-sm text-secundario">
+              No se modificó tu contrato ni se envió información fuera de esta computadora. Verifica que Ollama esté activo y vuelve a intentarlo.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="primario"
+              size="md"
+              className="!text-inverso"
+              onClick={() => cargar(true)}
+            >
+              Reintentar
+            </Button>
+            <Button
+              variant="secundario"
+              size="md"
+              onClick={() => ir("upload")}
+            >
+              Volver al contrato
+            </Button>
+          </div>
+        </GlassCard>
       )}
 
       {carga === "listo" && ataques.length === 0 && (
-        <GlassCard padding="lg" className="text-secundario">La Contraparte no encontró cláusulas débiles en este contrato.</GlassCard>
-      )}
-
-      {carga === "listo" && ataques.length > 0 && defendidas.length === ataques.length && (
-        <Aviso
-          tipo="éxito"
-          titulo="Defendiste todas las cláusulas"
-          detalle={sesion.perdidas.length ? `Perdiste ${sesion.perdidas.length}; llegarán al juicio.` : "Ninguna se perdió."}
-        />
+        <GlassCard
+          variant="glass"
+          padding="lg"
+          animate
+          className="flex flex-col gap-4 items-start"
+        >
+          <AgentPresence
+            state="done"
+            size="md"
+            name="Contraparte"
+            phrase="Revisión concluida sin hallazgos críticos"
+          />
+          <p className="m-0 text-kt-base text-secundario">
+            La Contraparte no encontró cláusulas débiles en este contrato. Puedes volver a analizarlo o pasar directo al juicio simulado.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="primario"
+              size="md"
+              className="!text-inverso"
+              onClick={() => ir("juicio")}
+            >
+              Llevar a juicio
+            </Button>
+            <Button
+              variant="secundario"
+              size="md"
+              onClick={() => cargar(true)}
+            >
+              Volver a analizar
+            </Button>
+          </div>
+        </GlassCard>
       )}
 
       {ataques.length > 0 ? (
@@ -191,11 +430,33 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           onAbrir={setAbierto}
         />
       ) : trabajando ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton height={44} />
-          <Skeleton height={44} />
-          <Skeleton height={44} />
-        </div>
+        <GlassCard
+          variant="glass"
+          padding="md"
+          className="flex flex-col gap-3"
+          aria-hidden="true"
+        >
+          <div className="flex items-center gap-4 pb-1">
+            <Skeleton width={56} height={12} rounded="sm" />
+            <Skeleton width="28%" height={12} rounded="sm" />
+            <Skeleton width={76} height={12} rounded="sm" />
+            <Skeleton width="18%" height={12} rounded="sm" className="ml-auto" />
+          </div>
+          {[0, 1, 2, 3].map((row) => (
+            <div
+              key={row}
+              className="flex items-center gap-4 py-2.5 border-t border-borde"
+            >
+              <Skeleton width={56} height={16} rounded="sm" />
+              <div className="flex-1 flex flex-col gap-1.5">
+                <Skeleton width="38%" height={14} rounded="sm" />
+                <Skeleton width="76%" height={12} rounded="sm" />
+              </div>
+              <Skeleton width={72} height={22} rounded="sm" />
+              <Skeleton width={92} height={16} rounded="sm" />
+            </div>
+          ))}
+        </GlassCard>
       ) : null}
 
       <PanelDefensa
@@ -206,6 +467,6 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
         onClose={() => setAbierto(null)}
         onDefender={defender}
       />
-    </div>
+    </section>
   );
 }

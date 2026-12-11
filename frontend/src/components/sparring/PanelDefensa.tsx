@@ -75,7 +75,7 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
       await onDefender(ataque.n, texto.trim());
     } catch {
       setReplicaReciente(false);
-      setError("No se pudo calificar tu defensa. Revisa la conexión con el modelo e inténtalo de nuevo.");
+      setError("No se envió ninguna calificación ni se perdió tu texto. Revisa la conexión con el modelo local e inténtalo de nuevo.");
     } finally {
       setEnviando(false);
     }
@@ -97,7 +97,13 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
       open={ataque !== null}
       onClose={onClose}
       title={clausula?.titulo ?? (ataque ? `Cláusula ${ataque.n}` : "")}
-      eyebrow={ataque ? <span className="font-mono">CL. {ataque.n}</span> : undefined}
+      eyebrow={
+        ataque ? (
+          <span className="font-mono">
+            CL. {String(ataque.n).padStart(2, "0")}
+          </span>
+        ) : undefined
+      }
       badge={ataque ? (perdida ? <Pill tone="danger">PERDIDA</Pill> : <RiesgoPill riesgo={ataque.riesgo} />) : undefined}
     >
       {ataque && (
@@ -109,7 +115,7 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
 
           <section className="flex flex-col gap-2">
             <AgentPresence state="idle" size="sm" name="Contraparte" phrase="Ataca esta cláusula" />
-            <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">
+            <div className="rounded-kt bg-surface border border-borde px-4 py-3 text-kt-base text-texto leading-relaxed">
               <StreamingText
                 key={ataque.n}
                 text={ataque.ataque}
@@ -141,7 +147,7 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
               disabled={enviando || !!resultado}
               rows={5}
               placeholder="Explica cómo defenderías esta cláusula…"
-              className="glass-control w-full p-3 text-kt-base text-texto resize-y"
+              className="w-full p-3 rounded-kt-sm bg-surface border border-borde-fuerte text-kt-base text-texto placeholder:text-muted resize-y transition-colors hover:border-savings-border focus:border-savings disabled:opacity-60 disabled:cursor-not-allowed"
             />
             {!resultado && (
               <Button
@@ -167,14 +173,21 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
                 />
               </div>
             )}
-            {error && <Aviso tipo="error" titulo="Algo salió mal" detalle={error} />}
+            {error && (
+              <Aviso
+                tipo="error"
+                titulo="No se pudo calificar tu defensa"
+                detalle={error}
+                onClose={() => setError("")}
+              />
+            )}
           </section>
 
           {resultado && (
             <section className="flex flex-col gap-4 kt-in">
               <div className="flex flex-col gap-2">
                 <AgentPresence state="done" size="sm" name="Contraparte" phrase="Réplica" />
-                <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">
+                <div className="rounded-kt bg-surface border border-borde px-4 py-3 text-kt-base text-texto leading-relaxed">
                   <StreamingText
                     text={resultado.replica}
                     active={replicaReciente}
@@ -224,7 +237,7 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
 
               <div>
                 <span className="label">Redacción sugerida</span>
-                <p className="mt-1.5 glass px-4 py-3 text-kt-base text-texto leading-relaxed">{resultado.redaccion_sugerida}</p>
+                <p className="mt-1.5 rounded-kt bg-surface border border-borde px-4 py-3 text-kt-base text-texto leading-relaxed">{resultado.redaccion_sugerida}</p>
                 <Button variant="secundario" size="sm" className="mt-2" onClick={copiar}>
                   {copiado ? "Copiado" : "Copiar redacción"}
                 </Button>

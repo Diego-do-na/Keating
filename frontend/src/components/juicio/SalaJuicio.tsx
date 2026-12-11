@@ -137,7 +137,7 @@ function ColumnaAgente({
       animate
       as="article"
       aria-label={`Intervenciones de ${config.nombre}`}
-      style={{ animationDelay: `${orden * 60}ms` }}
+      style={{ animationDelay: `${orden * 50}ms` }}
       className={[
         "relative overflow-hidden flex flex-col gap-3 transition-[border-color,box-shadow] duration-200",
         config.esJuez

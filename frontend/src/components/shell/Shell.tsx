@@ -130,7 +130,11 @@ export function Shell({ pantalla, ir, tituloContrato, sinDefender, children }: S
               >
                 <Icono d={ICONOS[s.id]} />
                 <span className="nav-label">{s.label}</span>
-                {mostrarContador && <span className="nav-badge">{sinDefender}</span>}
+                {mostrarContador && (
+                  <span className="nav-badge" aria-hidden="true">
+                    {sinDefender}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -141,6 +145,7 @@ export function Shell({ pantalla, ir, tituloContrato, sinDefender, children }: S
             type="button"
             className="side-btn"
             onClick={alternarTema}
+            aria-label="Modo noche"
             aria-pressed={tema === "noche"}
             title="Modo noche"
           >

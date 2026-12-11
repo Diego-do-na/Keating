@@ -83,7 +83,7 @@ export function TarjetaEscenario({
             options={OPCIONES_LADO}
             value={ladoUsuario}
             onChange={onCambiarLado}
-            className="!bg-surface-muted"
+            solid
           />
         </div>
       </div>

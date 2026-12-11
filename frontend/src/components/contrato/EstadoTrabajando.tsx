@@ -72,6 +72,7 @@ export function EstadoTrabajando({
                     size="sm"
                     name=""
                     phrase=""
+                    role="presentation"
                     aria-hidden="true"
                     className="gap-0 [&>span]:hidden"
                   />

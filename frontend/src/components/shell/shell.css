@@ -18,12 +18,12 @@
   border: 0; border-radius: var(--kt-radius-sm); background: none; color: var(--kt-on-dark-2);
   font-size: 13.5px; text-align: left; white-space: nowrap; transition: background-color .2s, color .2s; }
 .nav-item:hover:not(:disabled) { background: rgba(255,255,255,.09); color: #fff; }
-.nav-item:disabled { opacity: .45; cursor: not-allowed; }
+.nav-item:disabled { opacity: .5; cursor: not-allowed; }
 .nav-item[aria-current="page"] { background: rgba(255,255,255,.16); color: #fff; font-weight: 600; }
 .nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px;
   width: 3px; border-radius: 0 3px 3px 0; background: var(--kt-on-dark-2); }
 .nav-badge { margin-left: auto; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 9px;
-  background: #E9EEEB; color: #0D1713; font: 600 10.5px/18px var(--kt-font-mono); text-align: center; }
+  background: var(--kt-on-dark); color: var(--kt-side-a); font: 600 10.5px/18px var(--font-mono); text-align: center; }
 .icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
 .side-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 11px;
@@ -40,8 +40,8 @@
 [data-collapsed] .nav-item, [data-collapsed] .side-btn { justify-content: center; padding: 0; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px 0; }
-.top-contrato { font-family: var(--kt-font-mono); font-size: 12px; color: var(--kt-text-secondary);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-contrato { font-family: var(--font-mono); font-size: 12px; color: var(--kt-text-secondary);
+  min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .content { width: 100%; max-width: 1160px; margin: 0 auto; padding: 22px 26px 24px; display: flex; flex-direction: column; gap: 22px; flex: 1; }
 .shell-view { display: flex; flex-direction: column; gap: 22px; flex: 1; }
 .shell-foot { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 26px 22px; display: flex; flex-wrap: wrap;

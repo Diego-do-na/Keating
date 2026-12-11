@@ -160,7 +160,7 @@ export function PanelVeredicto({
               </span>
               <div
                 aria-hidden="true"
-                className="h-1.5 w-full rounded-full bg-[rgba(237,241,239,0.18)] overflow-hidden"
+                className="h-1.5 w-full rounded-full bg-on-dark/20 overflow-hidden"
               >
                 <div
                   className="kt-juicio-bar-segment h-full rounded-full bg-on-dark"
@@ -212,7 +212,13 @@ export function PanelVeredicto({
       </div>
 
       {/* Barra dividida Actor vs Demandado animada */}
-      <GlassCard variant="glass" padding="md" className="flex flex-col gap-3">
+      <GlassCard
+        variant="glass"
+        padding="md"
+        animate
+        style={{ animationDelay: "50ms" }}
+        className="flex flex-col gap-3"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
@@ -376,6 +382,8 @@ export function PanelVeredicto({
       <GlassCard
         variant="glass"
         padding="md"
+        animate
+        style={{ animationDelay: "100ms" }}
         as="section"
         aria-labelledby="veredicto-fundamentos-titulo"
         className="flex flex-col gap-3"

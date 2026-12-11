@@ -299,7 +299,12 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
             onProbarEjemplo={() => void manejarProbarEjemplo()}
           />
 
-          <GlassCard variant="glass" padding="lg" animate>
+          <GlassCard
+            variant="glass"
+            padding="lg"
+            animate
+            style={{ animationDelay: "50ms" }}
+          >
             <SelectorRol value={sesion.rol} onChange={actualizarRol} />
           </GlassCard>
         </div>
@@ -365,6 +370,7 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
             variant="glass"
             padding="lg"
             animate
+            style={{ animationDelay: "150ms" }}
             className="flex flex-col gap-4"
           >
             <SelectorRol value={sesion.rol} onChange={actualizarRol} compacto />

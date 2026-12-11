@@ -89,7 +89,8 @@ export function SelectorRol({
           options={OPCIONES_ROL.map((o) => ({ ...o, disabled }))}
           value={presetActivo}
           onChange={manejarSeleccionPreset}
-          className="flex-wrap max-w-full !bg-surface-muted"
+          solid
+          className="flex-wrap max-w-full"
         />
 
         <div className="flex items-center gap-2 flex-1 min-w-[210px]">
