@@ -1494,11 +1494,11 @@ tasks:
   - copilot
   - agy
   kind: data
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T014
   claimed_at: '2026-12-11T18:40:37+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:47:30+00:00'
   agent: claude
   route:
     mode: router
@@ -1510,6 +1510,172 @@ tasks:
     - data is a strength (+2.5)
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
+  handoff:
+    files:
+    - data/leyes/_fuentes/civil/ccf.pdf
+    - data/leyes/_fuentes/civil/ccj.pdf
+    - data/leyes/ccf.jsonl
+    - data/leyes/ccj.jsonl
+    - scripts/leyes/civil.py
+    commits:
+    - 'feat(leyes): corpus CCF y CCJ en jsonl'
+    - 'chore(leyes): fuentes oficiales PDF de CCF y CCJ'
+    - 'feat(leyes): script reproducible para CCF y CCJ'
+    notes: '# T014: Corpus CCF y CCJ
+
+
+      ## Qué hice
+
+      Descargué los PDF oficiales y los parseé con PyMuPDF a `data/leyes/ccf.jsonl`
+      y `data/leyes/ccj.jsonl` (formato del corpus, UTF-8, un JSON por línea). Texto
+      100% sacado de la fuente; nada escrito de memoria.
+
+
+      - CCF: https://www.diputados.gob.mx/LeyesBiblio/pdf/CCF.pdf (texto vigente,
+      última reforma DOF 14-11-2025).
+
+      - CCJ: PDF del Congreso de Jalisco, `congresoweb.congresojal.gob.mx/bibliotecavirtual/.../Código
+      Civil del Estado de Jalisco-110725.pdf` (archivo fechado 11-07-2025). El PDF
+      no trae leyenda de "última reforma"; `ultima_reforma` es el último decreto de
+      su tabla de reformas: "Decreto 29574/LXIII/24, Periódico Oficial El Estado de
+      Jalisco, 12 de octubre de 2024". No verifiqué contra el Periódico Oficial si
+      hay reformas posteriores a esa tabla.
+
+
+      ## Qué expongo
+
+      - `scripts/leyes/civil.py`: `python scripts/leyes/civil.py [--refresh]` desde
+      la raíz. Descarga a `data/leyes/_fuentes/civil/` si falta, parsea y reescribe
+      ambos jsonl. Funciones: `parsear(clave, pdf)`, `partir(texto)`, `filtrar_basura(clave,
+      lineas)`.
+
+      - `data/leyes/_fuentes/civil/ccf.pdf`, `ccj.pdf` (commiteados).
+
+      - `ubicacion` = "Libro X. Nombre > Título ... > Capítulo ... > Sección ..."
+      (CCF incluye "Parte" en el Libro Cuarto). Artículos del CCF antes del Libro
+      Primero: "Disposiciones preliminares".
+
+      - `articulo` conserva sufijos: "103 Bis", "2448 A", "2570 Bis 1". `id` = `CCF:103
+      Bis` (con espacio) y `#2`, `#3` para fragmentos.
+
+
+      ## Estadísticas
+
+      | | CCF | CCJ |
+
+      |---|---|---|
+
+      | registros | 2919 | 3126 |
+
+      | artículos distintos | 2915 | 3118 |
+
+      | fragmentados (>2500) | 4 artículos | 7 artículos (CCJ:1006 en 3) |
+
+      | texto máx / media | 2478 / 253 | 2476 / 290 |
+
+      | número mayor | 3074 | 3134 |
+
+      | omitidos por "Se deroga" | 180 | 44 |
+
+      | números ausentes en la fuente | 0 | 4 (392, 520, 568, 2135: la fuente los
+      salta) |
+
+
+      ## Verificación
+
+      - Ids únicos, orden numérico sin retrocesos, ninguna ubicación vacía, 0 líneas
+      con "DOF dd-mm-aaaa", encabezados de página ni "N de 370" dentro de los textos.
+
+      - Todo número faltante entre 1 y el máximo está explicado: o es "Se deroga"
+      en la fuente o la fuente no lo trae.
+
+      - CCJ: el inicio y el final de los 3126 textos se encuentran literalmente en
+      el texto extraído del PDF. CCF: 12 inicios y 36 finales no coinciden de forma
+      contigua solo porque el PDF intercala encabezado de página o notas de reforma
+      en medio (revisé CCF:248 y CCF:188 a mano).
+
+      - 5 artículos al azar (seed 14): CCF 483, 2679, 3035, 2829, 2315; CCJ 454, 2539,
+      2886, 3103, 2678. Comparé inicio de cada uno contra el PDF y coinciden. No hice
+      un cotejo manual palabra por palabra de artículos completos.
+
+
+      ## Pendiente / limitaciones
+
+      - Se omiten transitorios y los anexos de reformas. Las notas editoriales del
+      CCF ("Artículo reformado DOF...", "Nota: ...") se quitan; no son texto de la
+      ley.
+
+      - Los títulos de CCF vienen como la fuente (p. ej. "DEL REGISTRO PUBLICO" en
+      mayúsculas).
+
+      - Texto de fracciones: "I." y su texto se unen en una línea; los párrafos se
+      separan con `\n`.
+
+      - Nada de esto se probó con pytest (la tarea no declara tests; no corrí la suite).
+
+
+      ## Lessons
+
+      - Los PDF del CCF traen encabezado de 5 líneas por página y notas de reforma
+      ("Artículo reformado DOF ..."); un filtro por "contiene derogad" borra artículos
+      legítimos (el Art. 9 dice "derogada"): excluye siempre primero las líneas que
+      empiezan con "Artículo N".
+
+      - El PDF del CCJ tiene líneas basura sueltas ("|") y referencias partidas como
+      "Artículo 1595." al inicio de línea; no basta con una regex de inicio de artículo,
+      hay que ver si la línea anterior quedó a media oración.
+
+      - Corre scripts que leen archivos descargados con `python3 -I` y desde la raíz
+      del repo; los PDF fuente se pueden regenerar con `--refresh`.
+
+      - Algunos números de artículo no existen en la fuente (CCJ 392, 520, 568, 2135):
+      no es un error del parser, no los inventes.'
+    card: '**INTERFACE CARD: T014 corpus CCF / CCJ**
+
+      1. Provee `data/leyes/ccf.jsonl` (2919 registros) y `data/leyes/ccj.jsonl` (3126),
+      UTF-8, un JSON por línea.
+
+      2. Campos: `id`, `ley`, `ley_nombre`, `jurisdiccion` (federal|jalisco), `materia`
+      (civil), `articulo` (texto, p. ej. "103 Bis"), `texto`, `ubicacion`, `fuente_url`,
+      `ultima_reforma`.
+
+      3. Id de ejemplo `CCF:103 Bis`. Textos de más de 2500 caracteres se parten en
+      `CCX:N#2`, `#3`…, con el mismo `articulo`.
+
+      4. Fuentes oficiales commiteadas: `data/leyes/_fuentes/civil/ccf.pdf` y `ccj.pdf`.
+      No editar los jsonl a mano.
+
+      5. Regenerar desde la raíz: `python3 -I scripts/leyes/civil.py [--refresh]`.
+      Descarga si falta; `--refresh` vuelve a bajar las fuentes.
+
+      6. API de `scripts/leyes/civil.py`: `descargar(clave: str, refresh: bool) ->
+      Path`, `parsear(clave, pdf)`, `partir(texto)`, `filtrar_basura(clave, lineas)`.
+
+      7. Constantes del módulo: RAIZ, FUENTES, SALIDA, MAX_CHARS, LEYES, RE_BASURA_CCF,
+      NUM_ART, SUF, RE_ART, RE_ENC, NIVEL, ETIQ, RE_DEROGA.
+
+      8. Omitidos: transitorios, anexos de reformas, y artículos "Se deroga" (CCF
+      180, CCJ 44). Las notas editoriales del CCF se quitan.
+
+      9. CCJ no trae los números 392, 520, 568 y 2135 en la fuente. Es un hecho de
+      la fuente, no un error del parser; no los inventes.
+
+      10. `ultima_reforma` del CCJ es el último decreto de su tabla (12-10-2024);
+      no verificado contra el Periódico Oficial. CCF: "14-11-2025".
+
+      11. No filtres por "contiene derogad": el Art. 9 del CCF dice "derogada". Excluye
+      primero las líneas que empiezan con "Artículo N".
+
+      12. Sin pytest. Verificado con estadísticas y 5 artículos aleatorios por ley
+      (seed 14), comparando solo el inicio. Títulos del CCF en mayúsculas, como en
+      la fuente.'
+  tokens:
+    input: 62
+    output: 27373
+    cache_read: 2672727
+    cache_write: 86105
+    sessions: 1
+  duration_min: 6.9
 - id: T015
   title: 'Corpus: Comercio, Trabajo, Consumidor y Datos Personales'
   description: 'Descarga y parsea COMPLETAS: Código de Comercio (CCOM, federal, mercantil),
@@ -2211,3 +2377,54 @@ memory:
   - frontend
   source: T009
   at: '2026-12-11T18:43:46+00:00'
+- id: M026
+  text: 'Los PDF del CCF traen encabezado de 5 líneas por página y notas de reforma
+    ("Artículo reformado DOF ..."); un filtro por "contiene derogad" borra artículos
+    legítimos (el Art. 9 dice "derogada"): excluye siempre primero las líneas que
+    empiezan con "Artículo N".'
+  paths:
+  - data/leyes/ccf.jsonl
+  - data/leyes/ccj.jsonl
+  - data/leyes/_fuentes/civil/
+  - scripts/leyes/civil.py
+  kinds:
+  - data
+  source: T014
+  at: '2026-12-11T18:47:30+00:00'
+- id: M027
+  text: El PDF del CCJ tiene líneas basura sueltas ("|") y referencias partidas como
+    "Artículo 1595." al inicio de línea; no basta con una regex de inicio de artículo,
+    hay que ver si la línea anterior quedó a media oración.
+  paths:
+  - data/leyes/ccf.jsonl
+  - data/leyes/ccj.jsonl
+  - data/leyes/_fuentes/civil/
+  - scripts/leyes/civil.py
+  kinds:
+  - data
+  source: T014
+  at: '2026-12-11T18:47:30+00:00'
+- id: M028
+  text: Corre scripts que leen archivos descargados con `python3 -I` y desde la raíz
+    del repo; los PDF fuente se pueden regenerar con `--refresh`.
+  paths:
+  - data/leyes/ccf.jsonl
+  - data/leyes/ccj.jsonl
+  - data/leyes/_fuentes/civil/
+  - scripts/leyes/civil.py
+  kinds:
+  - data
+  source: T014
+  at: '2026-12-11T18:47:30+00:00'
+- id: M029
+  text: 'Algunos números de artículo no existen en la fuente (CCJ 392, 520, 568, 2135):
+    no es un error del parser, no los inventes.'
+  paths:
+  - data/leyes/ccf.jsonl
+  - data/leyes/ccj.jsonl
+  - data/leyes/_fuentes/civil/
+  - scripts/leyes/civil.py
+  kinds:
+  - data
+  source: T014
+  at: '2026-12-11T18:47:30+00:00'
