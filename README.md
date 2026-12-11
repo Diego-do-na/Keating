@@ -16,13 +16,23 @@ Video de la demo: próximamente. Guion y tiempos en [docs/video.md](docs/video.m
 
 ## Qué hace
 
-Keating pone a prueba tu contrato en dos rounds antes de que lo haga el otro abogado. Subes un PDF y la app detecta sus cláusulas, las ataca y las lleva a juicio.
+Keating pone a prueba tu contrato antes de que lo haga el otro abogado. Subes un PDF, la app extrae sus cláusulas, genera un dictamen de riesgo con respaldo en leyes mexicanas y te permite ensayar la defensa y simular un juicio completo en tu propia máquina.
 
-* **Sparring.** La contraparte ataca cláusula por cláusula tus puntos débiles, tú defiendes cada uno, un árbitro califica tu defensa de 0 a 100 y sugiere una mejor redacción. Incluye nivel de riesgo y costo posible por ataque.
-* **Juicio.** Actor, Demandado y Juez debaten en vivo el escenario del conflicto con streaming y el Juez cierra con veredicto: probabilidad de ganar de cada parte, argumentos débiles y cláusulas decisivas. Las cláusulas que perdiste en el sparring entran como munición.
-* **Informe de auditoría.** Documento autocontenido con los ataques, tus defensas con puntaje, el veredicto y un resumen ejecutivo. Listo para imprimir a PDF.
+### Pantallas y herramientas
 
-Contratos de ejemplo en `demo/`: arrendamiento de local comercial y prestación de servicios, con trampas sembradas (penas excesivas, renuncia de derechos, jurisdicción lejana, sin cláusula de datos personales). Detalle en [demo/TRAMPAS.md](demo/TRAMPAS.md).
+* **Inicio.** Zona para cargar un PDF (o probar un contrato de ejemplo), definir el rol que representas y retomar tus expedientes recientes guardados en local (IndexedDB).
+* **Expedientes.** Biblioteca local con folio (`K-0001`), filtros por dictamen (`No firmar así`, `Negociar antes de firmar`, `Firmar`), búsqueda, renombrado, importación y exportación en JSON y borrado completo de datos locales.
+* **Dictamen.** Vista principal del expediente: hoja del contrato con marcatextos por nivel de riesgo, panel de Dictamen con índice de riesgo (0 a 100), resumen ejecutivo, lista para la mesa de negociación, hallazgos cláusula por cláusula con fundamentos verificados, visor del PDF original, notas del expediente, carga de nuevas versiones con comparativa de índice, exportación del contrato propuesto con las redacciones aceptadas y accesos directos a Sparring y Juzgado.
+* **Simulación (Sparring y Juzgado).**
+  * **Sparring.** La contraparte ataca cláusula por cláusula tus puntos débiles con nivel de riesgo y costo posible. Incluye visor del contrato y panel lateral para defender cada cláusula: un árbitro califica tu defensa de 0 a 100, responde con réplica y propone una mejor redacción.
+  * **Juzgado.** Estrado donde Actor, Demandado y Juez debaten en vivo por streaming sobre un escenario de conflicto. Las cláusulas que perdiste en el sparring entran como munición.
+* **Sentencia.** Hoja de resolución simulada al cerrar el Juzgado: fallo explícito, probabilidades que suman 100, resumen del tribunal, argumentos débiles, cláusulas decisivas, fundamentos legales verificados y botón para exportar el informe de auditoría autocontenido (listo para imprimir a PDF).
+* **Paleta Cmd+K.** Buscador global instantáneo (`Cmd+K` o `Ctrl+K`) para saltar a cualquier expediente, folio, cláusula o sección de la app.
+* **Glosario.** 20 términos jurídicos civiles y mercantiles subrayados directamente en la hoja del contrato con definición emergente verificada artículo por artículo contra `data/leyes/*.jsonl` (CCF, CCOM, LFPC y LFPDPPP).
+
+Además, la barra lateral incluye un indicador del motor local (Ollama), un sello de conexión en vivo (`Sin internet · todo sigue en local` cuando apagas el WiFi) y selector de tema Claro / Noche.
+
+Contratos de ejemplo en `demo/`: arrendamiento de local comercial, prestación de servicios, compraventa de maquinaria y contrato laboral, todos con trampas anotadas (penas excesivas, renuncia de derechos, jurisdicción lejana, ausencia de aviso de privacidad). Detalle en [demo/TRAMPAS.md](demo/TRAMPAS.md).
 
 ## Arquitectura
 
@@ -49,13 +59,13 @@ flowchart LR
     end
 ```
 
-Todo corre dentro de tu máquina: FastAPI sirve la API, React muestra la sala y Ollama con Qwen genera cada texto. La forma exacta de la API vive en [backend/app/schemas.py](backend/app/schemas.py), con su espejo en [frontend/src/api/types.ts](frontend/src/api/types.ts). El modelo solo se llama por [backend/app/llm.py](backend/app/llm.py).
+Todo corre dentro de tu máquina: FastAPI sirve la API, React muestra las pantallas (con almacenamiento local en IndexedDB) y Ollama con Qwen genera cada texto. La forma exacta de la API vive en [backend/app/schemas.py](backend/app/schemas.py), con su espejo en [frontend/src/api/types.ts](frontend/src/api/types.ts). El modelo solo se llama a través de [backend/app/llm.py](backend/app/llm.py).
 
 ## Por qué es distinto
 
-* **Privacidad total.** 100% local: Qwen 14B y los embeddings corren en Ollama en tu máquina. Ningún texto del contrato sale a internet.
-* **Fundamentos verificados.** `validar_citas` elimina artículos inventados: cada cita del sparring, del juicio y del informe sale del corpus oficial. Si el modelo no está seguro del número, cita la ley sin número.
-* **Corpus jurídico propio.** Índice híbrido local con 10,701 fragmentos extraídos de 10,431 artículos de 8 leyes: algunos artículos largos se dividen en varios fragmentos (ver [data/leyes/CORPUS.md](data/leyes/CORPUS.md)):
+* **Privacidad total.** 100% local: Qwen 14B y los embeddings corren en Ollama en tu máquina, las fuentes tipográficas están empaquetadas en local (verificadas con `npm run check:offline`) y ningún texto del contrato sale a internet.
+* **Fundamentos verificados.** `validar_citas` y `depurar` eliminan artículos inventados: cada cita del dictamen, del sparring, del juicio y de la sentencia sale del corpus oficial. Si el modelo no está seguro del número, cita la ley sin número.
+* **Corpus jurídico propio.** Índice híbrido local (BM25 más embeddings con `nomic-embed-text`) con 10,701 fragmentos extraídos de 10,431 artículos de 8 leyes mexicanas (algunos artículos largos se dividen en varios fragmentos; ver [data/leyes/CORPUS.md](data/leyes/CORPUS.md)):
 
 | Ley | Artículos |
 |:---|---:|
@@ -69,18 +79,40 @@ Todo corre dentro de tu máquina: FastAPI sirve la API, React muestra la sala y 
 | Ley Federal del Trabajo | 1,118 |
 | Total | 10,431 |
 
-## Resultados
+## Resultados medidos
 
-Medidos con Qwen 14B local sobre `demo/arrendamiento_local.pdf` (13 cláusulas, rol Arrendatario). Fuente: [docs/tiempos.md](docs/tiempos.md).
+Todas las evaluaciones corrieron con `qwen2.5:14b` local en Ollama sobre el índice RAG híbrido de 10,701 fragmentos (Recall@5 = 0.833 y MRR = 0.576 en [docs/eval_rag.md](docs/eval_rag.md)).
 
-| Paso | Tiempo | Resultado |
-|:---|:---|:---|
-| Subir contrato | 0.1 s | 13 cláusulas, id asignado |
-| Ataques | 30.8 s | 6 ataques |
-| Defensa de 1 cláusula | 11.1 s | Puntaje 20, réplica más redacción |
-| Juicio de 5 turnos | 81.4 s | 5 turnos validados más veredicto 70/30 |
-| Informe | 4.1 s | HTML de 5151 caracteres más resumen |
-| Total | Unos 2 minutos | El juicio es el 65% del tiempo |
+### Contratos de calibración (3 corridas por contrato)
+
+Fuente: [docs/eval.md](docs/eval.md).
+
+| Contrato | Recall de trampas | Precisión | Citas inválidas restantes | Ataques (promedio / peor) | Juicio (promedio / peor) | Veredicto válido |
+|:---|---:|---:|---:|---:|---:|:---|
+| Arrendamiento local (arrendatario) | 80.0% | 72.2% | 0 | 31.9 s / 37.9 s | 95.7 s / 98.3 s | 100% (3 de 3) |
+| Prestación de servicios | 100.0% | 83.3% | 0 | 28.2 s / 29.6 s | 84.2 s / 88.8 s | 100% (3 de 3) |
+
+### Generalización en contratos nuevos sin ajuste (1 corrida por contrato)
+
+Fuente: [docs/eval_nuevo.md](docs/eval_nuevo.md). Contratos de tipos distintos a los de calibración, sin modificar prompts ni configuración.
+
+| Contrato | Recall de trampas | Precisión | Citas inválidas restantes | Ataques (tiempo) | Juicio (tiempo) | Veredicto válido |
+|:---|---:|---:|---:|---:|---:|:---|
+| Compraventa de maquinaria (comprador) | 80% (4 de 5) | 67% | 0 | 34.7 s | 80.4 s | sí |
+| Contrato laboral (trabajador) | 100% (5 de 5) | 83% | 0 | 24.7 s | 88.1 s | sí |
+
+Tiempos detallados de una corrida completa de punta a punta (subir 0.1 s, ataques 30.8 s, defensa 11.1 s, juicio 81.4 s, informe 4.1 s) en [docs/tiempos.md](docs/tiempos.md).
+
+## Límites conocidos
+
+* **Ventana de contexto en 12,288 tokens.** `NUM_CTX` está configurado en `12288` (`backend/app/config.py`) para equilibrar memoria local y velocidad de inferencia. Contratos muy extensos pueden truncarse si no se incrementa `KEATING_NUM_CTX`.
+* **Muestra pequeña en generalización.** Las métricas de compraventa y contrato laboral ([docs/eval_nuevo.md](docs/eval_nuevo.md)) corresponden a una sola corrida por contrato y las trampas fueron anotadas por el mismo equipo que escribió los documentos de prueba, por lo que el recall puede variar entre ejecuciones.
+* **Cobertura de fundamentos por construcción.** El indicador de 100% de ataques con fundamento en [docs/eval.md](docs/eval.md) es resultado directo del pipeline de validación (`backend/app/agents/fundamentos.py`): primero `depurar` elimina toda cita inválida que no esté en los fragmentos recuperados, y cuando no queda ninguna cita explícita válida, `fundamentos_de` adjunta los primeros 2 fragmentos recuperados por RAG para esa cláusula como respaldo.
+
+## Siguientes pasos
+
+* Visor del PDF original con marcatextos encima de las cláusulas detectadas.
+* Soporte para varios contratos en un mismo juicio.
 
 ## Cómo correrlo
 
@@ -107,7 +139,7 @@ npm run dev
 
 Abre http://localhost:5173. Vite redirige `/api` al backend en el puerto 8010.
 
-Variables de entorno opcionales: `KEATING_MODEL` (valor base `qwen2.5:14b`), `KEATING_OLLAMA_URL`, `KEATING_NUM_CTX`.
+Variables de entorno opcionales: `KEATING_MODEL` (valor base `qwen2.5:14b`), `KEATING_OLLAMA_URL`, `KEATING_NUM_CTX` (valor base `12288`), `KEATING_TEMPERATURE` (valor base `0.3`).
 
 Verifica el backend con `GET /api/status`: debe responder `ollama: true` y `modelo_listo: true`.
 
@@ -120,11 +152,11 @@ VITE_USE_MOCK=1 npm run dev
 
 ## Cómo se usó la IA
 
-Los cinco agentes legales (Contraparte, Árbitro de defensa, Actor, Demandado y Juez) son prompts sobre Qwen 2.5 14B corriendo en local. El código se construyó con varios asistentes de IA trabajando en paralelo con ramas separadas: cada tarea con alcance acotado, pruebas y revisión antes de integrar. Todo el código se escribió hoy, 11 de diciembre de 2026.
+Los cinco agentes legales (Contraparte, Árbitro de defensa, Actor, Demandado y Juez) son prompts especializados sobre Qwen 2.5 14B corriendo en local, respaldados por recuperación híbrida con `nomic-embed-text` y validación determinista de citas contra las leyes del corpus. El desarrollo del repositorio se realizó el 11 de diciembre de 2026 con apoyo de asistentes de programación trabajando en paralelo sobre módulos acotados, verificados con pruebas unitarias, compilación offline y evaluaciones reales sobre contratos de prueba.
 
 ## Privacidad y alcance
 
-* Tus contratos se quedan en tu máquina: modelos, índice legal y tienda de contratos viven en local.
+* Tus contratos y expedientes se quedan en tu máquina: modelos, índice legal y almacén IndexedDB viven en local.
 * Funciona sin conexión una vez descargados los modelos de Ollama.
 * Simulación con fines de preparación. No constituye asesoría legal.
 
@@ -132,17 +164,17 @@ Los cinco agentes legales (Contraparte, Árbitro de defensa, Actor, Demandado y 
 
 ```
 keating/
-  backend/app/     FastAPI: main, config, llm, ingest, store, schemas, sse
-  backend/app/agents/  prompts, sparring, juicio
-  backend/app/routes/  sparring, juicio
-  backend/app/rag/     índice legal y validación de citas
-  frontend/src/    React: pages, components, api/client.ts
-  data/leyes/      corpus jurídico y índice local
-  demo/            contratos PDF de ejemplo
-  docs/            tiempos, video, diseño, assets
+  backend/app/         FastAPI: main, config, llm, ingest, store, schemas, sse, informe
+  backend/app/agents/  prompts, sparring, juicio, fundamentos
+  backend/app/routes/  sparring, juicio, informe
+  backend/app/rag/     índice legal híbrido, expansión y validación de citas
+  frontend/src/        React: pages (Inicio, Expedientes, Expediente, Sparring, Juicio, Upload), components, data/glosario.ts, api/client.ts
+  data/leyes/          corpus jurídico (8 leyes en JSONL) e índice local
+  demo/                contratos PDF de ejemplo y trampas anotadas
+  docs/                evaluaciones, tiempos, video, diseño, pulido, assets
 ```
 
-Especificación completa en [SPEC.md](SPEC.md) y diseño de UI en [docs/DISENO.md](docs/DISENO.md).
+Especificación técnica en [SPEC.md](SPEC.md) y guía de interfaz en [docs/DISENO.md](docs/DISENO.md).
 
 ## Autor
 

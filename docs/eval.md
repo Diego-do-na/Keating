@@ -59,4 +59,4 @@ Cambios (una sola iteración, 3 ejecuciones × 2 contratos con qwen2.5:14b real)
 | Prestación de servicios | Veredicto válido | 3 de 3 | 3 de 3 | 3 de 3 |
 | Prestación de servicios | Ataques completos (promedio / peor) | 35.1 s / 39.2 s | 28.2 s / 29.6 s | < 45 s |
 
-Nota: las citas inválidas que el modelo escribió y `depurar` eliminó bajaron de 0.7 a 0.3 por corrida en arrendamiento; las que quedan en la salida final son 0.
+Nota: las citas inválidas que el modelo escribió y `depurar` eliminó bajaron de 0.7 a 0.3 por corrida en arrendamiento; las que quedan en la salida final son 0. Además, el indicador "Ataques con fundamento 100.0%" se cumple por construcción en el pipeline de validación (`backend/app/agents/fundamentos.py`): primero `depurar` elimina cualquier cita que no coincida con los fragmentos recuperados, y cuando no queda ninguna cita explícita válida, `fundamentos_de` adjunta los primeros 2 fragmentos recuperados por RAG para esa cláusula como respaldo. Los resultados en contratos nuevos sin ajuste adicional están en [docs/eval_nuevo.md](eval_nuevo.md).

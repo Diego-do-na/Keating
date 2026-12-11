@@ -29,7 +29,7 @@ Total aproximado del flujo: ~2 minutos. El juicio domina (~65%).
   o recortar la espera en edición.
 - Los ataques (~30 s) y la defensa (~11 s) sí se pueden mostrar en tiempo real.
 - Los 5 `turno_validado` del juicio llegaron con `fundamentos: []`; solo el
-  veredicto trajo fundamentos (2). Ver `.cauce-handoff.md`.
+  veredicto trajo fundamentos (2).
 - Sin `node_modules` en el repo no se pudo levantar el frontend; la parte web
   queda por verificar con `npm install` y `npm run dev` sin `VITE_USE_MOCK`,
   con el backend en el 8010 (el proxy de Vite ya apunta ahí).

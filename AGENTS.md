@@ -7,7 +7,7 @@
 5. Textos de la UI y prompts en español de México. Código e identificadores pueden ir en español o inglés, pero sé consistente con el archivo.
 6. Los prompts nunca inventan números de artículo: si el modelo no está seguro, cita la ley sin número.
 7. Commits pequeños en tu rama. Sin push, sin reescribir historia, sin secretos ni archivos .env.
-8. Antes de terminar, deja `.cauce-handoff.md` con: qué hiciste, qué funciones o componentes expones, y una sección `## Lessons`.
+8. Antes de terminar, verifica que los tests y el build pasen en verde y documenta brevemente los cambios realizados.
 9. Backend: `cd backend && uvicorn app.main:app --port 8010`. Tests: `pytest` desde la raíz del repo.
 10. Frontend: Vite + React + TypeScript + Tailwind v4. Componentes en `frontend/src/components`, páginas en `frontend/src/pages`, llamadas a la API SOLO vía `frontend/src/api/client.ts`.
 11. UI: lee docs/DISENO.md antes de tocar frontend. Tokens y fuentes ya están en frontend/src/index.css.

@@ -1,105 +1,114 @@
 # Keating
 **Tu contraparte, tu juez y tu sparring.**
 
-Hackathon Lawgic, 11 dic 2026. Entrega 17:00 (Guadalajara): repo público + video de máximo 3 min.
-Regla clave: todo el código se escribe HOY en este repo. No copiar código de otros proyectos.
+Hackathon Lawgic, 11 dic 2026. Entrega 17:00 (Guadalajara): repo público más video de máximo 3 min.
+Regla clave: todo el código se escribe hoy en este repo, sin copiar código de otros proyectos.
 
 ## Qué es
-El abogado sube un contrato y Keating lo pone a prueba en dos rounds:
 
-1. **Sparring (Contraparte fantasma):** la IA actúa como el abogado de la otra parte y ataca cláusula por cláusula ("esta indemnización te va a costar"). El usuario defiende cada cláusula, la IA replica, califica la defensa (0 a 100) y sugiere una mejor redacción.
-2. **Juicio simulado:** con un escenario de conflicto ("el arrendatario dejó de pagar 3 meses"), tres agentes debaten en vivo: Actor, Demandado y Juez. El Juez cierra con la probabilidad de ganar de cada parte, los argumentos débiles y las cláusulas decisivas.
+El abogado sube un contrato en PDF y Keating lo analiza en su propia computadora en tres etapas integradas:
 
-Flujo: Subir contrato → Sparring → botón "Llevar a juicio" (usa las cláusulas que el usuario perdió en el sparring como munición).
+1. **Dictamen del expediente:** la contraparte revisa el contrato cláusula por cláusula, calcula un índice de riesgo de 0 a 100, emite un dictamen (`Firmar`, `Negociar antes de firmar` o `No firmar así`), resalta las cláusulas riesgosas sobre la hoja del contrato y explica términos legales con un glosario verificado contra el corpus.
+2. **Sparring (Contraparte fantasma):** la IA ataca las cláusulas más débiles con nivel de riesgo y costo posible. El usuario defiende cada cláusula, el árbitro responde con réplica, califica la defensa (0 a 100) y sugiere una mejor redacción respaldada con artículos verificados.
+3. **Juzgado y Sentencia:** con un escenario de conflicto ("el arrendatario dejó de pagar 3 meses"), Actor, Demandado y Juez debaten en vivo por streaming usando las cláusulas perdidas en el sparring como munición. El Juez cierra con la hoja de **Sentencia**: fallo explícito, probabilidades que suman 100, argumentos débiles, cláusulas decisivas, fundamentos verificados y exportación de informe imprimible a PDF.
 
-Diferenciador: **corre 100% local con Qwen 14B en Ollama. El contrato nunca sale de la computadora del abogado** (secreto profesional).
+Diferenciador: **corre 100% local con Qwen 2.5 14B y embeddings locales en Ollama. El contrato nunca sale de la computadora del abogado** (secreto profesional). Incluye sello en vivo de conexión que confirma `Sin internet · todo sigue en local` cuando se apaga el WiFi.
 
 Aviso fijo en la UI: "Simulación con fines de preparación. No constituye asesoría legal."
 
 ## Stack
-* Backend: Python 3.11, FastAPI, Uvicorn, PyMuPDF (extraer texto del PDF), httpx (cliente de Ollama).
-* LLM: Ollama en localhost:11434, modelo `qwen2.5:14b` (configurable en `backend/app/config.py`). num_ctx 16384. Sin base vectorial: el contrato cabe completo en el contexto.
-* Frontend: React + Vite + TypeScript + Tailwind.
-* Streaming: Server Sent Events (SSE) para el juicio y los ataques.
+
+* **Backend:** Python 3.11+, FastAPI, Uvicorn, PyMuPDF (extracción de texto del PDF), httpx (cliente de Ollama), índice RAG híbrido local sobre 8 leyes mexicanas (10,701 fragmentos de 10,431 artículos).
+* **LLM:** Ollama en `localhost:11434`, modelo `qwen2.5:14b` y embeddings `nomic-embed-text` (configurables en `backend/app/config.py`). `NUM_CTX` por defecto en `12288` tokens y `TEMPERATURE` en `0.3`.
+* **Frontend:** React, Vite, TypeScript, Tailwind v4, fuentes empaquetadas en local (sin CDN), persistencia local de expedientes y PDFs en IndexedDB.
+* **Streaming:** Server Sent Events (SSE) para ataques del sparring y debate del juzgado.
 
 ## Estructura del repo
+
 ```
 keating/
   backend/app/
-    main.py          endpoints
-    config.py        modelo, url de Ollama, timeouts
-    llm.py           cliente de Ollama (contrato abajo)
-    ingest.py        PDF a texto y división en cláusulas
+    main.py          endpoints base (/api/status, /api/contrato) y registro de routers
+    config.py        modelo, url de Ollama, NUM_CTX=12288, TEMPERATURE=0.3, timeouts
+    llm.py           cliente de Ollama (único punto de llamada al LLM)
+    ingest.py        PDF a texto, preámbulo y división en cláusulas
     store.py         contratos en memoria (dict por id)
     schemas.py       modelos Pydantic de la API (fuente de verdad)
     sse.py           helper para Server Sent Events
+    informe.py       generación de informe HTML autocontenido y resumen ejecutivo
+    rag/
+      __init__.py    índice híbrido BM25 + embeddings, búsqueda y validar_citas
+      expansion.py   expansión de consultas jurídicas
     agents/
-      prompts.py     todos los prompts en español
-      sparring.py    lógica del sparring
-      juicio.py      lógica del juicio
+      prompts.py     prompts en español de México
+      fundamentos.py recuperación RAG, depuración de citas y respaldo de fundamentos
+      sparring.py    lógica de ataques y calificación de defensas
+      juicio.py      lógica del debate y veredicto
     routes/
       sparring.py    endpoints /api/sparring/*
       juicio.py      endpoint /api/juicio
+      informe.py     endpoint /api/informe
   frontend/src/
-    api/client.ts
-    pages/Upload.tsx, Sparring.tsx, Juicio.tsx
-    components/...
-  demo/              contratos PDF de ejemplo
-  README.md
+    api/client.ts    cliente HTTP y SSE (único punto de llamada al backend)
+    api/types.ts     espejo TypeScript de schemas.py
+    data/glosario.ts 20 términos civiles y mercantiles verificados contra data/leyes/*.jsonl
+    expedientes/     almacén IndexedDB (folios, índice de riesgo, versiones, PDFs locales)
+    pages/           Inicio.tsx, Expedientes.tsx, Expediente.tsx, Upload.tsx, Sparring.tsx, Juicio.tsx
+    components/      buscar (Paleta Cmd+K), contrato, expediente, fundamentos, informe, inicio, juicio, shell, sparring, status, ui
+  data/leyes/        8 leyes mexicanas en JSONL e índice híbrido local
+  demo/              4 contratos PDF de ejemplo y trampas anotadas
+  docs/              eval.md, eval_nuevo.md, eval_rag.md, tiempos.md, video.md, DISENO.md, pulido.md
 ```
 
-## Contrato interno de llm.py (para trabajar en paralelo)
+## Contrato interno de `llm.py`
+
 ```python
 async def chat(system: str, messages: list[dict], json_mode: bool = False) -> str
+async def chat_json(system: str, messages: list[dict], fallback: dict) -> dict
 async def stream(system: str, messages: list[dict]):  # async generator de str (tokens)
 ```
-Si json_mode y la respuesta no parsea, reintentar una vez; si falla, devolver un JSON de respaldo.
+
+Si `json_mode` no parsea a JSON válido, reintenta una vez; si vuelve a fallar, devuelve el respaldo (`fallback`).
 
 ## API
+
 | Método | Ruta | Entrada | Salida |
 |---|---|---|---|
-| GET | /api/status | | {ollama: bool, modelo: str} |
-| POST | /api/contrato | PDF multipart | {id, titulo, clausulas: [{n, titulo, texto}]} |
-| POST | /api/sparring/ataques | {id, rol_usuario} | SSE; cada evento: {n, ataque, riesgo: "alto"\|"medio"\|"bajo", costo_posible} |
-| POST | /api/sparring/defensa | {id, n, defensa} | {replica, puntaje, redaccion_sugerida} |
-| POST | /api/juicio | {id, escenario, rol_usuario, clausulas_perdidas: [n]} | SSE; eventos {agente: "actor"\|"demandado"\|"juez", token}; evento final {tipo:"veredicto", prob_actor, prob_demandado, argumentos_debiles: [str], clausulas_decisivas: [n], resumen} |
+| GET | `/api/status` | | `{ollama, modelo, modelo_listo, ...}` |
+| POST | `/api/contrato` | PDF multipart | `{id, titulo, preambulo, clausulas: [{n, titulo, texto}]}` |
+| POST | `/api/sparring/ataques` | `{id, rol_usuario}` | SSE; cada evento: `{n, ataque, riesgo, costo_posible, fundamentos}` |
+| POST | `/api/sparring/defensa` | `{id, n, defensa}` | `{replica, puntaje, redaccion_sugerida, fundamentos}` |
+| POST | `/api/juicio` | `{id, escenario, rol_usuario, clausulas_perdidas}` | SSE; eventos `{agente, token}`, `{tipo: "turno_validado", agente, n, texto, fundamentos}` y evento final `{tipo: "veredicto", prob_actor, prob_demandado, argumentos_debiles, clausulas_decisivas, resumen, fundamentos}` |
+| POST | `/api/informe` | `{id, rol_usuario, ataques, defensas, escenario, veredicto}` | `{html, resumen}` |
 
-## Agentes y prompts (en español, derecho mexicano)
-* Base común: contexto de derecho mexicano (Código Civil Federal y de Jalisco, Código de Comercio, LFT, LFPDPPP según aplique). Prohibido inventar artículos: si no está seguro del número, citar la ley sin número.
-* **Contraparte:** agresivo pero profesional. Máximo 3 ataques por cláusula relevante, solo las 6 cláusulas más débiles. Cada ataque en máximo 60 palabras.
-* **Árbitro de defensa:** califica la defensa del usuario 0 a 100 y propone redacción.
-* **Actor / Demandado:** 2 rondas cada uno, máximo 120 palabras por turno, citando cláusulas por número.
-* **Juez:** neutral; responde en JSON (json_mode) con el veredicto. Las probabilidades suman 100.
+## Agentes y validación de citas
 
-## UI
-Sistema de diseño completo en `docs/DISENO.md` (la sección 0 manda). Tablero con barra lateral, no asistente por pasos:
-1. **Contrato:** subir PDF, elegir rol, ver cláusulas detectadas.
-2. **Sparring:** KPIs, tabla de cláusulas atacadas con riesgo, panel lateral para defender cada una con puntaje y redacción sugerida.
-3. **Juicio:** escenario, sala con Actor, Juez y Demandado en vivo, veredicto con probabilidad.
-Tema noche por defecto, vidrio sobre fondo en degradado, Geist y Geist Mono, logo de balanza propio.
+* Base común: contexto de derecho mexicano (CCF, CCJ, CCOM, CNPCF, CPCJ, LFPC, LFPDPPP y LFT según aplique). Prohibido inventar números de artículo: si el modelo no está seguro del número, cita la ley sin número.
+* **Contraparte:** revisa todas las cláusulas con apoyo de RAG (k=3 por cláusula, máximo 12 fragmentos en el prompt), emite hasta 6 ataques en total y máximo 3 por cláusula, con ataques breves (máximo 40 palabras) y `costo_posible` conciso.
+* **Árbitro de defensa:** califica la defensa del usuario de 0 a 100, responde con réplica y propone redacción mejorada.
+* **Actor y Demandado:** 2 rondas cada uno, citando cláusulas por número; al cerrar cada turno, `turno_validado` limpia cualquier cita inválida.
+* **Juez:** neutral; responde en JSON (`json_mode`) con la sentencia y probabilidades que suman 100.
+* **Pipeline de fundamentos (`backend/app/agents/fundamentos.py`):** `depurar` quita toda cita explícita que no coincida con los fragmentos recuperados del corpus. Si no queda ninguna cita explícita válida, `fundamentos_de` adjunta los primeros 2 fragmentos recuperados por RAG como respaldo, por lo que el 100% de cobertura con fundamento se cumple por construcción.
 
-## Tareas
-El reparto real vive en el tablero de Cauce. Puertos: backend 8010, frontend 5173 (Vite hace proxy de /api al 8010).
+## Pantallas de la interfaz
 
-## Tareas originales (referencia)
-**T1 · Backend núcleo (Copilot):** main.py, config.py, llm.py, ingest.py, store.py. Endpoints /status y /contrato funcionando. División en cláusulas por regex (PRIMERA, SEGUNDA, Cláusula 1, 1., etc.) con respaldo de párrafos.
+Puertos locales: backend en `8010`, frontend en `5173` (Vite hace proxy de `/api` al `8010`).
 
-**T2 · Agentes (Copilot o agy):** agents/prompts.py, sparring.py, juicio.py y los endpoints de sparring y juicio con SSE. Usar solo el contrato de llm.py.
+1. **Inicio:** subida de PDF o texto, contrato de ejemplo, selección de rol y acceso rápido a expedientes recientes.
+2. **Expedientes:** tabla y tarjetas locales en IndexedDB con folio (`K-0001`), filtro por dictamen, renombrado, importación/exportación JSON y borrado local.
+3. **Dictamen (`Expediente.tsx`):** hoja del contrato con marcatextos por riesgo y **Glosario** en línea (20 términos verificados contra `data/leyes/*.jsonl`), panel de Dictamen (0 a 100), lista para la mesa de negociación, hallazgos con fundamentos, visor del PDF original, notas, subida de nuevas versiones con comparativa y exportación de contrato propuesto.
+4. **Simulación (Sparring y Juzgado):**
+   * **Sparring:** KPIs, visor del contrato, tabla de cláusulas atacadas y panel lateral de defensa con puntaje, réplica y redacción sugerida.
+   * **Juzgado:** tarjeta de escenario, estrado con Actor, Demandado y Juez en streaming y hoja de **Sentencia** con fallo explícito, barras de probabilidad, cláusulas decisivas y exportación de informe.
+5. **Paleta Cmd+K:** buscador global en expedientes, folios, texto de cláusulas y acciones de navegación.
 
-**T3 · Frontend (agy):** las 3 pantallas con un mock de la API (respuestas de ejemplo con la forma de la tabla API). Al final cambiar el mock por la API real con una bandera `USE_MOCK`.
+## Métricas reales y límites
 
-**T4 · Demo y docs (agy):** dos contratos de ejemplo en PDF con trampas sembradas (arrendamiento de local comercial y prestación de servicios: penas excesivas, renuncia de derechos, jurisdicción lejana, sin cláusula de datos personales). README con cómo correrlo y cómo se usó la IA (Cauce orquestando agy y Copilot, Qwen local). Guion del video de 3 minutos.
+* **Calibración (3 corridas por contrato, [docs/eval.md](docs/eval.md)):** arrendamiento local 80.0% recall (ataques 31.9 s promedio, juicio 95.7 s promedio), prestación de servicios 100.0% recall (ataques 28.2 s promedio, juicio 84.2 s promedio), 0 citas inválidas restantes y 100% veredictos válidos.
+* **Generalización sin ajuste (1 corrida por contrato, [docs/eval_nuevo.md](docs/eval_nuevo.md)):** compraventa de maquinaria 80% recall (34.7 s ataques / 80.4 s juicio), contrato laboral 100% recall (24.7 s ataques / 88.1 s juicio), 0 citas inválidas y veredictos válidos.
+* **Límites:** `NUM_CTX` fijado en `12288` tokens; métricas de generalización obtenidas en una sola corrida por contrato con trampas anotadas internamente; cobertura de fundamentos 100% por construcción en el pipeline de validación.
 
-## Horario
-* 10:45 a 14:30: T1 a T4 en paralelo.
-* 14:30 a 15:30: integración (quitar mock), probar de punta a punta con los contratos demo.
-* 15:30 a 16:00: pulir UI, precalentar el modelo (una llamada al iniciar el backend).
-* 16:00 a 16:40: grabar video (si Qwen tarda, grabar y recortar esperas).
-* 16:40: repo público, subir en "Mi registro". Margen hasta 17:00.
+## Siguientes pasos
 
-## Guion del video (3 min)
-1. 0:00 a 0:25 Problema: el abogado revisa contratos solo y llega a la negociación sin haber escuchado a la contraparte.
-2. 0:25 a 1:30 Demo Sparring: sube contrato, ataques en semáforo, defiende una cláusula, puntaje y redacción.
-3. 1:30 a 2:20 Demo Juicio: escenario, debate en vivo, veredicto con probabilidad.
-4. 2:20 a 2:50 Cómo se construyó y cómo se usó la IA: Cauce con agentes en paralelo; Qwen 14B local, nada sale de la máquina.
-5. 2:50 a 3:00 Cierre con el nombre.
+* Visor del PDF original con marcatextos encima de las cláusulas detectadas.
+* Soporte para varios contratos en un mismo juicio.

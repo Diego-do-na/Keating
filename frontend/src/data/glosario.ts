@@ -62,7 +62,7 @@ export const GLOSARIO: TerminoGlosario[] = [
     termino: "Caso fortuito",
     variantes: ["caso fortuito", "fuerza mayor"],
     definicion:
-      "Nadie responde del caso fortuito salvo que haya contribuido a él, haya aceptado expresamente esa responsabilidad o la ley se la imponga. Conviene que el contrato diga qué eventos cubre.",
+      "Nadie está obligado al caso fortuito salvo que haya dado causa o contribuido a él, haya aceptado expresamente esa responsabilidad o la ley se la imponga.",
     referencias: [{ ley: "CCF", articulo: "2111" }],
   },
   {
@@ -174,7 +174,7 @@ export const GLOSARIO: TerminoGlosario[] = [
     termino: "Aviso de privacidad",
     variantes: ["aviso de privacidad"],
     definicion:
-      "Documento con el que quien trata datos personales informa a la persona titular quién los trata, cuáles y para qué finalidades, y cómo ejercer sus derechos.",
-    referencias: [{ ley: "LFPDPPP", articulo: "15" }],
+      "Documento que el responsable pone a disposición de la persona titular para informar quién trata sus datos personales, cuáles y para qué finalidades, y cómo ejercer sus derechos ARCO.",
+    referencias: [{ ley: "LFPDPPP", articulo: "2" }, { ley: "LFPDPPP", articulo: "15" }],
   },
 ];
