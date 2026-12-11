@@ -252,11 +252,21 @@ tasks:
   - muse
   - claude
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-copilot
+  branch: task/T003
+  claimed_at: '2026-12-11T18:14:15+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 6.96
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 3 (+6.0)
+    - standard task for cost 1 agent (-1.0)
+    - pinned to copilot (+2.0)
 - id: T004
   title: Contratos de ejemplo con trampas sembradas
   description: 'Crea demo/arrendamiento_local.txt y demo/prestacion_servicios.txt:
