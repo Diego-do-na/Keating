@@ -28,6 +28,7 @@ import {
 import "../components/juicio/juicio.css";
 import type { PaginaProps } from "./Upload";
 
+import { VisorContrato } from "../components/sparring/VisorContrato";
 type FaseJuicio = "reposo" | "trabajando" | "veredicto" | "error";
 
 interface AvisoVeredicto {
@@ -374,6 +375,15 @@ export default function Juicio({
           </div>
         )}
       </header>
+
+      {contrato && (
+        <VisorContrato
+          contrato={contrato}
+          ataques={sesion.ataques ?? []}
+          resaltar={sesion.perdidas}
+          titulo="Contrato en litigio"
+        />
+      )}
 
       {/* Estado Vacío */}
       {!contrato && <EstadoVacioJuicio onIrContrato={() => ir("upload")} />}

@@ -12,8 +12,8 @@ export interface GlassCardProps extends HTMLAttributes<HTMLElement> {
 }
 
 const VARIANT_CLASSES: Record<GlassCardVariant, string> = {
-  glass: "bg-papel border border-linea rounded-kt shadow-[var(--papel-sombra)]",
-  "glass-pop": "bg-papel border border-linea rounded-kt-lg shadow-[var(--papel-elevado)]",
+  glass: "kt-vidrio rounded-kt-lg",
+  "glass-pop": "kt-vidrio kt-vidrio-pop rounded-kt-lg",
   solida: "bg-marfil/70 border border-linea rounded-kt",
   "sólida": "bg-marfil/70 border border-linea rounded-kt",
 };

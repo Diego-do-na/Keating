@@ -51,6 +51,12 @@ export interface ShellProps {
   children: ReactNode;
 }
 
+const rotulo: Partial<Record<string, string>> = {
+  upload: "Simulación · Contrato",
+  sparring: "Simulación · Sparring",
+  juicio: "Simulación · Juzgado",
+};
+
 const SUBSECCIONES_SIMULACION: readonly {
   id: Pantalla;
   label: string;
@@ -238,6 +244,15 @@ export function Shell({
         </nav>
 
         <div className="side-foot">
+          {!colapsada && (
+            <div className="side-estado">
+              <StatusChip
+                on={activo}
+                label={activo ? "Motor local listo" : "Motor local sin conexión"}
+              />
+              <EstadoConexion />
+            </div>
+          )}
           {colapsada ? (
             <button
               type="button"
@@ -270,19 +285,18 @@ export function Shell({
               </button>
             </div>
           )}
+          {!colapsada && (
+            <p className="side-aviso">
+              Simulación con fines de preparación. No constituye asesoría legal.
+            </p>
+          )}
         </div>
       </aside>
 
       <div className="main">
         <header className="top">
           <div className="top-inner">
-            <div className="top-grupo">
-              <StatusChip
-                on={activo}
-                label={activo ? "Motor local listo" : "Motor local sin conexión"}
-              />
-              <EstadoConexion />
-            </div>
+            <span className="top-ruta">{rotulo[pantalla] ?? ""}</span>
 
             {tituloContrato && (
               <span className="top-contrato" title={tituloContrato}>
@@ -299,10 +313,6 @@ export function Shell({
           </div>
         </main>
 
-        <footer className="shell-foot">
-          <span>Simulación con fines de preparación. No constituye asesoría legal.</span>
-          <span>Tu contrato nunca sale de esta computadora.</span>
-        </footer>
       </div>
     </div>
   );

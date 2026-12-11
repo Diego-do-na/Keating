@@ -18,6 +18,7 @@ import { PanelDefensa, TablaAtaques, type ResultadoDefensa } from "../components
 import { registrarAtaques, registrarDefensa } from "../expedientes";
 import type { PaginaProps } from "./Upload";
 
+import { VisorContrato } from "../components/sparring/VisorContrato";
 type Carga = "trabajando" | "listo" | "error";
 
 const PASOS_SPARRING = [
@@ -291,6 +292,8 @@ export default function Sparring({
           </Button>
         </div>
       </header>
+
+      {contrato && <VisorContrato contrato={contrato} ataques={ataques} />}
 
       {/* Estado Éxito: todas las cláusulas defendidas */}
       {carga === "listo" &&

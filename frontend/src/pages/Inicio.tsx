@@ -226,7 +226,7 @@ export default function Inicio({
           >
             Revisa tu contrato antes de firmar
           </h1>
-          <p className="m-0 text-kt-base text-tinta-suave max-w-[66ch]">
+          <p className="m-0 text-kt-base text-tinta-suave">
             Obtienes riesgos por cláusula, fundamento legal y redacción sugerida.
           </p>
         </div>

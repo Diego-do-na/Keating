@@ -4,11 +4,11 @@
    Tema claro (marfil) por defecto; tema oscuro opcional con [data-theme="noche"]. */
 
 @theme {
-  --color-marfil: #F6F1E7;
+  --color-marfil: #E9E0CE;
   --color-papel: #FBF8F1;
   --color-tinta: #1C1A17;
   --color-tinta-suave: #5A554C;
-  --color-linea: #E2D9C8;
+  --color-linea: #DCD1BC;
   --color-oro: #A8874A;
   --color-azul-tinta: #2F3E55;
   --color-riesgo-alto: #7A2E2E;
@@ -34,11 +34,11 @@
 [data-theme="claro"] {
   color-scheme: light;
 
-  --color-marfil: #F6F1E7;
+  --color-marfil: #E9E0CE;
   --color-papel: #FBF8F1;
   --color-tinta: #1C1A17;
   --color-tinta-suave: #5A554C;
-  --color-linea: #E2D9C8;
+  --color-linea: #DCD1BC;
   --color-oro: #A8874A;
   --color-azul-tinta: #2F3E55;
   --color-riesgo-alto: #7A2E2E;
@@ -333,4 +333,43 @@
     animation: none !important;
     opacity: 0.65;
   }
+}
+
+@keyframes kt-sello-gira {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Vidrio esmerilado grisáceo sobre fondo con profundidad ===== */
+body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(168, 135, 74, 0.22), transparent 38%),
+    radial-gradient(circle at 88% 26%, rgba(47, 62, 85, 0.16), transparent 42%),
+    radial-gradient(circle at 55% 105%, rgba(122, 46, 46, 0.10), transparent 48%);
+  background-attachment: fixed;
+}
+[data-theme="noche"] body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(200, 166, 102, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 26%, rgba(147, 172, 201, 0.10), transparent 42%);
+}
+.kt-vidrio {
+  background: rgba(244, 242, 238, 0.66);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(28, 26, 23, 0.06),
+    0 12px 32px rgba(28, 26, 23, 0.08);
+}
+.kt-vidrio-pop {
+  background: rgba(247, 245, 241, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 18px 48px rgba(28, 26, 23, 0.14);
+}
+[data-theme="noche"] .kt-vidrio {
+  background: rgba(38, 35, 31, 0.6);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px rgba(0, 0, 0, 0.35);
 }

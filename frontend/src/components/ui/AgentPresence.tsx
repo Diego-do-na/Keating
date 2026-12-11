@@ -12,57 +12,18 @@ export interface AgentPresenceProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const SIZE_PX: Record<Exclude<AgentPresenceSize, number>, number> = {
-  sm: 18,
-  md: 26,
+  sm: 22,
+  md: 34,
   lg: 48,
 };
 
-const ASCENDING_DOTS = [
-  { cx: 8, cy: 36, r: 2.6, delay: "0s", lead: false },
-  { cx: 18, cy: 29, r: 3.4, delay: "0.14s", lead: false },
-  { cx: 28, cy: 22, r: 4.4, delay: "0.28s", lead: false },
-  { cx: 39, cy: 14, r: 5.4, delay: "0.42s", lead: true },
-] as const;
-
-function dotStyle(state: AgentState, lead: boolean, delay: string): CSSProperties {
-  const base: CSSProperties = {
-    transformBox: "fill-box",
-    transformOrigin: "50% 100%",
-    fill: lead ? "var(--color-tinta)" : "var(--color-oro)",
-  };
-
-  if (state === "idle") {
-    return { ...base, opacity: 0.35 };
-  }
-
-  if (state === "working") {
-    return {
-      ...base,
-      animation: "kt-rise 1.4s cubic-bezier(.4, 0, .2, 1) infinite",
-      animationDelay: delay,
-    };
-  }
-
-  if (state === "waiting") {
-    return lead
-      ? {
-          ...base,
-          fill: "var(--color-riesgo-medio)",
-          animation: "kt-wait 1.8s ease-in-out infinite",
-        }
-      : { ...base, opacity: 0.35 };
-  }
-
-  if (state === "error") {
-    return { ...base, fill: "var(--color-riesgo-alto)" };
-  }
-
-  // done: todos sólidos con punto guía en salvia
-  return {
-    ...base,
-    fill: lead ? "var(--color-riesgo-bajo)" : "var(--color-oro)",
-  };
-}
+const TONO: Record<AgentState, string> = {
+  idle: "var(--color-oro)",
+  working: "var(--color-oro)",
+  waiting: "var(--color-riesgo-medio)",
+  done: "var(--color-riesgo-bajo)",
+  error: "var(--color-riesgo-alto)",
+};
 
 export function AgentPresence({
   state,
@@ -89,15 +50,34 @@ export function AgentPresence({
         aria-hidden="true"
         className="shrink-0 overflow-visible"
       >
-        {ASCENDING_DOTS.map((dot, idx) => (
-          <circle
-            key={idx}
-            cx={dot.cx}
-            cy={dot.cy}
-            r={dot.r}
-            style={dotStyle(state, dot.lead, dot.delay)}
-          />
-        ))}
+        <circle
+          cx="24"
+          cy="24"
+          r="21"
+          fill="var(--color-papel)"
+          stroke={TONO[state]}
+          strokeWidth="1.5"
+          strokeDasharray={state === "working" ? "6 5" : undefined}
+          style={
+            state === "working"
+              ? { transformOrigin: "24px 24px", animation: "kt-sello-gira 6s linear infinite" }
+              : state === "waiting"
+                ? { animation: "kt-wait 1.8s ease-in-out infinite" }
+                : { opacity: state === "idle" ? 0.7 : 1 }
+          }
+        />
+        <circle cx="24" cy="24" r="16.5" fill="none" stroke={TONO[state]} strokeWidth="0.6" opacity="0.6" />
+        <text
+          x="24"
+          y="30.5"
+          textAnchor="middle"
+          fontFamily="var(--font-serif)"
+          fontSize="19"
+          fontWeight="600"
+          fill="var(--color-tinta)"
+        >
+          {(name.trim()[0] ?? "K").toUpperCase()}
+        </text>
       </svg>
 
       <span className="flex flex-col leading-[1.35] min-w-0">

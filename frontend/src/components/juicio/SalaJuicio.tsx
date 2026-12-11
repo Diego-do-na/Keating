@@ -320,7 +320,7 @@ export function SalaJuicio({
 
       {/* Jerarquía de juzgado: Juez arriba al centro en estrado, Actor y Demandado a los lados */}
       <div className="flex flex-col">
-        <div className="w-full max-w-[760px] mx-auto">
+        <div className="w-full">
           <BancaAgente
             config={BANCA_JUEZ}
             orden={0}

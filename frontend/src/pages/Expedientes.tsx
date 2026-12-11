@@ -680,7 +680,7 @@ export default function Expedientes({
       {/* Almacenamiento local y Borrar todos mis datos */}
       <footer className="rounded-kt border border-linea bg-papel/75 p-4 sm:p-5 flex flex-col gap-3.5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-1 max-w-[66ch]">
+          <div className="flex flex-col gap-1">
             <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-tinta-suave">
               Almacenamiento en tu computadora
             </span>

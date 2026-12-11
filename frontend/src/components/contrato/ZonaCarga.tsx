@@ -69,7 +69,7 @@ export function ZonaCarga({
           <h2 className="m-0 font-serif text-[24px] font-semibold tracking-[-0.015em] text-tinta leading-tight">
             Sube el contrato que vas a negociar
           </h2>
-          <p className="mt-1.5 mb-0 text-kt-base text-tinta-suave max-w-[62ch]">
+          <p className="mt-1.5 mb-0 text-kt-base text-tinta-suave">
             Keating detecta y numera cada cláusula para que la contraparte señale trampas,
             riesgos ocultos y puntos débiles antes de firmar.
           </p>
