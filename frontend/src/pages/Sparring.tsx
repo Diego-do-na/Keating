@@ -15,6 +15,7 @@ import {
   useExportarInforme,
 } from "../components/informe";
 import { PanelDefensa, TablaAtaques, type ResultadoDefensa } from "../components/sparring";
+import { registrarAtaques, registrarDefensa } from "../expedientes";
 import type { PaginaProps } from "./Upload";
 
 type Carga = "trabajando" | "listo" | "error";
@@ -33,8 +34,14 @@ function horaActual(): string {
   });
 }
 
-export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
+export default function Sparring({
+  sesion,
+  setSesion,
+  ir,
+  onAbrirExpediente,
+}: PaginaProps) {
   const contrato = sesion.contrato;
+  const claveActiva = sesion.expedienteId ?? contrato?.id ?? null;
   const [ataques, setAtaques] = useState<Ataque[]>(() => sesion.ataques ?? []);
   const [recientes, setRecientes] = useState<number[]>([]);
   const [carga, setCarga] = useState<Carga>(() => (sesion.ataques?.length ? "listo" : "trabajando"));
@@ -53,18 +60,31 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   usePausarWebgpu(Boolean(contrato && carga === "trabajando"));
 
   const cargar = useCallback((forzar = false) => {
-    if (!contrato) return;
+    if (!contrato || !claveActiva) return;
     const guardados = sesionRef.current.ataques ?? [];
-    const cambioContrato = contratoCargado.current !== null && contratoCargado.current !== contrato.id;
-    if (!forzar && guardados.length > 0 && !cambioContrato) {
-      contratoCargado.current = contrato.id;
+    const cambioExpediente =
+      contratoCargado.current !== null && contratoCargado.current !== claveActiva;
+    if (!forzar && guardados.length > 0 && !cambioExpediente) {
+      contratoCargado.current = claveActiva;
       acumulados.current = [...guardados];
       setAtaques([...guardados]);
       setResultados(obtenerDefensasContrato(contrato.id));
       setCarga("listo");
       return;
     }
-    contratoCargado.current = contrato.id;
+    if (!forzar && guardados.length > 0 && cambioExpediente) {
+      contratoCargado.current = claveActiva;
+      acumulados.current = [...guardados];
+      setAtaques([...guardados]);
+      setRecientes([]);
+      setResultados(obtenerDefensasContrato(contrato.id));
+      setAbierto(null);
+      setHoraCompletado(null);
+      setAvisoExitoCerrado(false);
+      setCarga("listo");
+      return;
+    }
+    contratoCargado.current = claveActiva;
     acumulados.current = [];
     ctrl.current?.abort();
     const c = new AbortController();
@@ -78,6 +98,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     setSesion((s) => ({ ...s, ataques: [], defendidas: [], perdidas: [] }));
     setCarga("trabajando");
     const rol = sesionRef.current.rol;
+    const expIdAlIniciar = sesionRef.current.expedienteId;
     api
       .ataques(contrato.id, rol, (a) => {
         if (c.signal.aborted) return;
@@ -88,10 +109,16 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
         setRecientes((prev) => (prev.includes(a.n) ? prev : [...prev, a.n]));
         setSesion((s) => ({ ...s, ataques: sig }));
       }, c.signal)
-      .then(() => { if (!c.signal.aborted) setCarga("listo"); })
+      .then(() => {
+        if (c.signal.aborted) return;
+        setCarga("listo");
+        if (expIdAlIniciar && acumulados.current.length > 0) {
+          void registrarAtaques(expIdAlIniciar, [...acumulados.current]).catch(() => {});
+        }
+      })
       .catch(() => { if (!c.signal.aborted) setCarga("error"); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contrato?.id, sesion.rol]);
+  }, [claveActiva, contrato?.id, sesion.rol]);
 
   useEffect(() => {
     cargar();
@@ -101,6 +128,10 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   async function defender(n: number, defensa: string) {
     if (!contrato) return;
     const r = await api.defensa(contrato.id, n, defensa);
+    const expId = sesionRef.current.expedienteId;
+    if (expId) {
+      void registrarDefensa(expId, { n, defensa, resultado: r }).catch(() => {});
+    }
     setResultados((prev) => {
       const siguientes = { ...prev, [n]: { ...r, defensa } };
       guardarDefensasContrato(contrato.id, siguientes);
@@ -239,15 +270,26 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           </p>
           <ResumenFundamentos fundamentos={fundamentosSparring} className="mt-1" />
         </div>
-        <Button
-          variant="primario"
-          className="shrink-0"
-          disabled={trabajando || ataques.length === 0}
-          disabledReason="Espera a que lleguen los ataques"
-          onClick={() => ir("juicio")}
-        >
-          Llevar a juicio
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {sesion.expedienteId && onAbrirExpediente && (
+            <Button
+              variant="fantasma"
+              size="sm"
+              onClick={() => onAbrirExpediente(sesion.expedienteId!)}
+            >
+              ← Ver expediente
+            </Button>
+          )}
+          <Button
+            variant="primario"
+            className="shrink-0"
+            disabled={trabajando || ataques.length === 0}
+            disabledReason="Espera a que lleguen los ataques"
+            onClick={() => ir("juicio")}
+          >
+            Llevar a juicio
+          </Button>
+        </div>
       </header>
 
       {/* Estado Éxito: todas las cláusulas defendidas */}
@@ -268,7 +310,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
                     Cerrado a las <span className="font-mono">{horaCompletado}</span> ·{" "}
                   </>
                 )}
-                Folio <span className="font-mono text-oro">{contrato.id}</span>.
+                Folio <span className="font-mono text-oro">{sesion.folio ?? contrato.id}</span>.
               </span>
             }
             onClose={() => setAvisoExitoCerrado(true)}

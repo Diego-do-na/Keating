@@ -50,70 +50,10 @@
   --papel-elevado: 0 14px 40px rgba(28, 26, 23, 0.12), 0 2px 6px rgba(28, 26, 23, 0.06);
   --papel-sutil: #EFE8DA;
   --linea-fuerte: #CFC3AE;
-
-  /* Alias temporales --kt-* para compatibilidad con módulos fuera de este scope */
-  --kt-bg: var(--color-marfil);
-  --kt-bg-2: var(--color-marfil);
-  --kt-bg-3: var(--color-marfil);
-  --kt-blob-1: var(--color-oro);
-  --kt-blob-2: var(--color-linea);
-
-  --kt-side-a: #24211C;
-  --kt-side-b: #24211C;
-  --kt-side-c: #24211C;
-  --kt-on-dark: #F6F1E7;
-  --kt-on-dark-2: #C9BFAE;
-
-  --kt-glass-a: var(--color-papel);
-  --kt-glass-b: var(--color-papel);
-  --kt-glass-hi: var(--color-papel);
-
-  --kt-surface: var(--color-papel);
-  --kt-surface-muted: var(--papel-sutil);
-  --kt-border: var(--color-linea);
-  --kt-border-strong: var(--linea-fuerte);
-
-  --kt-text: var(--color-tinta);
-  --kt-text-secondary: var(--color-tinta-suave);
-  --kt-text-muted: #70695E;
-  --kt-text-inverse: #FBF8F1;
-
-  --kt-savings: #49634D;
-  --kt-savings-hover: #3B523F;
-  --kt-savings-soft: #EEF2ED;
-  --kt-savings-border: #C5D3C6;
-  --kt-savings-text: #3E5742;
-
-  --kt-attention: var(--color-riesgo-medio);
-  --kt-attention-hover: #96651F;
-  --kt-attention-soft: #F7F0E2;
-  --kt-attention-border: #DFC79A;
-  --kt-attention-text: #865A1A;
-
-  --kt-danger: var(--color-riesgo-alto);
-  --kt-danger-hover: #642323;
-  --kt-danger-soft: #F6ECEB;
-  --kt-danger-border: #DCB8B6;
-  --kt-danger-text: #7A2E2E;
-
-  --kt-info: var(--color-azul-tinta);
-  --kt-info-soft: #ECEFF4;
-  --kt-info-border: #C1CBD8;
-  --kt-info-text: #2F3E55;
-
-  --kt-focus-ring: var(--color-oro);
-
-  --kt-shadow-sm: 0 1px 2px rgba(28, 26, 23, 0.05);
-  --kt-shadow-md: var(--papel-sombra);
-  --kt-shadow-lg: var(--papel-elevado);
-
-  --kt-radius-sm: 4px;
-  --kt-radius: 6px;
-  --kt-radius-lg: 10px;
-  --kt-radius-pill: 9999px;
-  --kt-blur-sm: 0px;
-  --kt-blur-md: 0px;
-  --kt-blur-lg: 0px;
+  --tinta-tenue: #70695E;
+  --tinta-inversa: #FBF8F1;
+  --accion-verde: #49634D;
+  --accion-verde-hover: #3B523F;
 }
 
 [data-theme="noche"] {
@@ -134,95 +74,24 @@
   --papel-elevado: 0 20px 52px rgba(0, 0, 0, 0.55);
   --papel-sutil: #25211B;
   --linea-fuerte: #453D32;
-
-  /* Alias temporales --kt-* en tema noche */
-  --kt-bg: var(--color-marfil);
-  --kt-bg-2: var(--color-marfil);
-  --kt-bg-3: var(--color-marfil);
-  --kt-blob-1: var(--color-oro);
-  --kt-blob-2: var(--color-linea);
-
-  --kt-side-a: #181512;
-  --kt-side-b: #181512;
-  --kt-side-c: #181512;
-  --kt-on-dark: #EFE9DE;
-  --kt-on-dark-2: #B0A697;
-
-  --kt-glass-a: var(--color-papel);
-  --kt-glass-b: var(--color-papel);
-  --kt-glass-hi: var(--color-papel);
-
-  --kt-surface: var(--color-papel);
-  --kt-surface-muted: var(--papel-sutil);
-  --kt-border: var(--color-linea);
-  --kt-border-strong: var(--linea-fuerte);
-
-  --kt-text: var(--color-tinta);
-  --kt-text-secondary: var(--color-tinta-suave);
-  --kt-text-muted: #92887A;
-  --kt-text-inverse: #141210;
-
-  --kt-savings: #88AE8E;
-  --kt-savings-hover: #9BBFA1;
-  --kt-savings-soft: #1F2920;
-  --kt-savings-border: #3B4F3E;
-  --kt-savings-text: #A2C4A7;
-
-  --kt-attention: var(--color-riesgo-medio);
-  --kt-attention-hover: #E3B974;
-  --kt-attention-soft: #2A2215;
-  --kt-attention-border: #5C4928;
-  --kt-attention-text: #E3BC7B;
-
-  --kt-danger: var(--color-riesgo-alto);
-  --kt-danger-hover: #E19595;
-  --kt-danger-soft: #2C1B1B;
-  --kt-danger-border: #5D3636;
-  --kt-danger-text: #E29797;
-
-  --kt-info: var(--color-azul-tinta);
-  --kt-info-soft: #1B232D;
-  --kt-info-border: #384B62;
-  --kt-info-text: #A8C0DB;
-
-  --kt-focus-ring: var(--color-oro);
-
-  --kt-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --kt-shadow-md: var(--papel-sombra);
-  --kt-shadow-lg: var(--papel-elevado);
+  --tinta-tenue: #92887A;
+  --tinta-inversa: #141210;
+  --accion-verde: #88AE8E;
+  --accion-verde-hover: #9BBFA1;
 }
 
-/* Alias de utilidades anteriores (bg-surface, text-texto, border-borde, text-danger, etc.) */
+/* Utilidades mínimas de compatibilidad usadas por Button, ResumenFundamentos y BotonExportarInforme */
 @theme inline {
-  --color-bg: var(--kt-bg);
-  --color-surface: var(--kt-surface);
-  --color-surface-muted: var(--kt-surface-muted);
-  --color-borde: var(--kt-border);
-  --color-borde-fuerte: var(--kt-border-strong);
-  --color-texto: var(--kt-text);
-  --color-secundario: var(--kt-text-secondary);
-  --color-muted: var(--kt-text-muted);
-  --color-inverso: var(--kt-text-inverse);
-  --color-on-dark: var(--kt-on-dark);
-  --color-on-dark-2: var(--kt-on-dark-2);
-  --color-savings: var(--kt-savings);
-  --color-savings-hover: var(--kt-savings-hover);
-  --color-savings-soft: var(--kt-savings-soft);
-  --color-savings-border: var(--kt-savings-border);
-  --color-savings-text: var(--kt-savings-text);
-  --color-attention: var(--kt-attention);
-  --color-attention-soft: var(--kt-attention-soft);
-  --color-attention-border: var(--kt-attention-border);
-  --color-attention-text: var(--kt-attention-text);
-  --color-danger: var(--kt-danger);
-  --color-danger-hover: var(--kt-danger-hover);
-  --color-danger-soft: var(--kt-danger-soft);
-  --color-danger-border: var(--kt-danger-border);
-  --color-danger-text: var(--kt-danger-text);
-  --color-info: var(--kt-info);
-  --color-info-soft: var(--kt-info-soft);
-  --color-info-border: var(--kt-info-border);
-  --color-info-text: var(--kt-info-text);
+  --color-surface: var(--color-papel);
+  --color-surface-muted: var(--papel-sutil);
+  --color-borde: var(--color-linea);
+  --color-borde-fuerte: var(--linea-fuerte);
+  --color-texto: var(--color-tinta);
+  --color-secundario: var(--color-tinta-suave);
+  --color-muted: var(--tinta-tenue);
+  --color-inverso: var(--tinta-inversa);
+  --color-savings: var(--accion-verde);
+  --color-savings-hover: var(--accion-verde-hover);
 }
 
 @layer base {
@@ -279,20 +148,20 @@
   .glass {
     background-color: var(--color-papel);
     border: 1px solid var(--color-linea);
-    border-radius: var(--kt-radius);
+    border-radius: var(--radius-kt);
     box-shadow: var(--papel-sombra);
   }
 
   .glass-control {
     background-color: var(--color-papel);
     border: 1px solid var(--color-linea);
-    border-radius: var(--kt-radius-sm);
+    border-radius: var(--radius-kt-sm);
   }
 
   .glass-pop {
     background-color: var(--color-papel);
     border: 1px solid var(--color-linea);
-    border-radius: var(--kt-radius-lg);
+    border-radius: var(--radius-kt-lg);
     box-shadow: var(--papel-elevado);
   }
 
@@ -324,7 +193,7 @@
     background-color: var(--color-papel);
     border: 1px solid var(--color-linea);
     border-top: 2px solid var(--color-oro);
-    border-radius: var(--kt-radius);
+    border-radius: var(--radius-kt);
     box-shadow: var(--papel-sombra);
   }
 }

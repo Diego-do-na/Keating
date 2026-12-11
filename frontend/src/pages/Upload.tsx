@@ -22,11 +22,17 @@ import {
   obtenerArchivoEjemplo,
   validarArchivoContrato,
 } from "../components/contrato";
+import {
+  crearExpediente,
+  guardarExpediente,
+  obtenerExpediente,
+} from "../expedientes";
 
 export interface PaginaProps {
   sesion: Sesion;
   setSesion: Dispatch<SetStateAction<Sesion>>;
   ir: (p: Pantalla) => void;
+  onAbrirExpediente?: (id: string) => void;
 }
 
 type EstadoCarga = "reposo" | "trabajando" | "error";
@@ -51,7 +57,12 @@ function horaActual(): string {
   });
 }
 
-export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
+export default function Upload({
+  sesion,
+  setSesion,
+  ir,
+  onAbrirExpediente,
+}: PaginaProps) {
   const [estadoCarga, setEstadoCarga] = useState<EstadoCarga>("reposo");
   const [pasoActual, setPasoActual] = useState(0);
   const [nombreEnProceso, setNombreEnProceso] = useState("");
@@ -77,9 +88,18 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
     };
   }, [detenerPasos]);
 
+  const sesionRef = useRef(sesion);
+  sesionRef.current = sesion;
+
   const actualizarRol = useCallback(
     (rol: string) => {
       setSesion((prev) => ({ ...prev, rol }));
+      const expId = sesionRef.current.expedienteId;
+      if (expId) {
+        void obtenerExpediente(expId)
+          .then((exp) => (exp ? guardarExpediente({ ...exp, rol }) : undefined))
+          .catch(() => {});
+      }
     },
     [setSesion],
   );
@@ -126,20 +146,40 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
         setPasoActual(PASOS_LECTURA.length);
         limpiarSesionInforme();
 
-        setSesion((prev) => ({
+        const rolFinal = sesionRef.current.rol.trim()
+          ? sesionRef.current.rol
+          : esEjemplo
+            ? ROL_EJEMPLO_SUGERIDO
+            : "";
+
+        let expedienteId: string | null = null;
+        let folio: string | null = null;
+        try {
+          const exp = await crearExpediente(
+            contrato,
+            rolFinal || "Parte del contrato",
+          );
+          if (solicitudRef.current !== idActual) return;
+          expedienteId = exp.id;
+          folio = exp.folio;
+        } catch {
+          /* si IndexedDB falla, continuamos en memoria */
+        }
+
+        setSesion({
+          expedienteId,
+          folio,
           contrato,
-          rol: prev.rol.trim()
-            ? prev.rol
-            : esEjemplo
-              ? ROL_EJEMPLO_SUGERIDO
-              : prev.rol,
+          rol: rolFinal,
           perdidas: [],
-        }));
+          ataques: [],
+          defendidas: [],
+        });
 
         setAvisoExito({
           nombreArchivo: archivo.name,
           clausulas: contrato.clausulas.length,
-          folio: contrato.id,
+          folio: folio ?? contrato.id,
           hora: horaActual(),
           esEjemplo,
         });
@@ -229,7 +269,16 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
         </div>
 
         {mostrandoDatos && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {sesion.expedienteId && onAbrirExpediente && (
+              <Button
+                variant="fantasma"
+                size="sm"
+                onClick={() => onAbrirExpediente(sesion.expedienteId!)}
+              >
+                ← Ver expediente
+              </Button>
+            )}
             <Button
               variant="secundario"
               size="sm"
@@ -358,8 +407,10 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
               sub={
                 <span>
                   Folio{" "}
-                  <span className="font-mono text-oro">{contrato.id}</span> ·
-                  Sin salir de tu equipo
+                  <span className="font-mono text-oro">
+                    {sesion.folio ?? contrato.id}
+                  </span>{" "}
+                  · Sin salir de tu equipo
                 </span>
               }
             />

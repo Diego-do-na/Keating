@@ -7,7 +7,9 @@ import {
   construirDefensasInforme,
   guardarJuicioContrato,
   obtenerDefensasContrato,
+  obtenerJuicioContrato,
 } from "../components/informe";
+import { registrarVeredicto } from "../expedientes";
 import { Aviso, Button, Pill } from "../components/ui";
 import {
   EstadoErrorJuicio,
@@ -33,21 +35,34 @@ interface AvisoVeredicto {
   folio: string;
 }
 
-export default function Juicio({ sesion, ir }: PaginaProps) {
+export default function Juicio({
+  sesion,
+  ir,
+  onAbrirExpediente,
+}: PaginaProps) {
   const contrato = sesion.contrato;
   const rolUsuario = sesion.rol;
+  const claveActiva = sesion.expedienteId ?? contrato?.id ?? null;
 
-  const [escenario, setEscenario] = useState("");
+  const [escenario, setEscenario] = useState(() =>
+    contrato ? obtenerJuicioContrato(contrato.id).escenario : "",
+  );
   const [ladoOverride, setLadoOverride] = useState<{
     rol: string;
     lado: LadoProcesal;
   } | null>(null);
-  const [fase, setFase] = useState<FaseJuicio>("reposo");
+  const [fase, setFase] = useState<FaseJuicio>(() =>
+    contrato && obtenerJuicioContrato(contrato.id).veredicto
+      ? "veredicto"
+      : "reposo",
+  );
   const [agenteActivo, setAgenteActivo] = useState<Agente | null>(null);
   const [transcripcion, setTranscripcion] = useState<TranscripcionSala>(() =>
     crearTranscripcionVacia(),
   );
-  const [veredicto, setVeredicto] = useState<Veredicto | null>(null);
+  const [veredicto, setVeredicto] = useState<Veredicto | null>(() =>
+    contrato ? obtenerJuicioContrato(contrato.id).veredicto : null,
+  );
   const [fundamentosTurnos, setFundamentosTurnos] = useState<Fundamento[]>([]);
   const [mensajeError, setMensajeError] = useState("");
   const [avisoExito, setAvisoExito] = useState<AvisoVeredicto | null>(null);
@@ -55,6 +70,9 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
   const solicitudRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const ultimoAgenteRef = useRef<Agente | null>(null);
+  const fundamentosTurnosRef = useRef<Fundamento[]>([]);
+  const sesionRef = useRef(sesion);
+  sesionRef.current = sesion;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   usePausarWebgpu(fase === "trabajando");
@@ -87,14 +105,19 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
   useEffect(() => {
     cancelarSolicitud();
     ultimoAgenteRef.current = null;
-    setFase("reposo");
+    fundamentosTurnosRef.current = [];
+    const guardado = contratoId
+      ? obtenerJuicioContrato(contratoId)
+      : { escenario: "", veredicto: null };
+    setEscenario(guardado.escenario);
+    setFase(guardado.veredicto ? "veredicto" : "reposo");
     setAgenteActivo(null);
     setTranscripcion(crearTranscripcionVacia());
-    setVeredicto(null);
+    setVeredicto(guardado.veredicto);
     setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
-  }, [contratoId, cancelarSolicitud]);
+  }, [claveActiva, contratoId, cancelarSolicitud]);
 
   const iniciarJuicio = useCallback(async () => {
     const escenarioLimpio = escenario.trim();
@@ -110,6 +133,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     setAgenteActivo(null);
     setTranscripcion(crearTranscripcionVacia());
     setVeredicto(null);
+    fundamentosTurnosRef.current = [];
     setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
@@ -159,21 +183,38 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
               return { ...prev, [agente]: turnos };
             });
             if (fundamentos && fundamentos.length > 0) {
-              setFundamentosTurnos((prev) =>
-                unirFundamentos(prev, fundamentos),
+              fundamentosTurnosRef.current = unirFundamentos(
+                fundamentosTurnosRef.current,
+                fundamentos,
               );
+              setFundamentosTurnos(fundamentosTurnosRef.current);
             }
             return;
           }
 
           if (evento.tipo === "veredicto") {
             veredictoRecibido = evento;
+            const veredictoCompleto: Veredicto = {
+              ...evento,
+              fundamentos: unirFundamentos(
+                evento.fundamentos,
+                fundamentosTurnosRef.current,
+              ),
+            };
+            const expId = sesionRef.current.expedienteId;
+            if (expId) {
+              void registrarVeredicto(
+                expId,
+                escenarioLimpio,
+                veredictoCompleto,
+              ).catch(() => {});
+            }
             setVeredicto(evento);
             setAgenteActivo(null);
             setFase("veredicto");
             setAvisoExito({
               hora: horaActual(),
-              folio: contrato.id,
+              folio: sesionRef.current.folio ?? contrato.id,
             });
           }
         },
@@ -313,6 +354,15 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {rolUsuario.trim() && (
               <Pill tone="savings">Rol: {rolUsuario.trim()}</Pill>
+            )}
+            {sesion.expedienteId && onAbrirExpediente && (
+              <Button
+                variant="fantasma"
+                size="sm"
+                onClick={() => onAbrirExpediente(sesion.expedienteId!)}
+              >
+                ← Ver expediente
+              </Button>
             )}
             <Button
               variant="secundario"
