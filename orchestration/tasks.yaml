@@ -685,10 +685,10 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: claimed
-  owner: diego-cursor-agent
+  status: todo
+  owner: null
   branch: task/T008
-  claimed_at: '2026-12-11T18:22:17+00:00'
+  claimed_at: null
   done_at: null
   agent: cursor-agent
   route:
@@ -701,6 +701,7 @@ tasks:
     - frontend is a strength (+2.5)
     - standard task for cost 2 agent (-0.5)
     - pinned to cursor-agent (+2.0)
+  released_from: diego-cursor-agent
 - id: T009
   title: 'Sección Juicio: tres agentes en vivo y veredicto'
   description: 'Implementa frontend/src/pages/Juicio.tsx. Tarjeta del escenario: textarea
