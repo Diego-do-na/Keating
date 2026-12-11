@@ -150,3 +150,36 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T005
+  title: Kit de componentes del sistema de diseño
+  description: 'Crea frontend/src/components/ui/ con componentes escritos hoy a partir
+    de docs/DISENO.md: Button (primario, secundario, peligro, fantasma; estados hover,
+    activo, deshabilitado con title), GlassCard (variantes glass, glass-pop, sólida),
+    Kpi (label mono, figure, sub; variante hero oscura), Pill (tono savings, attention,
+    danger, info, con punto y texto), RiesgoPill (alto/medio/bajo a danger/attention/savings
+    con la palabra), Seg (selector segmentado con aria-pressed), StatusChip (LED con
+    kt-led, data-on), Aviso (éxito/error con cerrar), SidePanel (glass-pop a la derecha
+    con velo, Escape cierra, pie fijo), Skeleton (pulso), AgentPresence (puntos animados
+    con estados idle, working, waiting, done, error, role=status, nombre y frase;
+    ver §9 pero con 4 puntos en línea ascendente propios de Keating) y KeatingMark
+    (logo de balanza de la regla 8 + wordmark opcional). Exporta todo desde frontend/src/components/ui/index.ts
+    con props tipadas. Trabajo rápido: los demás dependen de esto. Reglas: lee SPEC.md
+    y AGENTS.md primero. La forma de la API vive en backend/app/schemas.py y frontend/src/api/types.ts:
+    no la cambies. Todo el código es nuevo y se escribe hoy (nada copiado de otros
+    proyectos). Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo.
+    Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones
+    y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo que funcione bien
+    antes de pulir.'
+  scope:
+  - frontend/src/components/ui/
+  depends_on: []
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
