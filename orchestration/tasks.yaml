@@ -3288,7 +3288,7 @@ tasks:
   suggested_model: sonnet
   agents:
   - claude
-  - muse
+  - agy
   tier: heavy
   kind: backend
   status: todo
@@ -3998,9 +3998,8 @@ tasks:
   test_paths: []
   suggested_model: sonnet
   agents:
-  - agy
-  - muse
   - claude
+  - agy
   kind: frontend
   status: todo
   owner: null
