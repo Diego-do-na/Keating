@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Ataque } from "../api/types";
-import { AgentPresence, Aviso, Button, GlassCard, Kpi, Skeleton } from "../components/ui";
+import { FxEscaneo } from "../fx";
+import { AgentPresence, AnimatedNumber, Aviso, Button, GlassCard, Kpi, Skeleton } from "../components/ui";
 import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
 import { PanelDefensa, TablaAtaques, type ResultadoDefensa } from "../components/sparring";
 import type { PaginaProps } from "./Upload";
@@ -11,6 +12,7 @@ type Carga = "trabajando" | "listo" | "error";
 export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const contrato = sesion.contrato;
   const [ataques, setAtaques] = useState<Ataque[]>(() => sesion.ataques ?? []);
+  const [recientes, setRecientes] = useState<number[]>([]);
   const [carga, setCarga] = useState<Carga>(() => (sesion.ataques?.length ? "listo" : "trabajando"));
   const [resultados, setResultados] = useState<Record<number, ResultadoDefensa>>({});
   const [abierto, setAbierto] = useState<number | null>(null);
@@ -36,6 +38,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     const c = new AbortController();
     ctrl.current = c;
     setAtaques([]);
+    setRecientes([]);
     setResultados({});
     setSesion((s) => ({ ...s, ataques: [], defendidas: [], perdidas: [] }));
     setCarga("trabajando");
@@ -47,6 +50,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
         acumulados.current.push(a);
         const sig = [...acumulados.current];
         setAtaques(sig);
+        setRecientes((prev) => (prev.includes(a.n) ? prev : [...prev, a.n]));
         setSesion((s) => ({ ...s, ataques: sig }));
       }, c.signal)
       .then(() => { if (!c.signal.aborted) setCarga("listo"); })
@@ -110,13 +114,50 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
       </header>
 
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
-        <Kpi label="Ataques recibidos" figure={ataques.length} sub={trabajando ? "Llegando…" : "Cláusulas atacadas"} />
-        <Kpi label="Defendidas" figure={`${defendidas.length} de ${ataques.length}`} sub={`${sesion.perdidas.length} perdidas`} />
-        <Kpi hero label="Puntaje promedio" figure={promedio ?? "—"} sub={promedio === null ? "Aún sin defensas" : "Sobre 100"} />
+        <Kpi
+          className="kt-in"
+          style={{ animationDelay: "0ms" }}
+          label="Ataques recibidos"
+          figure={<AnimatedNumber value={ataques.length} duration={450} />}
+          sub={trabajando ? "Llegando…" : "Cláusulas atacadas"}
+        />
+        <Kpi
+          className="kt-in"
+          style={{ animationDelay: "50ms" }}
+          label="Defendidas"
+          figure={`${defendidas.length} de ${ataques.length}`}
+          sub={`${sesion.perdidas.length} perdidas`}
+        />
+        <Kpi
+          hero
+          className="kt-in"
+          style={{ animationDelay: "100ms" }}
+          label="Puntaje promedio"
+          figure={promedio === null ? "—" : <AnimatedNumber value={promedio} duration={650} />}
+          sub={promedio === null ? "Aún sin defensas" : "Sobre 100"}
+        />
       </div>
 
       {trabajando && (
-        <AgentPresence state="working" size="md" name="Contraparte" phrase="Buscando cláusulas débiles…" />
+        <GlassCard
+          padding="md"
+          animate
+          className="relative overflow-hidden flex flex-wrap items-center justify-between gap-3"
+        >
+          <FxEscaneo activo={trabajando} tono="danger" opacidad={0.46} />
+          <AgentPresence
+            state="working"
+            size="md"
+            name="Contraparte"
+            phrase="Buscando cláusulas débiles…"
+            className="relative z-[1]"
+          />
+          <span className="relative z-[1] font-mono text-[11px] uppercase tracking-[0.06em] text-secundario">
+            {ataques.length > 0
+              ? `${ataques.length} ${ataques.length === 1 ? "ataque detectado" : "ataques detectados"}`
+              : "Escaneando cláusulas"}
+          </span>
+        </GlassCard>
       )}
 
       {carga === "error" && (
@@ -146,6 +187,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           clausulas={contrato.clausulas}
           perdidas={sesion.perdidas}
           defendidas={defendidas}
+          recientes={recientes}
           onAbrir={setAbierto}
         />
       ) : trabajando ? (

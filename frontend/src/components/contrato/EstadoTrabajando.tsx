@@ -1,3 +1,4 @@
+import { FxEscaneo } from "../../fx";
 import { AgentPresence, GlassCard, Skeleton } from "../ui";
 
 export const PASOS_LECTURA = [
@@ -18,8 +19,14 @@ export function EstadoTrabajando({
 }: EstadoTrabajandoProps) {
   return (
     <div className="flex flex-col gap-5" aria-busy="true">
-      <GlassCard variant="glass" padding="lg" animate className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <GlassCard
+        variant="glass"
+        padding="lg"
+        animate
+        className="relative overflow-hidden flex flex-col gap-5"
+      >
+        <FxEscaneo activo tono="savings" opacidad={0.5} />
+        <div className="relative z-[1] flex flex-wrap items-center justify-between gap-4">
           <AgentPresence
             state="working"
             size="lg"
@@ -35,7 +42,7 @@ export function EstadoTrabajando({
         </div>
 
         {/* Lista de pasos en vivo (§10) */}
-        <ol className="m-0 p-0 list-none flex flex-col gap-2">
+        <ol className="relative z-[1] m-0 p-0 list-none flex flex-col gap-2">
           {PASOS_LECTURA.map((paso, idx) => {
             const completado = idx < pasoActual;
             const activo = idx === pasoActual;

@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import type { Clausula } from "../../api/types";
 import { Button, GlassCard, SidePanel } from "../ui";
 import { extractoClausula, formatoClausulaId } from "./ejemplo";
@@ -14,16 +14,6 @@ export function TablaClausulas({ clausulas, preambulo }: TablaClausulasProps) {
 
   const abrirDetalle = (clausula: Clausula) => {
     setSeleccionada(clausula);
-  };
-
-  const manejarTeclaFila = (
-    e: KeyboardEvent<HTMLTableRowElement>,
-    clausula: Clausula,
-  ) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      abrirDetalle(clausula);
-    }
   };
 
   return (
@@ -55,7 +45,7 @@ export function TablaClausulas({ clausulas, preambulo }: TablaClausulasProps) {
         </div>
 
         {mostrarPreambulo && preambulo?.trim() && (
-          <div className="px-5 py-3.5 bg-surface-muted border-b border-borde">
+          <div className="px-5 py-3.5 bg-surface-muted border-b border-borde kt-in">
             <span className="label block mb-1">Preámbulo</span>
             <p className="m-0 text-kt-sm text-secundario whitespace-pre-line leading-relaxed">
               {preambulo.trim()}
@@ -63,68 +53,56 @@ export function TablaClausulas({ clausulas, preambulo }: TablaClausulasProps) {
           </div>
         )}
 
-        <div className="overflow-x-auto bg-surface">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-borde bg-surface-muted/70">
-                <th
-                  scope="col"
-                  className="label py-2.5 pl-5 pr-3 w-[96px] whitespace-nowrap"
-                >
-                  Cláusula
-                </th>
-                <th scope="col" className="label py-2.5 px-3 w-[260px]">
-                  Título
-                </th>
-                <th scope="col" className="label py-2.5 px-3">
-                  Extracto
-                </th>
-                <th
-                  scope="col"
-                  className="label py-2.5 pl-3 pr-5 text-right w-[88px] whitespace-nowrap"
-                >
-                  Palabras
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {clausulas.map((clausula) => {
-                const activa = seleccionada?.n === clausula.n;
-                const palabras = clausula.texto.trim().split(/\s+/).filter(Boolean).length;
+        {/* Tarjetas de cláusulas con entrada escalonada (superficie sólida dentro de vidrio) */}
+        <ul
+          aria-label="Lista de cláusulas del contrato"
+          className="m-0 list-none grid grid-cols-1 gap-3 p-4 md:grid-cols-2 bg-surface-muted/50"
+        >
+          {clausulas.map((clausula, idx) => {
+            const activa = seleccionada?.n === clausula.n;
+            const palabras = clausula.texto.trim().split(/\s+/).filter(Boolean).length;
+            const retrasoMs = Math.min(idx, 12) * 50;
 
-                return (
-                  <tr
-                    key={clausula.n}
-                    tabIndex={0}
-                    aria-selected={activa}
-                    onClick={() => abrirDetalle(clausula)}
-                    onKeyDown={(e) => manejarTeclaFila(e, clausula)}
-                    className={[
-                      "border-b border-borde last:border-b-0 cursor-pointer transition-colors",
-                      "focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
-                      activa
-                        ? "bg-savings-soft"
-                        : "hover:bg-savings-soft/70",
-                    ].join(" ")}
-                  >
-                    <td className="py-3 pl-5 pr-3 align-top font-mono text-[12.5px] font-medium text-savings whitespace-nowrap">
+            return (
+              <li
+                key={clausula.n}
+                style={{ animationDelay: `${retrasoMs}ms` }}
+                className="kt-in flex"
+              >
+                <button
+                  type="button"
+                  aria-pressed={activa}
+                  onClick={() => abrirDetalle(clausula)}
+                  className={[
+                    "group flex flex-1 w-full flex-col gap-2 rounded-kt border p-4 text-left",
+                    "transition-[background-color,border-color,transform,box-shadow] duration-150",
+                    "hover:-translate-y-[1px]",
+                    activa
+                      ? "bg-savings-soft border-savings-border shadow-[var(--kt-shadow-sm)]"
+                      : "bg-surface border-borde hover:border-savings-border hover:bg-savings-soft/40",
+                  ].join(" ")}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[12px] font-medium text-savings">
                       {formatoClausulaId(clausula.n)}
-                    </td>
-                    <td className="py-3 px-3 align-top text-kt-sm font-semibold text-texto">
-                      {clausula.titulo}
-                    </td>
-                    <td className="py-3 px-3 align-top text-kt-sm text-secundario leading-relaxed">
-                      {extractoClausula(clausula.titulo, clausula.texto)}
-                    </td>
-                    <td className="py-3 pl-3 pr-5 align-top text-right font-mono text-[12px] text-muted whitespace-nowrap">
-                      {palabras}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </span>
+                    <span className="font-mono text-[11px] text-muted">
+                      {palabras} {palabras === 1 ? "palabra" : "palabras"}
+                    </span>
+                  </div>
+
+                  <div className="text-kt-base font-semibold text-texto leading-snug">
+                    {clausula.titulo}
+                  </div>
+
+                  <p className="m-0 text-kt-sm text-secundario leading-relaxed line-clamp-3">
+                    {extractoClausula(clausula.titulo, clausula.texto)}
+                  </p>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </GlassCard>
 
       <SidePanel
