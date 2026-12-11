@@ -2283,11 +2283,11 @@ tasks:
   - muse
   - copilot
   kind: backend
-  status: claimed
+  status: done
   owner: diego-copilot
   branch: task/T018
   claimed_at: '2026-12-11T18:40:33+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:00:18+00:00'
   agent: copilot
   route:
     mode: router
@@ -2315,6 +2315,140 @@ tasks:
     \ info ============================\nERROR backend/tests/test_rag.py\n!!!!!!!!!!!!!!!!!!!!\
     \ Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n===============================\
     \ 1 error in 0.06s ==============================="
+  handoff:
+    files:
+    - backend/app/rag/__init__.py
+    - backend/requirements.txt
+    - backend/tests/fixtures/rag_leyes.jsonl
+    - backend/tests/test_rag.py
+    - scripts/build_index.py
+    commits:
+    - 'fix(rag): allow tests without numpy installed'
+    - 'fix(rag): retry missing index and guard embeddings'
+    - 'fix(rag): validate citations against matching law'
+    - 'feat(rag): add hybrid legal search index'
+    notes: '# Hand-off T018
+
+
+      ## Qué hice
+
+      - Creé `backend/app/rag/` con carga perezosa, búsqueda híbrida coseno+BM25/RRF,
+      filtros, empujón Jalisco/civil, artículos, contexto y validación de citas.
+
+      - Creé `scripts/build_index.py` para generar `data/leyes/index/meta.jsonl` y
+      `embeddings.npy` float16 mediante Ollama/nomic-embed-text, con lotes y reanudación
+      por ID.
+
+      - Añadí `numpy` y una prueba con fixture de 10 registros.
+
+      - Corregí validación para ligar artículo y ley permitida; citas sin ley ambiguas
+      se rechazan. El ajuste Jalisco/civil multiplica el score RRF, no agrega puntos
+      fijos.
+
+      - Corregí la carga perezosa para no cachear el índice ausente y reintentar en
+      la siguiente llamada; respuestas de embeddings malformadas o no dict regresan
+      `None`.
+
+      - Hice NumPy opcional al importar `app.rag`: sin él, los tests y búsqueda BM25
+      funcionan; con NumPy instalado se habilita el índice vectorial. `scripts/build_index.py`
+      sigue requiriendo NumPy para construir embeddings.
+
+
+      ## API expuesta
+
+      - `rag.Fragmento`
+
+      - `rag.buscar(consulta, k=5, leyes=None, materias=None, jurisdiccion=None) ->
+      list[Fragmento]`
+
+      - `rag.articulo(ley, numero) -> Fragmento|None`
+
+      - `rag.contexto(frags, max_chars=6000) -> str`
+
+      - `rag.validar_citas(texto, permitidos) -> (texto, citas_validas, citas_invalidas)`
+
+      - `rag.tokenizar(texto) -> list[str]`
+
+      - `rag.recargar()`
+
+      - `scripts/build_index.py: leer_documentos(), solicitar_embeddings(textos, batch_size=32),
+      construir(batch_size=32)`
+
+
+      ## Pendiente
+
+      - Construir el índice real cuando existan los JSONL de leyes/tesis; hoy el fixture
+      no altera `data/`.
+
+
+      ## Lessons
+
+      - Usa `.venv/bin/python -m pytest -q backend/tests/test_rag.py`; no ejecutes
+      `pytest` a secas.
+
+      - El índice RAG se configura con `KEATING_RAG_INDEX_DIR` en pruebas y cae a
+      `data/leyes/index`.
+
+      - Una cita con ley explícita solo es válida si esa misma ley permite el artículo;
+      no volver a validar su tramo como cita sin ley.
+
+      - El empujón local-regional multiplica RRF por 1.15 (Jalisco) y 1.10 (civil),
+      para no anular las posiciones de ranking.
+
+      - `_indice()` comprueba que `meta.jsonl` siga presente antes de reutilizar la
+      caché; si falta, deja estado sin cachear para que una llamada posterior vuelva
+      a intentarlo.
+
+      - `_embed_query()` puede devolver `None` ante respuestas no dict o errores de
+      atributo; la búsqueda continúa con BM25.
+
+      - `pytest backend/tests/test_rag.py` corre sin instalar NumPy; mantén los tests
+      RAG sin imports directos de dependencias opcionales.'
+    card: '- **Qué es:** paquete `backend/app/rag/` (escrito hoy) de búsqueda legal
+      híbrida: coseno de embeddings (nomic-embed-text vía Ollama) + BM25 propio, fusionados
+      con RRF. Lee `data/leyes/*.jsonl` y `data/tesis/tesis.jsonl` si existe.
+
+      - **Modelo:** `Fragmento` (dataclass): `id, ley, ley_nombre, articulo, texto,
+      ubicacion, fuente_url, tipo` (''ley'' | ''tesis'').
+
+      - **Búsqueda:** `from app import rag`, luego `rag.buscar(consulta, k=5, leyes=None,
+      materias=None, jurisdiccion=None) -> list[Fragmento]`. Sin índice regresa `[]`
+      sin fallar y reintenta en la siguiente llamada.
+
+      - **Artículo y contexto:** `rag.articulo(ley, numero) -> Fragmento | None`;
+      `rag.contexto(frags, max_chars=6000) -> str` produce bloques `[CCJ art. 1987]
+      texto`.
+
+      - **Citas:** `rag.validar_citas(texto, permitidos) -> (texto, citas_validas,
+      citas_invalidas)`; detecta ''art. 1987 del CCJ'', ''artículo 1987'', ''CCJ 1987''.
+
+      - **Auxiliares:** `rag.tokenizar(texto) -> list[str]`, `rag.recargar()`; la
+      ruta del índice se cambia con `KEATING_RAG_INDEX_DIR` (por defecto `data/leyes/index`).
+
+      - **Construir índice:** `scripts/build_index.py` → `construir(batch_size=32)
+      -> Path`, con `leer_documentos()` y `solicitar_embeddings(textos, batch_size=32)`;
+      genera `meta.jsonl` y `embeddings.npy` (float16), es reanudable, usa prefijos
+      ''search_document: '' / ''search_query: '' y requiere NumPy.
+
+      - **Cautela:** el índice real aún NO está construido (pendiente hasta que existan
+      los JSONL); el fixture no toca `data/`.
+
+      - **Cautela:** el empujón jalisco/civil multiplica el RRF por 1.15 y 1.10; no
+      suma puntos fijos.
+
+      - **Cautela:** una cita con ley explícita es válida solo si esa ley permite
+      el artículo; una cita sin ley solo es válida si el número no es ambiguo.
+
+      - **Tests:** `.venv/bin/python -m pytest -q backend/tests/test_rag.py` (no `pytest`
+      a secas); corre sin NumPy (solo BM25), no llama a Ollama y no debe importar
+      dependencias opcionales directamente.'
+  tokens:
+    input: 14
+    output: 11405
+    cache_read: 317508
+    cache_write: 54177
+    sessions: 1
+  duration_min: 19.8
 - id: T019
   title: Construir el índice con el corpus completo
   description: 'Con Ollama corriendo y nomic-embed-text instalado, corre scripts/build_index.py
@@ -3057,3 +3191,95 @@ memory:
   - data
   source: T017
   at: '2026-12-11T18:58:29+00:00'
+- id: M047
+  text: Usa `.venv/bin/python -m pytest -q backend/tests/test_rag.py`; no ejecutes
+    `pytest` a secas.
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
+- id: M048
+  text: El índice RAG se configura con `KEATING_RAG_INDEX_DIR` en pruebas y cae a
+    `data/leyes/index`.
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
+- id: M049
+  text: Una cita con ley explícita solo es válida si esa misma ley permite el artículo;
+    no volver a validar su tramo como cita sin ley.
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
+- id: M050
+  text: El empujón local-regional multiplica RRF por 1.15 (Jalisco) y 1.10 (civil),
+    para no anular las posiciones de ranking.
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
+- id: M051
+  text: '`_indice()` comprueba que `meta.jsonl` siga presente antes de reutilizar
+    la caché; si falta, deja estado sin cachear para que una llamada posterior vuelva
+    a intentarlo.'
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
+- id: M052
+  text: '`_embed_query()` puede devolver `None` ante respuestas no dict o errores
+    de atributo; la búsqueda continúa con BM25.'
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
+- id: M053
+  text: '`pytest backend/tests/test_rag.py` corre sin instalar NumPy; mantén los tests
+    RAG sin imports directos de dependencias opcionales.'
+  paths:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  kinds:
+  - backend
+  source: T018
+  at: '2026-12-11T19:00:18+00:00'
