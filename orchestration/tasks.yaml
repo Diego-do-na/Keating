@@ -3351,14 +3351,78 @@ tasks:
   - muse
   - copilot
   kind: tests
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T022
   claimed_at: '2026-12-11T20:05:56+00:00'
-  done_at: null
+  done_at: '2026-12-11T20:26:45+00:00'
   handoff:
-    notes: '[human note] Juicio llega con fundamentos vacios en real (Muse lo vio
-      en T010 con Qwen: 5 turnos validados con fundamentos []). Verificar que agents/juicio.py
+    files:
+    - demo/trampas.json
+    - docs/eval.json
+    - docs/eval.md
+    - scripts/eval_trampas.py
+    commits:
+    - 'T022: resultados de evaluacion de trampas (3 ejecuciones)'
+    - 'T022: trampas.json y script de evaluacion de trampas'
+    notes: '# Handoff T022: evaluación de trampas
+
+
+      ## Qué hice
+
+      - `demo/trampas.json`: lista por contrato `{contrato, pdf, rol, escenarios[],
+      trampas[{n, tipo, descripcion, palabras_clave}]}`. Los `n` coinciden con las
+      cláusulas que produce `ingest.dividir` (verificado).
+
+      - `scripts/eval_trampas.py`: ingesta, `sparring.emitir_ataques`, `sparring.calificar`
+      (con una defensa fija) y `juicio.simular_juicio` directos, sin HTTP, con Ollama
+      real y el índice. 3 ejecuciones; promedio y peor caso.
+
+      - Salida: `docs/eval.md` (tablas) y `docs/eval.json` (corridas y resumen).
+
+
+      ## Uso
+
+      `.venv/bin/python scripts/eval_trampas.py` desde la raíz (requiere Ollama con
+      el modelo de config y `nomic-embed-text`, e índice en `data/leyes/index`).
+
+
+      ## Métricas
+
+      - recall: trampas cuya cláusula tiene ataque con riesgo alto o medio / trampas.
+
+      - precisión: ataques en cláusulas con trampa / total de ataques.
+
+      - citas inválidas eliminadas: se cuentan envolviendo `fundamentos.depurar` durante
+      la corrida.
+
+      - citas inválidas restantes: `rag.validar_citas` sobre la salida final contra
+      los fragmentos vistos (debe ser 0).
+
+      - veredicto válido: `Veredicto` con prob_actor + prob_demandado = 100.
+
+      - Latencia: ingesta, sparring (ataques), defensa (calificar), juicio.
+
+
+      ## Pendiente / notas
+
+      - Solo se usa `escenarios[0]` en el juicio; `clausulas_perdidas` son las trampas
+      atacadas.
+
+
+      ## Lessons
+
+      - Contar "citas restantes" con `_CITA_EXPLICITA` cuenta también las válidas;
+      usa `rag.validar_citas(...)[2]` (inválidas).
+
+      - `fundamentos.depurar` se llama como `fund.depurar` desde sparring y juicio,
+      así que se puede monkeypatchear para medir.
+
+      - Ollama local trae `qwen2.5:14b`; una corrida completa (3×2 contratos) tarda
+      varios minutos.
+
+      [human note] Juicio llega con fundamentos vacios en real (Muse lo vio en T010
+      con Qwen: 5 turnos validados con fundamentos []). Verificar que agents/juicio.py
       consulte el indice RAG, que data/leyes/index exista en el entorno, y contar
       citas removidas por depurar comparando texto crudo del modelo contra texto depurado.
 
@@ -3389,6 +3453,36 @@ tasks:
       sin usarse. 6) el test del reordenamiento de clausula penal pasa solo porque
       el fixture tiene tres documentos, hacerlo discriminante. Validar siempre con
       scripts/eval_rag.py y el conjunto dividido.'
+    card: '- **Provides:** `demo/trampas.json` (traps per demo contract) and `scripts/eval_trampas.py`,
+      which runs a real-Ollama eval 3 times and writes `docs/eval.md` and `docs/eval.json`.
+
+      - **Schema:** `trampas.json` is a list of `{contrato, pdf, rol, escenarios:
+      [str], trampas: [{n, tipo, descripcion, palabras_clave}]}`. Each `n` matches
+      a clause from `ingest.dividir`.
+
+      - **Constants:** `RAIZ_REPO`, `TRAMPAS_JSON`, `EVAL_JSON`, `EVAL_MD`, `EJECUCIONES`,
+      `DEFENSA_BASE`, `PASOS`.
+
+      - **Entry point:** `async def main() -> int`. It calls `app.ingest`, `app.agents.sparring`
+      and `app.agents.juicio` directly, with no HTTP.
+
+      - **Run:** `.venv/bin/python scripts/eval_trampas.py` from the repo root.
+
+      - **Requirements:** Ollama running with the config model (`qwen2.5:14b`) and
+      `nomic-embed-text`, plus the index at `data/leyes/index`. Everything runs offline.
+
+      - **Metrics:** recall = traps whose clause got an attack rated alto or medio,
+      divided by traps. Precision = attacks on trap clauses, divided by all attacks.
+      Attacks with ≥1 fundamento and verdict validity are also reported.
+
+      - **Invalid citas removed:** counted by wrapping `fund.depurar`. Sparring and
+      juicio call it as `fund.depurar`, so that is the monkeypatch point.
+
+      - **Final invalid citas:** use `rag.validar_citas(...)[2]`, which must be 0.
+      Do not use `_CITA_EXPLICITA`; it also counts valid citations.
+
+      - **Caution:** juicio uses only `escenarios[0]`. `clausulas_perdidas` are the
+      attacked traps. A full run (3 runs × 2 contracts) takes several minutes.'
   agent: claude
   route:
     mode: router
@@ -3401,6 +3495,13 @@ tasks:
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
   released_from: diego-copilot
+  tokens:
+    input: 30
+    output: 7225
+    cache_read: 993344
+    cache_write: 66748
+    sessions: 1
+  duration_min: 20.8
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
   description: 'Lee docs/eval.md y mejora el núcleo hasta lograr: recall de trampas
@@ -5476,3 +5577,99 @@ memory:
   - frontend
   source: T011
   at: '2026-12-11T20:20:17+00:00'
+- id: M098
+  text: Contar "citas restantes" con `_CITA_EXPLICITA` cuenta también las válidas;
+    usa `rag.validar_citas(...)[2]` (inválidas).
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
+- id: M099
+  text: '`fundamentos.depurar` se llama como `fund.depurar` desde sparring y juicio,
+    así que se puede monkeypatchear para medir.'
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
+- id: M100
+  text: Ollama local trae `qwen2.5:14b`; una corrida completa (3×2 contratos) tarda
+    varios minutos.
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
+- id: M101
+  text: '[human note] Juicio llega con fundamentos vacios en real (Muse lo vio en
+    T010 con Qwen: 5 turnos validados con fundamentos []). Verificar que agents/juicio.py
+    consulte el indice RAG, que data/leyes/index exista en el entorno, y contar citas
+    removidas por depurar comparando texto crudo del modelo contra texto depurado.'
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
+- id: M102
+  text: '[human note] Pena convencional: con el ranking general CCF 1843 y CCJ 1313
+    no entran al top 3 (recall@5 honesto 0.833). Es la trampa central del demo. Mejorar
+    la recuperacion de forma general (indexar el rubro o titulo del articulo, consultas
+    por clausula penal) sin nombrar articulos, y medir con scripts/eval_rag.py antes
+    y despues.'
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
+- id: M103
+  text: '[human note] Objetivo accuracy, en este orden. 1) Arreglar fundamentos vacios
+    en Juicio real (turnos validados con fundamentos []): revisar agents/juicio.py
+    y fundamentos_de, y que consulte el indice RAG. 2) Medir tasa de deteccion de
+    trampas de demo/TRAMPAS.md con Qwen real (trampas encontradas sobre plantadas)
+    y tasa de citas validas, contando las citas removidas por depurar (texto crudo
+    del mod'
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
+- id: M104
+  text: '[human note] Pendientes del review de T029 en backend/app/rag/: 1) el bonus
+    de 0.12 por coincidencia domina el RRF (cada lista aporta unos 0.016), reducirlo
+    o normalizarlo. 2) terminos genericos de TABLA_EXPANSION (responsabilidad, informacion,
+    renta, titular) dan bonus a fragmentos sin relacion, quitarlos o exigir coincidencia
+    de frase. 3) tokenizar puede generar bigramas con stopwords (de la, en'
+  paths:
+  - demo/trampas.json
+  - scripts/eval_trampas.py
+  - docs/eval.md
+  - docs/eval.json
+  kinds:
+  - tests
+  source: T022
+  at: '2026-12-11T20:26:45+00:00'
