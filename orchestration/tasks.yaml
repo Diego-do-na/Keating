@@ -2793,6 +2793,47 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T027
+  title: 'Dinamismo: integrar efectos, animaciones y estado de conexión'
+  description: 'Con la capa frontend/src/fx/ y <EstadoConexion/> ya mergeadas, intégralas
+    y vuelve la UI dinámica sin tocar la lógica ni los contratos de API: <FxFondo/>
+    detrás del shell; <EstadoConexion/> en la barra de estado; <FxEscaneo/> al analizar
+    el contrato y mientras el contrario ataca; <FxPulso/> en el agente activo del
+    Juicio (Actor, Demandado, Juez). Animaciones: puntajes y probabilidades que cuentan
+    de 0 al valor final (easing suave, una sola vez al aparecer); barra o medidor
+    de probabilidad que se llena; texto de ataques y argumentos que aparece en streaming
+    con cursor; entrada escalonada de tarjetas de cláusulas; transición suave entre
+    pestañas Contrato, Sparring y Juicio; semáforo de riesgo con la palabra siempre
+    escrita. Todo respeta prefers-reduced-motion y sigue legible con el respaldo CSS.
+    Comprueba a mano que el rendimiento sea fluido con el contrato demo. Reglas: lee
+    SPEC.md, AGENTS.md y docs/DISENO.md primero. Todo el código es nuevo y se escribe
+    hoy. Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo. Commits
+    pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones y una
+    sección ## Lessons. Todo debe funcionar SIN internet (nada de CDN ni fuentes remotas).
+    Verifica con `npx tsc -b` y `npm run build` dentro de frontend/. Respeta prefers-reduced-motion.
+    Entrega antes de pulir: hay poco tiempo.'
+  scope:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - frontend/src/App.tsx
+  - frontend/src/index.css
+  depends_on:
+  - T025
+  - T026
+  - T021
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  - muse
+  - claude
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
