@@ -10,3 +10,4 @@
 8. Antes de terminar, deja `.cauce-handoff.md` con: qué hiciste, qué funciones o componentes expones, y una sección `## Lessons`.
 9. Backend: `cd backend && uvicorn app.main:app --port 8010`. Tests: `pytest` desde la raíz del repo.
 10. Frontend: Vite + React + TypeScript + Tailwind v4. Componentes en `frontend/src/components`, páginas en `frontend/src/pages`, llamadas a la API SOLO vía `frontend/src/api/client.ts`.
+11. UI: lee docs/DISENO.md antes de tocar frontend. Tokens y fuentes ya están en frontend/src/index.css.

@@ -71,10 +71,12 @@ Si json_mode y la respuesta no parsea, reintentar una vez; si falla, devolver un
 * **Actor / Demandado:** 2 rondas cada uno, máximo 120 palabras por turno, citando cláusulas por número.
 * **Juez:** neutral; responde en JSON (json_mode) con el veredicto. Las probabilidades suman 100.
 
-## UI (3 pantallas, estética de tribunal: fondo oscuro, dorado, tipografía serif para títulos)
-1. **Upload:** arrastrar PDF, elegir rol ("Represento a: arrendador / arrendatario / prestador / cliente"), indicador de Ollama local.
-2. **Sparring:** lista de cláusulas a la izquierda con semáforo de riesgo; a la derecha, chat del ataque, caja para defender, puntaje y redacción sugerida. Marcador global "Cláusulas defendidas X de Y".
-3. **Juicio:** campo de escenario, tres columnas o avatares (Actor, Juez al centro, Demandado) con texto en streaming; al final, medidor de probabilidad, lista de argumentos débiles y cláusulas decisivas resaltadas.
+## UI
+Sistema de diseño completo en `docs/DISENO.md` (la sección 0 manda). Tablero con barra lateral, no asistente por pasos:
+1. **Contrato:** subir PDF, elegir rol, ver cláusulas detectadas.
+2. **Sparring:** KPIs, tabla de cláusulas atacadas con riesgo, panel lateral para defender cada una con puntaje y redacción sugerida.
+3. **Juicio:** escenario, sala con Actor, Juez y Demandado en vivo, veredicto con probabilidad.
+Tema noche por defecto, vidrio sobre fondo en degradado, Geist y Geist Mono, logo de balanza propio.
 
 ## Tareas
 El reparto real vive en el tablero de Cauce. Puertos: backend 8010, frontend 5173 (Vite hace proxy de /api al 8010).

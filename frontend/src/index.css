@@ -1,19 +1,121 @@
 @import "tailwindcss";
 
-/* Tokens de diseño. Se ajustan con las referencias visuales de Diego. */
-@theme {
-  --color-fondo: #0d0d0f;
-  --color-panel: #16161a;
-  --color-borde: #2a2a30;
-  --color-texto: #ececf1;
-  --color-tenue: #8b8b96;
-  --color-acento: #c9a24a;
-  --color-riesgo-alto: #e5484d;
-  --color-riesgo-medio: #f0a43a;
-  --color-riesgo-bajo: #3fb37f;
-  --font-titulo: "Cormorant Garamond", Georgia, serif;
-  --font-cuerpo: "Inter", system-ui, sans-serif;
+/* Keating · sistema de diseño. Fuente de verdad: docs/DISENO.md
+   Tema con data-theme="noche" (default) o "claro" en <html>. */
+
+@font-face { font-family: "Geist"; src: url("./assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("./assets/fonts/GeistMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("./assets/fonts/GeistMono-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("./assets/fonts/lora-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root, [data-theme="claro"] {
+  color-scheme: light;
+  --kt-bg: #EDEFEE; --kt-bg-2: #E7EAE8; --kt-bg-3: #E1E5E3;
+  --kt-blob-1: #2B4A3C; --kt-blob-2: #C9CFCC;
+  --kt-side-a: #0D1713; --kt-side-b: #15261E; --kt-side-c: #22382D;
+  --kt-on-dark: #EDF1EF; --kt-on-dark-2: #B6C1BC;
+  --kt-glass-a: rgba(255,255,255,.91); --kt-glass-b: rgba(255,255,255,.77); --kt-glass-hi: rgba(255,255,255,1);
+  --kt-surface: #FFFFFF; --kt-surface-muted: #F2F4F3;
+  --kt-border: #DFE3E1; --kt-border-strong: #C9CFCC;
+  --kt-text: #111815; --kt-text-secondary: #3B4540; --kt-text-muted: #58625D; --kt-text-inverse: #FFFFFF;
+  --kt-savings: #234A39; --kt-savings-hover: #1A3A2C; --kt-savings-soft: #E6EDEA; --kt-savings-border: #B9CBC2; --kt-savings-text: #1F4233;
+  --kt-attention: #7A5410; --kt-attention-hover: #5F410C; --kt-attention-soft: #F7F0E1; --kt-attention-border: #E3CFA2; --kt-attention-text: #6A490E;
+  --kt-danger: #8F2F27; --kt-danger-hover: #74251F; --kt-danger-soft: #F6E6E4; --kt-danger-border: #E2B8B3; --kt-danger-text: #7A271F;
+  --kt-info: #2D5670; --kt-info-soft: #E5EDF2; --kt-info-border: #B5C9D6; --kt-info-text: #284C63;
+  --kt-focus-ring: #234A39;
+  --kt-shadow-sm: 0 1px 2px rgba(16,24,20,.06);
+  --kt-shadow-md: 0 14px 36px rgba(16,24,20,.12), inset 0 1px 0 rgba(255,255,255,1);
+  --kt-shadow-lg: 0 30px 80px rgba(16,24,20,.2);
+  --kt-radius-sm: 5px; --kt-radius: 8px; --kt-radius-lg: 16px; --kt-radius-pill: 9999px;
+  --kt-blur-sm: 8px; --kt-blur-md: 14px; --kt-blur-lg: 24px;
 }
 
-html, body, #root { height: 100%; }
-body { background: var(--color-fondo); color: var(--color-texto); font-family: var(--font-cuerpo); }
+[data-theme="noche"] {
+  color-scheme: dark;
+  --kt-bg: #0B0E0D; --kt-bg-2: #0F1312; --kt-bg-3: #111614;
+  --kt-blob-1: #1D3A2E; --kt-blob-2: #1C2421;
+  --kt-side-a: #070B09; --kt-side-b: #0E1813; --kt-side-c: #17281F;
+  --kt-glass-a: rgba(23,28,26,.91); --kt-glass-b: rgba(19,24,22,.84); --kt-glass-hi: rgba(255,255,255,.08);
+  --kt-surface: #171C1A; --kt-surface-muted: #121614;
+  --kt-border: #2A312E; --kt-border-strong: #3A423E;
+  --kt-text: #E9EDEB; --kt-text-secondary: #B3BCB7; --kt-text-muted: #8E9893; --kt-text-inverse: #0B1410;
+  --kt-savings: #8FB5A0; --kt-savings-hover: #A5C4B3; --kt-savings-soft: #1A2620; --kt-savings-border: #34493E; --kt-savings-text: #A9C9B8;
+  --kt-attention: #D9B26A; --kt-attention-hover: #E4C285; --kt-attention-soft: #2A2316; --kt-attention-border: #5A4826; --kt-attention-text: #E0C088;
+  --kt-danger: #E5928A; --kt-danger-hover: #EDA9A2; --kt-danger-soft: #2C1A18; --kt-danger-border: #5D3531; --kt-danger-text: #EBA59E;
+  --kt-info: #93B9D2; --kt-info-soft: #17222A; --kt-info-border: #34495A; --kt-info-text: #A8C8DD;
+  --kt-focus-ring: #8FB5A0;
+  --kt-shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+  --kt-shadow-md: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+  --kt-shadow-lg: 0 30px 80px rgba(0,0,0,.65);
+}
+
+/* Tokens como utilidades de Tailwind: bg-surface, text-muted, border-borde, text-danger, bg-savings-soft, font-mono... */
+@theme inline {
+  --color-bg: var(--kt-bg);
+  --color-surface: var(--kt-surface);
+  --color-surface-muted: var(--kt-surface-muted);
+  --color-borde: var(--kt-border);
+  --color-borde-fuerte: var(--kt-border-strong);
+  --color-texto: var(--kt-text);
+  --color-secundario: var(--kt-text-secondary);
+  --color-muted: var(--kt-text-muted);
+  --color-inverso: var(--kt-text-inverse);
+  --color-on-dark: var(--kt-on-dark);
+  --color-on-dark-2: var(--kt-on-dark-2);
+  --color-savings: var(--kt-savings);
+  --color-savings-hover: var(--kt-savings-hover);
+  --color-savings-soft: var(--kt-savings-soft);
+  --color-savings-border: var(--kt-savings-border);
+  --color-savings-text: var(--kt-savings-text);
+  --color-attention: var(--kt-attention);
+  --color-attention-soft: var(--kt-attention-soft);
+  --color-attention-border: var(--kt-attention-border);
+  --color-attention-text: var(--kt-attention-text);
+  --color-danger: var(--kt-danger);
+  --color-danger-hover: var(--kt-danger-hover);
+  --color-danger-soft: var(--kt-danger-soft);
+  --color-danger-border: var(--kt-danger-border);
+  --color-danger-text: var(--kt-danger-text);
+  --color-info: var(--kt-info);
+  --color-info-soft: var(--kt-info-soft);
+  --color-info-border: var(--kt-info-border);
+  --color-info-text: var(--kt-info-text);
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Lora", Georgia, serif;
+  --text-kt-sm: 13px; --text-kt-base: 14px; --text-kt-lg: 18px; --text-kt-xl: 26px; --text-kt-xxl: 36px;
+  --radius-kt-sm: 5px; --radius-kt: 8px; --radius-kt-lg: 16px;
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; color: var(--kt-text); background-color: var(--kt-bg); }
+body {
+  margin: 0; min-height: 100vh;
+  background: linear-gradient(125deg, var(--kt-bg) 0%, var(--kt-bg-2) 55%, var(--kt-bg-3) 100%) fixed;
+  color: var(--kt-text); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--kt-focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Vidrio: tres niveles (ver docs/DISENO.md §Vidrio). Máximo dos niveles anidados. */
+.glass { background: linear-gradient(145deg, var(--kt-glass-a), var(--kt-glass-b)); backdrop-filter: blur(var(--kt-blur-md)); -webkit-backdrop-filter: blur(var(--kt-blur-md)); border: 1px solid var(--kt-border); border-radius: var(--kt-radius); box-shadow: var(--kt-shadow-md); }
+.glass-control { background: var(--kt-glass-b); backdrop-filter: blur(var(--kt-blur-sm)); -webkit-backdrop-filter: blur(var(--kt-blur-sm)); border: 1px solid var(--kt-border); border-radius: var(--kt-radius-sm); }
+.glass-pop { background: linear-gradient(145deg, var(--kt-glass-a), var(--kt-glass-b)); backdrop-filter: blur(var(--kt-blur-lg)); -webkit-backdrop-filter: blur(var(--kt-blur-lg)); border: 1px solid var(--kt-border); border-radius: var(--kt-radius-lg); box-shadow: var(--kt-shadow-lg); }
+
+/* Tipografía utilitaria */
+.label { font: 500 10.5px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--kt-text-muted); }
+.figure { font: 500 26px/1.05 var(--font-mono); letter-spacing: -.04em; }
+.wordmark { font-family: var(--font-serif); font-weight: 600; letter-spacing: -.015em; line-height: 1; }
+
+/* Movimiento */
+@keyframes kt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.kt-in { animation: kt-in .5s cubic-bezier(.16,1,.3,1) both; }
+@keyframes kt-pulse { 50% { opacity: .45; } }
+@keyframes kt-led { 0% { box-shadow: 0 0 0 0 var(--kt-savings-border); } 70% { box-shadow: 0 0 0 6px transparent; } }
+@keyframes kt-rise { 0%, 60%, 100% { transform: none; opacity: 1; } 25% { transform: translateY(-3px); opacity: .45; } }
+@keyframes kt-wait { 50% { opacity: .45; } }
