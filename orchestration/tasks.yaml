@@ -1183,11 +1183,11 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T009
   claimed_at: '2026-12-11T18:26:57+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:43:46+00:00'
   agent: agy
   route:
     mode: router
@@ -1198,6 +1198,116 @@ tasks:
     - unlocks 3 (+6.0)
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
+  handoff:
+    files:
+    - frontend/src/components/juicio/EstadoErrorJuicio.tsx
+    - frontend/src/components/juicio/EstadoVacioJuicio.tsx
+    - frontend/src/components/juicio/PanelVeredicto.tsx
+    - frontend/src/components/juicio/ProgresoJuicio.tsx
+    - frontend/src/components/juicio/SalaJuicio.tsx
+    - frontend/src/components/juicio/TarjetaEscenario.tsx
+    - frontend/src/components/juicio/helpers.ts
+    - frontend/src/components/juicio/index.ts
+    - frontend/src/components/juicio/juicio.css
+    - frontend/src/pages/Juicio.tsx
+    commits:
+    - 'feat(juicio): implementar pantalla Juicio con streaming SSE y veredicto'
+    - 'feat(juicio): componentes de escenario, sala en vivo, veredicto y estados'
+    notes: "# Handoff · T009: Sección Juicio\n\n## Qué se construyó\n- **`frontend/src/pages/Juicio.tsx`**:\
+      \ pantalla completa de Juicio simulado (`export default function Juicio({ sesion,\
+      \ ir }: PaginaProps)`), sin `<main>` ni barra/pie propios (los provee `Shell`).\
+      \ Consume `api.juicio` vía SSE (y `mock.juicio` con `VITE_USE_MOCK=1`), soporta\
+      \ cancelación segura con `AbortController` + contador de solicitud (`solicitudRef`),\
+      \ multi-ronda por agente (backend real envía 2 rondas de Actor y Demandado +\
+      \ cierre del Juez), y resuelve los 5 estados de `docs/DISENO.md §10` (vacío,\
+      \ trabajando, con datos, error, éxito).\n- **`frontend/src/components/juicio/`**:\n\
+      \  - `TarjetaEscenario.tsx`: textarea del conflicto, 2 ejemplos clicables como\
+      \ `Pill` (adaptados a arrendamiento o servicios), selector `Seg` de posición\
+      \ procesal (`Actor | Demandado`) auto-inferido desde `sesion.rol`, chips `Pill`\
+      \ de `sesion.perdidas` con título resuelto desde `sesion.contrato`, y botón\
+      \ primario `\"Iniciar juicio\"` (más `\"Detener simulación\"` en curso).\n \
+      \ - `ProgresoJuicio.tsx`: cabecera de estado trabajando con `AgentPresence`\
+      \ de 56px (`size=\"lg\"`) y lista de pasos en vivo (`✓` hechos, presencia chica\
+      \ en el paso actual, pendientes tenues).\n  - `SalaJuicio.tsx`: tres `GlassCard`\
+      \ en columnas (`Actor`, `Juez` al centro y más alto, `Demandado`), cada una\
+      \ con `AgentPresence` (`working` el hablante, `idle` los demás, `done` en `Juez`\
+      \ al emitir veredicto, `error` si falla), superficie sólida interior (`bg-surface`),\
+      \ auto-scroll, separación por rondas y cursor parpadeante (`.kt-juicio-cursor`).\n\
+      \  - `PanelVeredicto.tsx`: `Kpi hero` con la probabilidad de ganar del usuario\
+      \ según su rol/lado, resumen del juez, barra dividida animada `Actor vs Demandado`,\
+      \ lista de argumentos débiles con `Pill` `attention`, chips interactivos de\
+      \ cláusulas decisivas con título y vista desplegable del texto desde `sesion.contrato`,\
+      \ y botones `\"Nuevo juicio\"` y `\"Volver al sparring\"`.\n  - `EstadoVacioJuicio.tsx`\
+      \ y `EstadoErrorJuicio.tsx`: estados vacío (con nota de privacidad y botón `\"\
+      Subir contrato\"`) y error (`role=\"alert\"`, `\"Reintentar\"`, `\"Volver al\
+      \ sparring\"`, `\"Ajustar escenario\"`).\n  - `helpers.ts` y `juicio.css`: utilidades\
+      \ puras y animaciones mínimas del cursor/barra.\n\n## Superficie expuesta\n\
+      - `frontend/src/pages/Juicio.tsx`: `export default function Juicio(props: PaginaProps)`\n\
+      - `frontend/src/components/juicio/index.ts`:\n  - `TarjetaEscenario`, `SalaJuicio`,\
+      \ `PanelVeredicto`, `ProgresoJuicio`, `EstadoVacioJuicio`, `EstadoErrorJuicio`\n\
+      \  - `inferirLadoUsuario(rol: string): LadoProcesal`\n  - `obtenerEjemplosEscenario(contrato:\
+      \ Contrato | null): [EjemploEscenario, EjemploEscenario]`\n  - `buscarClausula(contrato:\
+      \ Contrato | null, n: number): Clausula | undefined`\n  - `formatoClausulaId(n:\
+      \ number): string`\n  - `formatearErrorJuicio(error: unknown): string`\n  -\
+      \ `crearTranscripcionVacia(): TranscripcionSala`\n\n## Verificación\n- Ejecutado:\
+      \ `frontend/node_modules/.bin/tsc --noEmit` (0 errores) y `VITE_USE_MOCK=1 frontend/node_modules/.bin/vite\
+      \ build` (OK, 67 módulos).\n- No ejecutado: suite de pytest (no se tocó backend)\
+      \ ni pruebas interactivas con navegador real/Ollama.\n\n## Pendientes / notas\n\
+      - Ninguno dentro del scope de T009.\n\n## Lessons\n- `mock.juicio` en `frontend/src/api/mock.ts`\
+      \ ignora `AbortSignal`; siempre guarda un `solicitudRef` incremental en componentes\
+      \ SSE para descartar eventos tardíos al reiniciar, detener o desmontar.\n- El\
+      \ backend real (`backend/app/agents/juicio.py`) alterna `actor -> demandado\
+      \ -> actor -> demandado -> juez`, por lo que las transcripciones deben agruparse\
+      \ por turnos cuando cambia el agente hablante (no concatenar todo en un solo\
+      \ bloque).\n- `frontend/src/index.css` ya envuelve las reglas base en `@layer\
+      \ base` y expone `tsc --noEmit` limpio cuando se enlaza temporalmente `node_modules`\
+      \ desde el checkout principal (`/Users/diego/Desktop/Proyects/Keating/frontend/node_modules`)."
+    card: '**INTERFACE CARD · T009 Juicio**
+
+      - **Page:** `frontend/src/pages/Juicio.tsx` → `export default function Juicio(props:
+      PaginaProps)` (sesion, setSesion, ir). It draws no `<main>`, sidebar, or top
+      bar; `Shell` provides those.
+
+      - **Components** (`frontend/src/components/juicio/index.ts`): `TarjetaEscenario`,
+      `ProgresoJuicio`, `SalaJuicio`, `PanelVeredicto`, `EstadoVacioJuicio`, `EstadoErrorJuicio`.
+      Each has an exported `...Props` interface.
+
+      - **Helpers** (`helpers.ts`): `inferirLadoUsuario(rol: string): LadoProcesal`;
+      `obtenerEjemplosEscenario(contrato: Contrato | null): [EjemploEscenario, EjemploEscenario]`;
+      `buscarClausula(contrato: Contrato | null, n: number): Clausula | undefined`;
+      `formatoClausulaId(n: number): string`; `formatearErrorJuicio(error: unknown):
+      string`; `crearTranscripcionVacia(): TranscripcionSala`; `horaActual(): string`;
+      `nombreAgente(agente: Agente)`.
+
+      - **Data:** call only through `api.juicio` (SSE) from `src/api/client.ts`. `VITE_USE_MOCK=1
+      npm run dev` routes it to `mock.juicio` in `src/api/mock.ts`.
+
+      - **Don''t change** `backend/app/schemas.py` or `frontend/src/api/types.ts`,
+      and don''t redefine the `index.css` tokens or utilities.
+
+      - **Caution:** `mock.juicio` ignores `AbortSignal`. Keep a `solicitudRef` counter
+      to drop late events on restart, stop, or unmount.
+
+      - **Caution:** the real backend (`backend/app/agents/juicio.py`) alternates
+      actor → demandado → actor → demandado → juez. Group the transcript by turn,
+      not as one block.
+
+      - **Caution:** the states are empty, working, data, error, and success (§10).
+      Only the components are covered by the handoff; the page''s state wiring is
+      not separately tested.
+
+      - **Verified:** `tsc --noEmit` has 0 errors; `VITE_USE_MOCK=1 vite build` passes
+      (67 modules). **Not run:** pytest, real-browser checks, Ollama.
+
+      - **Lesson:** in a worktree, link `node_modules` from the main checkout (`/Users/diego/Desktop/Proyects/Keating/frontend/node_modules`)
+      before running `tsc`.'
+  tokens:
+    input: 18
+    output: 12420
+    cache_read: 496423
+    cache_write: 72391
+    sessions: 1
+  duration_min: 16.8
 - id: T010
   title: Integración de punta a punta con Qwen real
   description: 'Con todo mergeado: levanta backend (cd backend && uvicorn app.main:app
@@ -1932,3 +2042,36 @@ memory:
   - frontend
   source: T008
   at: '2026-12-11T18:31:03+00:00'
+- id: M023
+  text: '`mock.juicio` en `frontend/src/api/mock.ts` ignora `AbortSignal`; siempre
+    guarda un `solicitudRef` incremental en componentes SSE para descartar eventos
+    tardíos al reiniciar, detener o desmontar.'
+  paths:
+  - frontend/src/pages/Juicio.tsx
+  - frontend/src/components/juicio/
+  kinds:
+  - frontend
+  source: T009
+  at: '2026-12-11T18:43:46+00:00'
+- id: M024
+  text: El backend real (`backend/app/agents/juicio.py`) alterna `actor -> demandado
+    -> actor -> demandado -> juez`, por lo que las transcripciones deben agruparse
+    por turnos cuando cambia el agente hablante (no concatenar todo en un solo bloque).
+  paths:
+  - frontend/src/pages/Juicio.tsx
+  - frontend/src/components/juicio/
+  kinds:
+  - frontend
+  source: T009
+  at: '2026-12-11T18:43:46+00:00'
+- id: M025
+  text: '`frontend/src/index.css` ya envuelve las reglas base en `@layer base` y expone
+    `tsc --noEmit` limpio cuando se enlaza temporalmente `node_modules` desde el checkout
+    principal (`/Users/diego/Desktop/Proyects/Keating/frontend/node_modules`).'
+  paths:
+  - frontend/src/pages/Juicio.tsx
+  - frontend/src/components/juicio/
+  kinds:
+  - frontend
+  source: T009
+  at: '2026-12-11T18:43:46+00:00'
