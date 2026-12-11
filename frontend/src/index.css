@@ -87,7 +87,8 @@
   --radius-kt-sm: 5px; --radius-kt: 8px; --radius-kt-lg: 16px;
 }
 
-/* Base */
+/* Base: en @layer base para que las utilidades de Tailwind sí le ganen */
+@layer base {
 *, *::before, *::after { box-sizing: border-box; }
 html { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; color: var(--kt-text); background-color: var(--kt-bg); }
 body {
@@ -102,6 +103,9 @@ button { cursor: pointer; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+}
+
+@layer components {
 /* Vidrio: tres niveles (ver docs/DISENO.md §Vidrio). Máximo dos niveles anidados. */
 .glass { background: linear-gradient(145deg, var(--kt-glass-a), var(--kt-glass-b)); backdrop-filter: blur(var(--kt-blur-md)); -webkit-backdrop-filter: blur(var(--kt-blur-md)); border: 1px solid var(--kt-border); border-radius: var(--kt-radius); box-shadow: var(--kt-shadow-md); }
 .glass-control { background: var(--kt-glass-b); backdrop-filter: blur(var(--kt-blur-sm)); -webkit-backdrop-filter: blur(var(--kt-blur-sm)); border: 1px solid var(--kt-border); border-radius: var(--kt-radius-sm); }
@@ -111,6 +115,8 @@ button { cursor: pointer; }
 .label { font: 500 10.5px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--kt-text-muted); }
 .figure { font: 500 26px/1.05 var(--font-mono); letter-spacing: -.04em; }
 .wordmark { font-family: var(--font-serif); font-weight: 600; letter-spacing: -.015em; line-height: 1; }
+
+}
 
 /* Movimiento */
 @keyframes kt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
