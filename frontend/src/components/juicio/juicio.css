@@ -1,4 +1,4 @@
-/* Animaciones puntuales de la pantalla Juicio (cursor de streaming y barra de veredicto) */
+/* Cursor de streaming de la pantalla Juicio (.kt-juicio-bar-segment vive en index.css) */
 
 @keyframes kt-juicio-blink {
   0%, 49% { opacity: 1; }
@@ -14,8 +14,4 @@
   border-radius: 1px;
   background-color: var(--kt-savings);
   animation: kt-juicio-blink 0.9s steps(2, end) infinite;
-}
-
-.kt-juicio-bar-segment {
-  transition: width 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 }

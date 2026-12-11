@@ -54,10 +54,9 @@ export function TablaClausulas({ clausulas, preambulo }: TablaClausulasProps) {
         )}
 
         {/* Tarjetas de cláusulas con entrada escalonada (superficie sólida dentro de vidrio) */}
-        <div
-          role="list"
+        <ul
           aria-label="Lista de cláusulas del contrato"
-          className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 bg-surface-muted/50"
+          className="m-0 list-none grid grid-cols-1 gap-3 p-4 md:grid-cols-2 bg-surface-muted/50"
         >
           {clausulas.map((clausula, idx) => {
             const activa = seleccionada?.n === clausula.n;
@@ -65,42 +64,45 @@ export function TablaClausulas({ clausulas, preambulo }: TablaClausulasProps) {
             const retrasoMs = Math.min(idx, 12) * 50;
 
             return (
-              <button
+              <li
                 key={clausula.n}
-                type="button"
-                role="listitem"
-                aria-pressed={activa}
-                onClick={() => abrirDetalle(clausula)}
                 style={{ animationDelay: `${retrasoMs}ms` }}
-                className={[
-                  "kt-in group flex flex-col gap-2 rounded-kt border p-4 text-left",
-                  "transition-[background-color,border-color,transform,box-shadow] duration-150",
-                  "hover:-translate-y-[1px]",
-                  activa
-                    ? "bg-savings-soft border-savings-border shadow-[var(--kt-shadow-sm)]"
-                    : "bg-surface border-borde hover:border-savings-border hover:bg-savings-soft/40",
-                ].join(" ")}
+                className="kt-in flex"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[12px] font-medium text-savings">
-                    {formatoClausulaId(clausula.n)}
-                  </span>
-                  <span className="font-mono text-[11px] text-muted">
-                    {palabras} {palabras === 1 ? "palabra" : "palabras"}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  aria-pressed={activa}
+                  onClick={() => abrirDetalle(clausula)}
+                  className={[
+                    "group flex flex-1 w-full flex-col gap-2 rounded-kt border p-4 text-left",
+                    "transition-[background-color,border-color,transform,box-shadow] duration-150",
+                    "hover:-translate-y-[1px]",
+                    activa
+                      ? "bg-savings-soft border-savings-border shadow-[var(--kt-shadow-sm)]"
+                      : "bg-surface border-borde hover:border-savings-border hover:bg-savings-soft/40",
+                  ].join(" ")}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[12px] font-medium text-savings">
+                      {formatoClausulaId(clausula.n)}
+                    </span>
+                    <span className="font-mono text-[11px] text-muted">
+                      {palabras} {palabras === 1 ? "palabra" : "palabras"}
+                    </span>
+                  </div>
 
-                <div className="text-kt-base font-semibold text-texto leading-snug">
-                  {clausula.titulo}
-                </div>
+                  <div className="text-kt-base font-semibold text-texto leading-snug">
+                    {clausula.titulo}
+                  </div>
 
-                <p className="m-0 text-kt-sm text-secundario leading-relaxed line-clamp-3">
-                  {extractoClausula(clausula.titulo, clausula.texto)}
-                </p>
-              </button>
+                  <p className="m-0 text-kt-sm text-secundario leading-relaxed line-clamp-3">
+                    {extractoClausula(clausula.titulo, clausula.texto)}
+                  </p>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </GlassCard>
 
       <SidePanel
