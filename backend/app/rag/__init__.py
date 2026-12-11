@@ -49,37 +49,44 @@ _bm25: dict[str, object] | None = None
 
 def _indice() -> tuple[list[dict], np.ndarray | None]:
     global _meta, _embeddings, _bm25
-    if _meta is not None:
-        return _meta, _embeddings
-
     base = os.environ.get("KEATING_RAG_INDEX_DIR")
     ruta = Path(base) if base else INDEX_DIR
     meta_path = ruta / "meta.jsonl"
     embedding_path = ruta / "embeddings.npy"
-    _meta = []
-    _embeddings = None
 
-    if not meta_path.exists():
+    if _meta is not None and meta_path.exists():
         return _meta, _embeddings
 
+    if not meta_path.exists():
+        _meta = None
+        _embeddings = None
+        _bm25 = None
+        return [], None
+
     try:
+        meta: list[dict] = []
         with meta_path.open("r", encoding="utf-8") as archivo:
             for linea in archivo:
                 if linea.strip():
-                    _meta.append(json.loads(linea))
+                    meta.append(json.loads(linea))
     except (OSError, json.JSONDecodeError):
-        _meta = []
-        return _meta, _embeddings
+        _meta = None
+        _embeddings = None
+        _bm25 = None
+        return [], None
 
+    embeddings = None
     if embedding_path.exists():
         try:
             matriz = np.load(embedding_path, mmap_mode="r")
-            if len(matriz) == len(_meta):
-                _embeddings = matriz
+            if len(matriz) == len(meta):
+                embeddings = matriz
         except (OSError, ValueError):
-            _embeddings = None
+            embeddings = None
 
-    _bm25 = _crear_bm25(_meta)
+    _meta = meta
+    _embeddings = embeddings
+    _bm25 = _crear_bm25(meta)
     return _meta, _embeddings
 
 
@@ -101,13 +108,15 @@ def _embed_query(consulta: str) -> np.ndarray | None:
         )
         respuesta.raise_for_status()
         datos = respuesta.json()
+        if not isinstance(datos, dict):
+            return None
         embeddings = datos.get("embeddings")
         if embeddings:
             return np.asarray(embeddings[0], dtype=np.float32)
         embedding = datos.get("embedding")
         if embedding is not None:
             return np.asarray(embedding, dtype=np.float32)
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         return None
     return None
 

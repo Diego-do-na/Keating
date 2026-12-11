@@ -158,3 +158,43 @@ def test_sin_indice(monkeypatch, tmp_path):
     monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(tmp_path / "ausente"))
     rag.recargar()
     assert rag.buscar("contrato") == []
+
+
+def test_indice_reintenta_si_esta_disponible_despues(tmp_path, monkeypatch):
+    import json
+
+    directorio = tmp_path / "indice-tardio"
+    monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(directorio))
+    rag.recargar()
+
+    assert rag._indice() == ([], None)
+
+    directorio.mkdir()
+    registro = {"id": "ccj-1", "ley": "CCJ", "articulo": "1", "texto": "Contrato"}
+    (directorio / "meta.jsonl").write_text(
+        json.dumps(registro, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    meta, embeddings = rag._indice()
+
+    assert meta == [registro]
+    assert embeddings is None
+
+
+def test_embed_query_regresa_none_en_respuestas_malformadas(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        rag.httpx,
+        "post",
+        lambda *args, **kwargs: SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: ["respuesta", "no", "dict"],
+        ),
+    )
+    assert rag._embed_query("consulta") is None
+
+    def falla_con_atributo(*args, **kwargs):
+        raise AttributeError("respuesta incompleta")
+
+    monkeypatch.setattr(rag.httpx, "post", falla_con_atributo)
+    assert rag._embed_query("consulta") is None
