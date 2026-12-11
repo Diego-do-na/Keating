@@ -252,14 +252,16 @@ def buscar(
     if busca_contrato_jalisco:
         for i in candidatos:
             registro = meta[i]
-            texto = " ".join(str(registro.get(c, "")) for c in (
-                "ley", "ley_nombre", "jurisdiccion", "materia",
-            ))
-            texto = _sin_acento(texto.lower())
-            if "jalisco" in texto:
-                puntajes[i] += 0.08
-            if "civil" in texto:
-                puntajes[i] += 0.08
+            jurisdiccion = _sin_acento(
+                str(registro.get("jurisdiccion", "")).lower()
+            )
+            materias = _sin_acento(
+                " ".join(str(registro.get("materia", "")).lower().split(","))
+            )
+            if "jalisco" in jurisdiccion:
+                puntajes[i] *= 1.15
+            if any("civil" in materia.strip() for materia in materias.split()):
+                puntajes[i] *= 1.10
 
     resultado = sorted(candidatos, key=lambda i: puntajes[i], reverse=True)[:k]
     return [_fragmento(meta[i]) for i in resultado]
@@ -298,69 +300,90 @@ def contexto(frags: Iterable[Fragmento], max_chars: int = 6000) -> str:
     return "\n\n".join(bloques)
 
 
-def _permitidos_adaptados(permitidos: Iterable[object]) -> tuple[set[str], set[str]]:
-    numeros: set[str] = set()
-    leyes: set[str] = set()
+def _identificador_ley(texto: str) -> str:
+    normalizado = _sin_acento(texto.lower())
+    compactado = re.sub(r"[^a-z0-9]+", "", normalizado)
+    if "ccj" in compactado or "jalisco" in normalizado:
+        return "ccj"
+    if "ccf" in compactado or "federal" in normalizado:
+        return "ccf"
+    return compactado
+
+
+def _permitidos_adaptados(permitidos: Iterable[object]) -> dict[str, set[str]]:
+    articulos: dict[str, set[str]] = {}
+
+    def agregar(numero: object, ley: object):
+        if numero and ley:
+            articulos.setdefault(str(numero).strip(), set()).add(
+                _identificador_ley(str(ley))
+            )
+
     for permitido in permitidos:
         if isinstance(permitido, Fragmento):
-            if permitido.articulo:
-                numeros.add(str(permitido.articulo).strip())
-            if permitido.ley:
-                leyes.update(_claves_ley(permitido.ley))
-            if permitido.ley_nombre:
-                leyes.update(_claves_ley(permitido.ley_nombre))
+            agregar(permitido.articulo, permitido.ley or permitido.ley_nombre)
         elif isinstance(permitido, dict):
-            articulo_valor = permitido.get("articulo")
-            if articulo_valor:
-                numeros.add(str(articulo_valor).strip())
-            ley_valor = permitido.get("ley") or permitido.get("ley_nombre")
-            if ley_valor:
-                leyes.update(_claves_ley(str(ley_valor)))
+            agregar(
+                permitido.get("articulo"),
+                permitido.get("ley") or permitido.get("ley_nombre"),
+            )
         else:
             texto = str(permitido).strip()
-            if texto:
-                leyes.update(_claves_ley(texto))
-            coincidencias = re.findall(r"\d+(?:-\w+)?", texto)
-            numeros.update(coincidencias)
-    return numeros, leyes
-
-
-def _claves_ley(texto: str) -> set[str]:
-    normalizado = _sin_acento(texto.lower())
-    claves = {normalizado}
-    compactado = re.sub(r"[^a-z0-9]+", "", normalizado)
-    if compactado:
-        claves.add(compactado)
-    if "jalisco" in normalizado or "ccj" in compactado:
-        claves.update({"ccj", "codigo civil de jalisco", "civil de jalisco"})
-    if "federal" in normalizado or "ccf" in compactado:
-        claves.update({"ccf", "codigo civil federal"})
-    return claves
+            coincidencia = re.search(
+                r"\b(CCJ|CCF|Código(?:\s+(?:Civil|Federal|de\s+Jalisco)){1,4})"
+                r"\s*(?:art(?:ículo)?\.?\s*)?(\d+(?:-\w+)?)",
+                texto,
+                flags=re.IGNORECASE,
+            )
+            if coincidencia:
+                agregar(coincidencia.group(2), coincidencia.group(1))
+    return articulos
 
 
 def validar_citas(texto: str, permitidos: Iterable[object]) -> tuple[str, list[str], list[str]]:
-    """Marca como válidas las citas cuyo artículo/ley aparece entre los permitidos."""
-    numeros, leyes = _permitidos_adaptados(permitidos)
-    patrones = [
-        r"\b(?:art(?:ículo)?\.?|articulo)\s*(?:n(?:ú|u)mero\s*)?(\d+(?:-[a-zA-Z0-9]+)?)(?:\s+del?\s+(CCJ|CCF|[A-ZÁÉÍÓÚÑ][^\d,.;]{3,40}?Ley|Código(?:\s+[A-Za-zÁÉÍÓÚÑ]+){1,4}))?",
-        r"\b(CCJ|CCF)\s*(?:art(?:ículo)?\.?|articulo)?\s*(\d+(?:-[a-zA-Z0-9]+)?)",
-    ]
+    """Valida citas contra los artículos y leyes expresamente permitidos."""
+    articulos = _permitidos_adaptados(permitidos)
+    ley_patron = r"(?:CCJ|CCF|Código(?:\s+(?:Civil|Federal|de\s+Jalisco)){1,4})"
+    patrones_explicitos = (
+        re.compile(
+            rf"\b(?P<ley>{ley_patron})\s*(?:art(?:í?culo)?\.?\s*)?"
+            r"(?P<numero>\d+(?:-[a-zA-Z0-9]+)?)",
+            flags=re.IGNORECASE,
+        ),
+        re.compile(
+            rf"\b(?:art(?:í?culo)?\.?)\s*(?P<numero>\d+(?:-[a-zA-Z0-9]+)?)"
+            rf"\s+(?:del?|de la)\s+(?P<ley>{ley_patron})",
+            flags=re.IGNORECASE,
+        ),
+    )
+    patron_sin_ley = re.compile(
+        r"\b(?:art(?:í?culo)?\.?)\s*(?P<numero>\d+(?:-[a-zA-Z0-9]+)?)",
+        flags=re.IGNORECASE,
+    )
     validas: list[str] = []
     invalidas: list[str] = []
-    for coincidencia in re.finditer(patrones[0], texto, flags=re.IGNORECASE):
-        cita = coincidencia.group(0).strip()
-        numero = coincidencia.group(1)
-        ley = coincidencia.group(2) if coincidencia.lastindex and coincidencia.lastindex >= 2 else None
-        permitida = numero in numeros
-        if ley:
-            permitida = permitida and bool(_claves_ley(ley) & leyes)
-        (validas if permitida else invalidas).append(cita)
-    for coincidencia in re.finditer(patrones[1], texto, flags=re.IGNORECASE):
-        cita = coincidencia.group(0).strip()
-        ley = coincidencia.group(1)
-        numero = coincidencia.group(2)
-        if cita in validas or cita in invalidas:
+    consumidos: list[tuple[int, int]] = []
+    for patron in patrones_explicitos:
+        for coincidencia in patron.finditer(texto):
+            if any(
+                coincidencia.start() < fin and coincidencia.end() > inicio
+                for inicio, fin in consumidos
+            ):
+                continue
+            cita = coincidencia.group(0).strip()
+            numero = coincidencia.group("numero")
+            ley = _identificador_ley(coincidencia.group("ley"))
+            permitida = ley in articulos.get(numero, set())
+            (validas if permitida else invalidas).append(cita)
+            consumidos.append(coincidencia.span())
+
+    for coincidencia in patron_sin_ley.finditer(texto):
+        if any(
+            coincidencia.start() < fin and coincidencia.end() > inicio
+            for inicio, fin in consumidos
+        ):
             continue
-        permitida = numero in numeros and bool(_claves_ley(ley) & leyes)
-        (validas if permitida else invalidas).append(cita)
+        cita = coincidencia.group(0).strip()
+        leyes_posibles = articulos.get(coincidencia.group("numero"), set())
+        (validas if len(leyes_posibles) == 1 else invalidas).append(cita)
     return texto, validas, invalidas

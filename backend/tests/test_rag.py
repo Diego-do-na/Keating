@@ -73,6 +73,87 @@ def test_validar_citas(tmp_path, monkeypatch):
     assert any("999" in cita for cita in invalidas)
 
 
+def test_cita_explicita_solo_valida_con_la_ley_correcta():
+    permitidos = [
+        rag.Fragmento("federal-1987", "CCF", "Código Civil Federal", "1987", "...")
+    ]
+
+    _, validas, invalidas = rag.validar_citas("CCJ art. 1987", permitidos)
+
+    assert validas == []
+    assert invalidas == ["CCJ art. 1987"]
+
+
+def test_cita_sin_ley_es_valida_solo_si_el_numero_no_es_ambiguo():
+    ccj = rag.Fragmento("ccj-1987", "CCJ", "Código Civil de Jalisco", "1987", "...")
+    ccf = rag.Fragmento("ccf-1987", "CCF", "Código Civil Federal", "1987", "...")
+
+    _, validas_unica, invalidas_unica = rag.validar_citas("artículo 1987", [ccj])
+    _, validas_ambigua, invalidas_ambigua = rag.validar_citas(
+        "artículo 1987", [ccj, ccf]
+    )
+
+    assert validas_unica == ["artículo 1987"]
+    assert invalidas_unica == []
+    assert validas_ambigua == []
+    assert invalidas_ambigua == ["artículo 1987"]
+
+
+def test_empujon_jalisco_no_supera_un_resultado_relevante(tmp_path, monkeypatch):
+    import json
+
+    registros = [
+        {
+            "id": "federal-relevante",
+            "ley": "CCF",
+            "ley_nombre": "Código Civil Federal",
+            "articulo": "1",
+            "texto": "Contrato Jalisco con cláusula aplicable al caso consultado.",
+            "tipo": "ley",
+            "jurisdiccion": "Federal",
+            "materia": "civil",
+        }
+    ]
+    registros.extend(
+        {
+            "id": f"federal-{i}",
+            "ley": "CCF",
+            "ley_nombre": "Código Civil Federal",
+            "articulo": str(i + 1),
+            "texto": f"Disposición sin relación número {i}.",
+            "tipo": "ley",
+            "jurisdiccion": "Federal",
+            "materia": "civil",
+        }
+        for i in range(1, 99)
+    )
+    registros.append(
+        {
+            "id": "jalisco-irrelevante",
+            "ley": "CCJ",
+            "ley_nombre": "Código Civil de Jalisco",
+            "articulo": "999",
+            "texto": "Regla sobre una materia sin relación.",
+            "tipo": "ley",
+            "jurisdiccion": "Jalisco",
+            "materia": "civil",
+        }
+    )
+    indice = tmp_path / "boost-index"
+    indice.mkdir()
+    with (indice / "meta.jsonl").open("w", encoding="utf-8") as archivo:
+        for registro in registros:
+            archivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    np.save(indice / "embeddings.npy", np.eye(len(registros), dtype=np.float16))
+    monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(indice))
+    monkeypatch.setattr(rag, "_embed_query", lambda consulta: np.eye(len(registros))[0])
+    rag.recargar()
+
+    resultados = rag.buscar("contrato Jalisco", k=1)
+
+    assert resultados[0].id == "federal-relevante"
+
+
 def test_sin_indice(monkeypatch, tmp_path):
     monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(tmp_path / "ausente"))
     rag.recargar()
