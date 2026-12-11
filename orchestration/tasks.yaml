@@ -976,22 +976,21 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: todo
-  owner: null
+  status: claimed
+  owner: diego-claude
   branch: task/T008
-  claimed_at: null
+  claimed_at: '2026-12-11T18:26:53+00:00'
   done_at: null
-  agent: cursor-agent
+  agent: claude
   route:
     mode: router
-    score: 9.86
+    score: 7.36
     tier: standard
     kind: frontend
     reasons:
     - unlocks 3 (+6.0)
-    - frontend is a strength (+2.5)
-    - standard task for cost 2 agent (-0.5)
-    - pinned to cursor-agent (+2.0)
+    - standard task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
   released_from: diego-cursor-agent
 - id: T009
   title: 'Sección Juicio: tres agentes en vivo y veredicto'
