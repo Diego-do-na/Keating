@@ -3393,11 +3393,11 @@ tasks:
   - muse
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-muse
   branch: task/T026
   claimed_at: '2026-12-11T19:16:10+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:25:38+00:00'
   agent: muse
   route:
     mode: router
@@ -3408,6 +3408,120 @@ tasks:
     - unlocks 2 (+4.8)
     - standard task for cost 2 agent (-0.5)
     - pinned to muse (+2.0)
+  handoff:
+    files:
+    - frontend/package.json
+    - frontend/src/components/status/EstadoConexion.tsx
+    - scripts/check_offline.mjs
+    commits:
+    - 'T026: script check_offline + npm run check:offline'
+    - 'T026: componente EstadoConexion (chip sin internet / en linea)'
+    notes: '# Handoff T026 · Modo sin conexión visible y verificador de dependencias
+      externas
+
+
+      ## Qué hice
+
+      - `frontend/src/components/status/EstadoConexion.tsx`: componente `EstadoConexion({
+      className })` que usa `navigator.onLine` + eventos `online`/`offline`. Sin internet
+      muestra chip discreto "Sin internet, Keating sigue funcionando" en savings (`bg-savings-soft`,
+      `border-savings-border`, `text-savings-text`) con punto vivo (`kt-led`). Con
+      internet muestra "En línea" en tono apagado (`text-muted`, punto `bg-borde-fuerte`).
+      `role="status"` + `aria-live="polite"`. Solo exportado, no montado en ninguna
+      página. `prefers-reduced-motion` ya lo cubre la regla global de `index.css`.
+
+      - `scripts/check_offline.mjs`: recorre `frontend/dist` (argumento opcional)
+      y falla con código 1 si hay `http://`/`https://` en `.html`/`.css`/`.js`, salvo
+      lista blanca: `www.w3.org`, `diputados.gob.mx`, `congresojal.gob.mx`, `sjf2.scjn.gob.mx`,
+      `dof.gob.mx`, `localhost` (incluye subdominios). Imprime `archivo -> host (url)`
+      por hallazgo.
+
+      - `frontend/package.json`: script `check:offline` = `node ../scripts/check_offline.mjs`.
+
+
+      ## Qué exponen otros
+
+      - `EstadoConexion` (named export) desde `frontend/src/components/status/EstadoConexion.tsx`,
+      props `{ className?: string }`. Montarlo donde T021/T024 quieran (p. ej. barra
+      superior).
+
+      - CLI: `npm run check:offline` dentro de `frontend/` (tras `npm run build`).
+
+
+      ## Sin terminar / verificado a medias
+
+      - `tsc -b` en mi rama reporta errores PREEXISTENTES fuera de mi scope (`src/fx/runtime.ts`,
+      `src/fx/shaders.ts`, `src/fx/useVgpuCanvas.ts`, `src/pages/Juicio.tsx` de T021);
+      mi archivo no genera ningún error.
+
+      - `vite build` real no corrió: con `node_modules` enlazado al checkout principal,
+      vite intenta escribir `.vite-temp` en ese dir root-owned → EPERM. El checker
+      se validó con dist sintéticos en `/tmp` (caso falla: detecta 2 externas, ignora
+      lista blanca, exit 1; caso limpio: exit 0; dir inexistente: exit 1). Correr
+      `npm run build && npm run check:offline` en un checkout con `node_modules` propio
+      sigue pendiente.
+
+      - Tests: no hay suite declarada para esta tarea ni tests existentes que cubran
+      estos módulos (grep sin resultados); no corrí `pytest` (prohibido el full suite
+      y nada de mi cambio toca backend).
+
+
+      ## Lessons
+
+      - Con `node_modules` como symlink al checkout principal, `tsc` funciona pero
+      `vite build` falla con EPERM al escribir `.vite-temp`; para build real se necesita
+      `node_modules` propio.
+
+      - El `animation` inline (`kt-led`) queda cubierto por la regla global `prefers-reduced-motion`
+      de `index.css`, no hace falta media query por componente.
+
+      - Borrar el symlink `frontend/node_modules` y `frontend/tsconfig.tsbuildinfo`
+      antes de terminar para no ensuciar el árbol.'
+    card: '**INTERFACE CARD · T026 · Modo sin conexión y verificador offline**
+
+      - **Componente:** `frontend/src/components/status/EstadoConexion.tsx` · `export
+      interface EstadoConexionProps { className?: string }` · `export function EstadoConexion({
+      className }: EstadoConexionProps)`. Solo exportado, **no montado**; móntalo
+      en la barra superior o página que indiquen T021/T024.
+
+      - **Cómo funciona:** lee `navigator.onLine` y escucha `online`/`offline`. Sin
+      internet muestra el chip "Sin internet, Keating sigue funcionando" (`bg-savings-soft`,
+      `border-savings-border`, `text-savings-text`) con punto `kt-led`. Con internet
+      muestra "En línea" (`text-muted`). Atributos: `role="status"`, `aria-live="polite"`.
+
+      - **Movimiento:** `prefers-reduced-motion` lo cubre la regla global de `index.css`;
+      no añadas media query por componente.
+
+      - **Verificador:** `scripts/check_offline.mjs`, ejecutado con `npm run check:offline`
+      dentro de `frontend/` después de `npm run build`. El script `check:offline`
+      apunta a `node ../scripts/check_offline.mjs`.
+
+      - **Entrada y salida:** recorre `frontend/dist` (argumento opcional) en `.html`,
+      `.css` y `.js`. Sale con código 1 si hay `http://` o `https://` fuera de la
+      lista blanca, o si falta `dist`. Imprime `archivo -> host (url)` por hallazgo.
+
+      - **Lista blanca:** `www.w3.org`, `diputados.gob.mx`, `congresojal.gob.mx`,
+      `sjf2.scjn.gob.mx`, `dof.gob.mx` y `localhost` (con subdominios).
+
+      - **Regla:** nada de CDN ni fuentes remotas; todo debe funcionar sin internet.
+
+      - **Cuidado con `tsc -b`:** ya falla por errores preexistentes en `src/fx/runtime.ts`,
+      `src/fx/shaders.ts`, `src/fx/useVgpuCanvas.ts` y `src/pages/Juicio.tsx`. El
+      componente no añade errores.
+
+      - **Cuidado con `vite build`:** con `node_modules` como symlink da EPERM al
+      escribir `.vite-temp`; usa un `node_modules` propio. El build real y `check:offline`
+      aún no se han corrido.
+
+      - **Limpieza:** borra el symlink `frontend/node_modules` y `frontend/tsconfig.tsbuildinfo`
+      antes de terminar.'
+  tokens:
+    input: 38
+    output: 10327
+    cache_read: 1180166
+    cache_write: 142241
+    sessions: 1
+  duration_min: 9.5
 - id: T027
   title: 'Dinamismo: integrar efectos, animaciones y estado de conexión'
   description: 'Con la capa frontend/src/fx/ y <EstadoConexion/> ya mergeadas, intégralas
@@ -4444,3 +4558,37 @@ memory:
   - frontend
   source: T021
   at: '2026-12-11T19:25:31+00:00'
+- id: M076
+  text: Con `node_modules` como symlink al checkout principal, `tsc` funciona pero
+    `vite build` falla con EPERM al escribir `.vite-temp`; para build real se necesita
+    `node_modules` propio.
+  paths:
+  - frontend/src/components/status/
+  - scripts/check_offline.mjs
+  - frontend/package.json
+  kinds:
+  - frontend
+  source: T026
+  at: '2026-12-11T19:25:38+00:00'
+- id: M077
+  text: El `animation` inline (`kt-led`) queda cubierto por la regla global `prefers-reduced-motion`
+    de `index.css`, no hace falta media query por componente.
+  paths:
+  - frontend/src/components/status/
+  - scripts/check_offline.mjs
+  - frontend/package.json
+  kinds:
+  - frontend
+  source: T026
+  at: '2026-12-11T19:25:38+00:00'
+- id: M078
+  text: Borrar el symlink `frontend/node_modules` y `frontend/tsconfig.tsbuildinfo`
+    antes de terminar para no ensuciar el árbol.
+  paths:
+  - frontend/src/components/status/
+  - scripts/check_offline.mjs
+  - frontend/package.json
+  kinds:
+  - frontend
+  source: T026
+  at: '2026-12-11T19:25:38+00:00'
