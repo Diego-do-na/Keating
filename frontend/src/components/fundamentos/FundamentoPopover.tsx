@@ -8,18 +8,20 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { Fundamento } from "../../api/types";
-import { GlassCard, Pill } from "../ui";
 import {
   esUrlExternaSegura,
   etiquetaFundamento,
   nombreLey,
 } from "./helpers";
+import "../expediente/expediente.css";
 
 export interface FundamentoPopoverProps {
   fundamento: Fundamento;
   open: boolean;
   onClose: () => void;
   anchorEl: HTMLElement | null;
+  /** Avisa si el cursor entra o sale de la tarjeta (para abrir con hover sin que se cierre al cruzar). */
+  onHoverChange?: (dentro: boolean) => void;
 }
 
 interface Posicion {
@@ -37,6 +39,7 @@ export function FundamentoPopover({
   open,
   onClose,
   anchorEl,
+  onHoverChange,
 }: FundamentoPopoverProps) {
   const titleId = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -149,97 +152,25 @@ export function FundamentoPopover({
       aria-labelledby={titleId}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
-      style={{
-        position: "fixed",
-        top: pos.top,
-        left: pos.left,
-        width: pos.maxWidth,
-        opacity: listo ? 1 : 0,
-      }}
-      className="z-[70]"
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
+      style={{ position: "fixed", top: pos.top, left: pos.left, width: pos.maxWidth, opacity: listo ? 1 : 0 }}
+      className="ex-pop"
     >
-      <GlassCard
-        variant="glass-pop"
-        padding="md"
-        className="kt-in flex flex-col gap-3 text-left"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Pill tone={esTesis ? "savings" : "info"}>{etiqueta}</Pill>
-              <span className="label">{esTesis ? "Tesis" : "Legislación"}</span>
-            </div>
-            <h3
-              id={titleId}
-              className="m-0 text-kt-base font-semibold text-texto leading-snug"
-            >
-              {leyCompleta}
-            </h3>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              anchorEl.focus();
-            }}
-            aria-label="Cerrar fundamento"
-            className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-kt-sm border-0 bg-transparent text-secundario hover:text-texto hover:bg-surface-muted transition-colors"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </button>
-        </div>
-
-        <div className="rounded-kt-sm bg-surface border border-borde px-3 py-2.5">
-          <p className="m-0 text-kt-sm text-secundario leading-relaxed">
-            {extracto || "Sin extracto textual disponible para esta cita."}
-          </p>
-        </div>
-
-        <div className="flex items-center justify-between gap-2 pt-1 border-t border-borde">
-          {tieneUrl ? (
-            <a
-              href={fundamento.fuente_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-savings-text hover:underline"
-            >
-              <span>Ver fuente oficial</span>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M6 4h6v6M12 4L4 12" />
-              </svg>
-            </a>
-          ) : (
-            <span
-              className="font-mono text-[11px] text-muted"
-              title="Sin enlace oficial disponible para esta cita"
-            >
-              Ver fuente oficial · no disponible en modo de ejemplo
-            </span>
-          )}
-        </div>
-      </GlassCard>
+      <span className="ex-pop-etq">{esTesis ? "Tesis" : "Legislación"} · {etiqueta}</span>
+      <h4 id={titleId}>{leyCompleta}</h4>
+      <p className="ex-pop-extracto">
+        {extracto ? `«${extracto}»` : "Sin extracto textual disponible para esta cita."}
+      </p>
+      <div className="ex-pop-ref">
+        {tieneUrl ? (
+          <a href={fundamento.fuente_url} target="_blank" rel="noopener noreferrer">
+            Ver fuente oficial ↗
+          </a>
+        ) : (
+          <span title="Sin enlace oficial disponible para esta cita">Fuente oficial no disponible</span>
+        )}
+      </div>
     </div>,
     document.body,
   );
