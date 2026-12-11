@@ -81,3 +81,42 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T003
+  title: 'Juicio simulado: actor, demandado y juez en SSE con veredicto'
+  description: 'Implementa backend/app/agents/juicio.py y reemplaza el stub de backend/app/routes/juicio.py.
+    POST /api/juicio (JuicioIn): 404 si no hay contrato. Orden de turnos: actor, demandado,
+    actor, demandado, juez (cierre). Cada turno usa llm.stream con el system del agente
+    y prompts.turno_user con el transcript acumulado, y emite cada token como TokenEvento
+    {agente, token}. Al final una llamada chat_json con prompts.veredicto_user; normaliza
+    prob_actor y prob_demandado para que sumen 100 y emite un Veredicto. Las clausulas_perdidas
+    del usuario se pasan como debilidades conocidas. Tests con monkeypatch en backend/tests/test_juicio.py
+    (orden de agentes, veredicto final, probabilidades suman 100). El LLM se usa SOLO
+    vía app.llm: chat(system, messages), chat_json(system, messages, fallback) y stream(system,
+    messages) (async generator de tokens). Es Qwen 14B local: respuestas cortas, español
+    de México. SSE: usa app.sse.evento(obj) por cada evento y app.sse.respuesta(gen)
+    para devolver el stream (ya agrega el evento final {tipo: fin}). Los tests NO
+    llaman a Ollama: hacen monkeypatch de app.llm. Reglas: lee SPEC.md y AGENTS.md
+    primero. La forma de la API vive en backend/app/schemas.py y frontend/src/api/types.ts:
+    no la cambies. Todo el código es nuevo y se escribe hoy (nada copiado de otros
+    proyectos). Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo.
+    Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones
+    y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo que funcione bien
+    antes de pulir.'
+  scope:
+  - backend/app/agents/juicio.py
+  - backend/app/routes/juicio.py
+  - backend/tests/test_juicio.py
+  depends_on:
+  - T001
+  test_paths:
+  - backend/tests/test_juicio.py
+  suggested_model: sonnet
+  agents:
+  - copilot
+  - cursor-agent
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
