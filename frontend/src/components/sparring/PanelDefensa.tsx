@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Ataque, Clausula, DefensaOut } from "../../api/types";
+import { ListaFundamentos } from "../fundamentos";
 import { AgentPresence, Aviso, Button, Pill, RiesgoPill, SidePanel } from "../ui";
 
 export type ResultadoDefensa = DefensaOut & { defensa: string };
@@ -79,6 +80,12 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
           <section className="flex flex-col gap-2">
             <AgentPresence state="idle" size="sm" name="Contraparte" phrase="Ataca esta cláusula" />
             <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">{ataque.ataque}</div>
+            {ataque.fundamentos && ataque.fundamentos.length > 0 && (
+              <div className="flex flex-col gap-1.5 pt-1">
+                <span className="label">Fundamentos del ataque</span>
+                <ListaFundamentos fundamentos={ataque.fundamentos} />
+              </div>
+            )}
           </section>
 
           {ataque.costo_posible && (
@@ -120,6 +127,12 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
               <div className="flex flex-col gap-2">
                 <AgentPresence state="done" size="sm" name="Contraparte" phrase="Réplica" />
                 <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">{resultado.replica}</div>
+                {resultado.fundamentos && resultado.fundamentos.length > 0 && (
+                  <div className="flex flex-col gap-1.5 pt-1">
+                    <span className="label">Fundamentos de la réplica</span>
+                    <ListaFundamentos fundamentos={resultado.fundamentos} />
+                  </div>
+                )}
               </div>
 
               <div>
