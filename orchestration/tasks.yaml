@@ -3694,16 +3694,133 @@ tasks:
   - claude
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T027
   claimed_at: '2026-12-11T19:25:41+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:56:07+00:00'
   handoff:
-    notes: '[human note] depurar() no expone cuantas citas invalidas quito. Para la
-      metrica de citas invalidas, medir comparando el texto crudo del modelo contra
-      el texto depurado (o exponer un contador en backend/app/agents/fundamentos.py
-      si hace falta; esa ruta ya es del scope de agents).'
+    files:
+    - frontend/src/components/contrato/EstadoTrabajando.tsx
+    - frontend/src/components/contrato/TablaClausulas.tsx
+    - frontend/src/components/juicio/PanelVeredicto.tsx
+    - frontend/src/components/juicio/SalaJuicio.tsx
+    - frontend/src/components/juicio/juicio.css
+    - frontend/src/components/shell/Shell.tsx
+    - frontend/src/components/shell/shell.css
+    - frontend/src/components/sparring/PanelDefensa.tsx
+    - frontend/src/components/sparring/TablaAtaques.tsx
+    - frontend/src/components/ui/AnimatedNumber.tsx
+    - frontend/src/components/ui/RiesgoPill.tsx
+    - frontend/src/components/ui/StreamingText.tsx
+    - frontend/src/components/ui/index.ts
+    - frontend/src/components/ui/useReducedMotion.ts
+    - frontend/src/index.css
+    - frontend/src/pages/Sparring.tsx
+    - frontend/src/pages/Upload.tsx
+    commits:
+    - 'fix(a11y,css): semantic clause list and reduced-motion fallbacks in index.css'
+    - 'feat(juicio): add FxPulso on speaking agent and animated verdict probability
+      gauges'
+    - 'feat(contrato,sparring): add FxEscaneo, staggered clause cards, streaming attacks,
+      and score animations'
+    - 'feat(shell): integrate FxFondo, EstadoConexion, and smooth tab transitions'
+    - 'feat(ui): add motion primitives, streaming text, animated numbers, and risk
+      semáforo'
+    notes: "# T027 · Dinamismo: efectos, animaciones y estado de conexión\n\n## Qué\
+      \ se integró\n- **Shell (`frontend/src/components/shell/Shell.tsx`, `shell.css`):**\
+      \ `<FxFondo />` detrás del shell (`z-index: -1`), `<EstadoConexion />` en la\
+      \ barra superior (`header.top`), y transición suave entre pestañas Contrato,\
+      \ Sparring y Juicio (`<div key={pantalla} className=\"kt-tab-enter shell-view\"\
+      >`).\n- **Primitivas de movimiento (`frontend/src/components/ui/` + `frontend/src/index.css`):**\n\
+      \  - `AnimatedNumber({ value, duration?, prefix?, suffix?, decimals?, className?\
+      \ })`: cuenta suavemente de `0` al valor final una sola vez al aparecer (ease-out\
+      \ cubic); actualizaciones posteriores no reinician desde 0.\n  - `StreamingText({\
+      \ text, active?, charsPerSec?, className? })`: revela progresivamente texto\
+      \ de ataques/réplicas con cursor `.kt-cursor`.\n  - `useReducedMotion(): boolean`\
+      \ y `prefiereMovimientoReducido(): boolean`: suscriben a `prefers-reduced-motion:\
+      \ reduce`.\n  - `RiesgoPill({ riesgo, ...rest })`: semáforo de 3 luces con fondo\
+      \ suave, pulso discreto en `ALTO` (`kt-led-danger`) y palabra siempre escrita\
+      \ (`ALTO`, `MEDIO`, `BAJO`).\n  - Clases CSS globales en `index.css`: `@keyframes\
+      \ kt-in` / `.kt-in`, `@keyframes kt-tab-enter` / `.kt-tab-enter`, `@keyframes\
+      \ kt-juicio-bar-segment` / `.kt-juicio-bar-segment`, `.kt-cursor`, `@keyframes\
+      \ kt-led-danger`, todas con respaldo explícito sin animación (`animation: none;\
+      \ transition: none; opacity: 1; transform: none;`) fuera de `@layer base` bajo\
+      \ `@media (prefers-reduced-motion: reduce)`.\n- **Contrato (`EstadoTrabajando.tsx`,\
+      \ `TablaClausulas.tsx`, `Upload.tsx`):** `<FxEscaneo activo tono=\"savings\"\
+      \ />` al analizar el contrato; KPIs escalonados con `<AnimatedNumber>` en cláusulas\
+      \ detectadas; `TablaClausulas` con lista semántica `<ul><li><button aria-pressed>`\
+      \ de tarjetas de cláusulas en entrada escalonada (`kt-in`, paso 50ms) que abren\
+      \ el `SidePanel`.\n- **Sparring (`Sparring.tsx`, `TablaAtaques.tsx`, `PanelDefensa.tsx`):**\
+      \ `<FxEscaneo activo={trabajando} tono=\"danger\" />` mientras la Contraparte\
+      \ ataca (y `tono=\"savings\"` mientras evalúa una defensa en `PanelDefensa`);\
+      \ `TablaAtaques` acepta `recientes?: number[]` para revelar el texto de ataques\
+      \ recién llegados con `<StreamingText>` y cursor; `PanelDefensa` anima réplica\
+      \ con `<StreamingText>`, puntaje con `<AnimatedNumber>` y barra de puntaje con\
+      \ doble `requestAnimationFrame`.\n- **Juicio (`SalaJuicio.tsx`, `PanelVeredicto.tsx`):**\
+      \ `<FxPulso activo={esHablante} tono={...} />` en la columna del agente activo\
+      \ (`savings` para el lado del usuario, `info` para la contraparte, `attention`\
+      \ para el Juez) junto al cursor SSE existente; `PanelVeredicto` anima probabilidades\
+      \ con `<AnimatedNumber>`, medidor de probabilidad en el KPI hero y barra dividida\
+      \ Actor/Demandado que se llenan desde `0%`, y entrada escalonada en argumentos\
+      \ débiles y cláusulas decisivas.\n\n## Verificación\n- `npx tsc -b` y `npm run\
+      \ build` dentro de `frontend/`: pasaron sin errores.\n- Flujo completo con contrato\
+      \ demo (`VITE_USE_MOCK=1`) verificado en Google Chrome headless (respaldo CSS):\
+      \ `FxFondo`, `EstadoConexion` (online/offline), `FxEscaneo` en Contrato y Sparring,\
+      \ 5 tarjetas escalonadas, `RiesgoPill` (`ALTO`/`MEDIO`/`BAJO`), `FxPulso` +\
+      \ cursor en Juicio, barras de veredicto (`36%`/`64%`/`36%`), alternancia `noche`/`claro`,\
+      \ `prefers-reduced-motion: reduce`, ~60 FPS promedio y 0 errores de consola.\n\
+      - Nota sobre `npm run check:offline`: nuestro código no agrega ninguna URL externa\
+      \ (`grep` limpio en `frontend/src/components/`, `pages/`, `index.css`), aunque\
+      \ `check_offline.mjs` (fuera del scope) reporta 4 URLs embebidas de fábrica\
+      \ dentro de los bundles de Tailwind, React y vgpu.\n\n## Pendiente\n- Ninguno\
+      \ dentro del scope de T027.\n\n## Lessons\n- Para copiar `frontend/node_modules`\
+      \ al worktree sin errores EPERM de `vite build` y casi instantáneamente en macOS\
+      \ APFS, usar `cp -cR ../Keating/frontend/node_modules frontend/node_modules`\
+      \ y borrar `frontend/node_modules`, `frontend/dist` y `frontend/tsconfig.tsbuildinfo\n\
+      [human note] depurar() no expone cuantas citas invalidas quito. Para la metrica\
+      \ de citas invalidas, medir comparando el texto crudo del modelo contra el texto\
+      \ depurado (o exponer un contador en backend/app/agents/fundamentos.py si hace\
+      \ falta; esa ruta ya es del scope de agents)."
+    card: '**INTERFACE CARD · T027 Dinamismo (frontend/src/fx/ + components/ui/)**
+
+      1. Expone `<FxFondo/>` (detrás del shell, `z-index: -1`), `<EstadoConexion/>`
+      (en `header.top`), `<FxEscaneo/>` y `<FxPulso/>`, más primitivas en `components/ui/`.
+
+      2. `AnimatedNumber({ value, duration?, prefix?, suffix?, decimals?, className?
+      })`: cuenta de 0 al valor una sola vez; las actualizaciones posteriores no reinician
+      desde 0.
+
+      3. `StreamingText({ text, active?, charsPerSec?, className? })`: revela texto
+      con cursor `.kt-cursor`.
+
+      4. `RiesgoPill({ riesgo, ...rest })`: semáforo ALTO/MEDIO/BAJO; la palabra siempre
+      está escrita.
+
+      5. `useReducedMotion(): boolean` y `prefiereMovimientoReducido(): boolean`,
+      suscritos a `prefers-reduced-motion: reduce`.
+
+      6. `<FxEscaneo activo tono/>` y `<FxPulso activo tono/>`; tonos usados: `savings`,
+      `danger`, `info`, `attention`.
+
+      7. Contrato: `FxEscaneo tono="savings"` en `EstadoTrabajando.tsx`. Sparring:
+      `tono="danger"` mientras ataca, `savings` en `PanelDefensa.tsx`.
+
+      8. `TablaAtaques` acepta `recientes?: number[]` para animar con `StreamingText`
+      solo los ataques nuevos.
+
+      9. Juicio (`SalaJuicio.tsx`, `PanelVeredicto.tsx`): FxPulso en Actor=`savings`,
+      Demandado=`info`, Juez=`attention`; `AnimatedNumber` y barras de probabilidad.
+
+      10. CSS en `index.css`: `.kt-in`, `.kt-tab-enter`, `.kt-juicio-bar-segment`,
+      `.kt-cursor`, `kt-led-danger`; cada una tiene respaldo sin animación bajo reduced-motion,
+      fuera de `@layer base`.
+
+      11. Cautions: no añadir CDN ni fuentes remotas; `check_offline.mjs` (fuera de
+      scope) reporta 4 URLs dentro de bundles de Tailwind, React y vgpu.
+
+      12. Verificado con `npx tsc -b` y `npm run build` sin errores; demo con `VITE_USE_MOCK=1`.
+      Lessons: en macOS APFS copia `node_modules` con `cp -cR`.'
   agent: agy
   route:
     mode: router
@@ -3716,6 +3833,7 @@ tasks:
     - heavy task for cost 3 agent (-1.0)
     - pinned to agy (+2.0)
     - history on frontend (-0.1)
+  duration_min: 30.4
 - id: T028
   title: Botón de informe de auditoría en la UI
   description: 'Con POST /api/informe ya disponible (api.informe en frontend/src/api/),
@@ -4821,3 +4939,30 @@ memory:
   - debug
   source: T010
   at: '2026-12-11T19:46:01+00:00'
+- id: M087
+  text: Para copiar `frontend/node_modules` al worktree sin errores EPERM de `vite
+    build` y casi instantáneamente en macOS APFS, usar `cp -cR ../Keating/frontend/node_modules
+    frontend/node_modules` y borrar `frontend/node_modules`, `frontend/dist` y `frontend/tsconfig.tsbuildinfo
+  paths:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - frontend/src/App.tsx
+  - frontend/src/index.css
+  kinds:
+  - frontend
+  source: T027
+  at: '2026-12-11T19:56:07+00:00'
+- id: M088
+  text: '[human note] depurar() no expone cuantas citas invalidas quito. Para la metrica
+    de citas invalidas, medir comparando el texto crudo del modelo contra el texto
+    depurado (o exponer un contador en backend/app/agents/fundamentos.py si hace falta;
+    esa ruta ya es del scope de agents).'
+  paths:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - frontend/src/App.tsx
+  - frontend/src/index.css
+  kinds:
+  - frontend
+  source: T027
+  at: '2026-12-11T19:56:07+00:00'
