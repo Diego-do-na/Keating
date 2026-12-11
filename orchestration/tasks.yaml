@@ -201,11 +201,21 @@ tasks:
   - muse
   - claude
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-cursor-agent
+  branch: task/T002
+  claimed_at: '2026-12-11T18:14:13+00:00'
   done_at: null
+  agent: cursor-agent
+  route:
+    mode: router
+    score: 7.48
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 3 (+6.0)
+    - standard task for cost 2 agent (-0.5)
+    - pinned to cursor-agent (+2.0)
 - id: T003
   title: 'Juicio simulado: actor, demandado y juez en SSE con veredicto'
   description: 'Implementa backend/app/agents/juicio.py y reemplaza el stub de backend/app/routes/juicio.py.
