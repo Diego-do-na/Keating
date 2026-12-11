@@ -29,7 +29,7 @@ export function EstadoVacioJuicio({ onIrContrato }: EstadoVacioJuicioProps) {
         </p>
       </div>
 
-      <div className="w-full max-w-[460px] rounded-kt border border-dashed border-savings-border bg-surface/80 px-5 py-5 flex flex-col items-center gap-3.5">
+      <div className="w-full max-w-[460px] rounded-kt border-2 border-dashed border-savings bg-surface px-5 py-5 flex flex-col items-center gap-3.5">
         <p className="m-0 text-kt-sm text-secundario">
           Primero carga tu PDF o prueba con el contrato de ejemplo desde la
           sección <strong className="font-semibold text-texto">Contrato</strong>.
