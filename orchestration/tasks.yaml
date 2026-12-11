@@ -1804,11 +1804,11 @@ tasks:
   - copilot
   - agy
   kind: data
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T015
   claimed_at: '2026-12-11T18:46:30+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:58:22+00:00'
   agent: agy
   route:
     mode: router
@@ -1819,6 +1819,115 @@ tasks:
     - unlocks 6 (+8.4)
     - data is a strength (+2.5)
     - pinned to agy (+2.0)
+  handoff:
+    files:
+    - data/leyes/_fuentes/mercantil/CCom.pdf
+    - data/leyes/_fuentes/mercantil/LFPC.pdf
+    - data/leyes/_fuentes/mercantil/LFPDPPP.pdf
+    - data/leyes/_fuentes/mercantil/LFT.pdf
+    - data/leyes/ccom.jsonl
+    - data/leyes/lfpc.jsonl
+    - data/leyes/lfpdppp.jsonl
+    - data/leyes/lft.jsonl
+    - scripts/leyes/mercantil.py
+    commits:
+    - 'data(corpus): generar corpus JSONL de CCOM, LFT, LFPC y LFPDPPP'
+    - 'feat(corpus): agregar parser para CCOM, LFT, LFPC y LFPDPPP'
+    - 'chore(corpus): descargar PDFs oficiales de CCOM, LFT, LFPC y LFPDPPP'
+    notes: "# Handoff T015 — Corpus: Comercio, Trabajo, Consumidor y Datos Personales\n\
+      \n## Qué se construyó\nSe descargaron las fuentes oficiales vigentes desde la\
+      \ Biblioteca de Leyes Federales de la Cámara de Diputados (`diputados.gob.mx/LeyesBiblio/pdf/`)\
+      \ y se parsearon íntegras al formato JSONL UTF-8 requerido, omitiendo artículos\
+      \ derogados y transitorios y fragmentando artículos > 2500 caracteres (`<LEY>:<ART>#2`,\
+      \ `#3`, ...).\n\n### Archivos entregados (dentro del scope)\n- Script reproducible:\
+      \ `scripts/leyes/mercantil.py`\n  - Funciones principales: `download_pdf(spec,\
+      \ force=False) -> Path`, `parse_law(spec, pdf_path) -> Tuple[List[dict], dict]`,\
+      \ `write_jsonl(records, out_path) -> None`, `verify_records(spec, records, pdf_path,\
+      \ sample_n=5) -> dict`, `main(argv=None) -> int`.\n  - CLI: `/usr/bin/python3\
+      \ scripts/leyes/mercantil.py [--download] [--verify]` (requiere PyMuPDF / `fitz`).\n\
+      - Fuentes oficiales descargadas (`data/leyes/_fuentes/mercantil/`):\n  - `CCom.pdf`\
+      \ (291 págs) — `https://www.diputados.gob.mx/LeyesBiblio/pdf/CCom.pdf`\n  -\
+      \ `LFT.pdf` (457 págs) — `https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf`\n\
+      \  - `LFPC.pdf` (119 págs) — `https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf`\n\
+      \  - `LFPDPPP.pdf` (24 págs) — `https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf`\n\
+      - Corpus JSONL generado (`data/leyes/`):\n  - `data/leyes/ccom.jsonl`\n  - `data/leyes/lft.jsonl`\n\
+      \  - `data/leyes/lfpc.jsonl`\n  - `data/leyes/lfpdppp.jsonl`\n\n## Confirmación\
+      \ de versión vigente de LFPDPPP\nConfirmado directamente en `https://www.diputados.gob.mx/LeyesBiblio/index.htm`\
+      \ y en `LFPDPPP.pdf`: la versión vigente es la **Nueva Ley publicada en el DOF\
+      \ el 20 de marzo de 2025** (abrogó la de 2010), con **última reforma publicada\
+      \ DOF 14-11-2025** (64 artículos sustantivos en 12 capítulos).\n\n## Estadísticas\
+      \ y verificación\n| Ley | Materia | Última reforma (según fuente) | Arts. detectados\
+      \ | Derogados omitidos | Arts. vigentes | Arts. fragmentados (>2500) | Registros\
+      \ JSONL | Máx. chars |\n|---|---|---|---:|---:|---:|---:|---:|---:|\n| CCOM\
+      \ | mercantil | Última reforma publicada DOF 14-11-2025; Cantidades actualizadas\
+      \ por Acuerdo DOF 18-02-2026 | 1641 | 858 | 783 | 18 | 802 | 2488 |\n| LFT |\
+      \ laboral | Última reforma publicada 14-05-2026 | 1266 | 148 | 1118 | 32 | 1301\
+      \ | 2500 |\n| LFPC | consumidor | Última reforma publicada DOF 12-12-2025; Actualización\
+      \ de montos de operaciones y multas por Acuerdo DOF 23-12-2025 | 190 | 8 | 182\
+      \ | 9 | 194 | 2497 |\n| LFPDPPP | datos | Nueva Ley publicada en el Diario Oficial\
+      \ de la Federación el 20 de marzo de 2025; Última reforma publicada DOF 14-11-2025\
+      \ | 64 | 0 | 64 | 2 | 66 | 2419 |\n| **Total** | | | **3161** | **1014** | **2147**\
+      \ | **61** | **2363** | **2500** |\n\n### Auditoría de calidad\n- Esquema exacto\
+      \ verificado en los 2,363 registros (`id`, `ley`, `ley_nombre`, `jurisdiccion`,\
+      \ `materia`, `articulo`, `texto`, `ubicacion`, `fuente_url`, `ultima_reforma`),\
+      \ UTF-8 sin duplicados de `id`, sin registros vacíos, sin registros > 2500 caracteres\
+      \ y sin `ubicacion` vacía.\n- Basura de encabezados/pies de página (`CÁMARA\
+      \ DE DIPUTADOS`, `Secretaría de Servicios Parlamentarios`, `Última Reforma`,\
+      \ `X de Y`) y notas editoriales DOF (`TimesNewRomanPS-ItalicMT 8pt`): **0 ocurrencias**\
+      \ en los 2,363 registros.\n- Verificación al azar contra texto crudo del PDF:\
+      \ 5 artículos al azar por ley (20 en total: `CCOM:1390 Ter 1, 277, 28, 1456,\
+      \ 1075`; `LFT:390 Bis, 353-Q, 247, 173, 1009`; `LFPC:19, 113, 83, 8, 7 Bis`;\
+      \ `LFPDPPP:12, 28, 30, 4, 26`) verificados inicio y fin al 100% (20/20 `head=True,\
+      \ tail=True`), además de revisión manual de artículos clave (`CCOM:75, 78, 88`,\
+      \ `LFT:20, 21, 353-Ñ`, `LFPC:85, 90`, `LFPDPPP:15`).\n- Nota sobre `LFT:513`:\
+      \ el artículo 513 contiene la Tabla de Enfermedades de Trabajo y Valuación de\
+      \ Incapacidades (~110 páginas del PDF), por lo que genera ~140 fragmentos (`LFT:513`\
+      \ a `LFT:513#...`) todos <= 2500 caracteres y con `articulo: \"513\"`.\n- Pruebas:\
+      \ no se corrió `pytest` sobre `backend/tests/` porque esta tarea no modificó\
+      \ código d"
+    card: '```
+
+      INTERFACE CARD T015: corpus CCOM/LFT/LFPC/LFPDPPP (all jurisdiccion "federal")
+
+      PROVIDES: data/leyes/{ccom,lft,lfpc,lfpdppp}.jsonl, UTF-8, one JSON object per
+      line; 802/1301/194/66 records (2363 total).
+
+      FIELDS: id, ley, ley_nombre, jurisdiccion, materia, articulo, texto, ubicacion,
+      fuente_url, ultima_reforma. Materia: CCOM=mercantil, LFT=laboral, LFPC=consumidor,
+      LFPDPPP=datos.
+
+      IDS: "CCOM:1390 Ter 1"; long articles split as "LFT:513#2", with articulo unchanged.
+
+      SOURCE PDFs: data/leyes/_fuentes/mercantil/{CCom,LFT,LFPC,LFPDPPP}.pdf from
+      diputados.gob.mx/LeyesBiblio/pdf/.
+
+      PARSER: scripts/leyes/mercantil.py. download_pdf(spec, force=False)->Path; parse_law(spec,
+      pdf_path)->Tuple[List[dict], dict]; write_jsonl(records, out_path)->None; verify_records(spec,
+      records, pdf_path, sample_n=5)->dict; main(argv=None)->int.
+
+      CLI: /usr/bin/python3 scripts/leyes/mercantil.py [--download] [--verify] (needs
+      PyMuPDF/fitz).
+
+      CONSTANTS/CLASSES: REPO_ROOT, FUENTES_DIR, SALIDA_DIR, MAX_CHUNK_CHARS, HEADER_MAX_Y,
+      FOOTER_MIN_Y; classes LeySpec, PdfLine.
+
+      OMITTED: transitorios and derogados (CCOM omitted 858, LFT 148, LFPC 8). Max
+      chunk 2500 chars.
+
+      CAUTION: LFPDPPP is the Nueva Ley (DOF 20-03-2025, last reform DOF 14-11-2025),
+      not the 2010 law.
+
+      CAUTION: LFT:513 (disease table) yields ~140 fragments, all with articulo "513".
+      Do not treat as 140 articles.
+
+      CHECKS: 0 header/footer garbage; 20/20 sampled articles match PDF head/tail.
+      pytest on backend/tests was NOT run.
+
+      CAUTION: never hand-write legal text. Regenerate only from the downloaded PDFs,
+      and stop if a source cannot be fetched.
+
+      ```'
+  duration_min: 11.9
 - id: T016
   title: 'Corpus: procesal civil (Jalisco y Código Nacional)'
   description: 'Descarga y parsea COMPLETOS el Código de Procedimientos Civiles del
