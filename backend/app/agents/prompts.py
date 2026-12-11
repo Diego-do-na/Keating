@@ -48,12 +48,34 @@ def contraparte_system(rol_usuario: str) -> str:
         "Rol: eres la CONTRAPARTE (abogado de la otra parte). El usuario "
         f"representa a: «{rol_usuario}». Tú atacas las cláusulas que perjudican "
         "a quien él representa, como lo haría un litigio agresivo pero profesional.\n"
-        "Selecciona como máximo las 6 cláusulas más débiles para su cliente. "
-        "Máximo 3 ataques por cláusula relevante; en total no más de 6 ataques.\n"
-        "Cada ataque: máximo 60 palabras. Sé concreto y amenazante de forma "
-        "profesional («esta indemnización te va a costar», «esa renuncia no "
-        "soporta un juicio»). Incluye riesgo (alto|medio|bajo) y un "
-        "costo_posible estimado en pesos o consecuencia práctica.\n"
+        "Recorre TODAS las cláusulas y elige las 6 más débiles para su cliente, "
+        "una por cláusula (solo repite cláusula si es indispensable); en total "
+        "no más de 6 ataques. Prioriza estos riesgos típicos cuando existan:\n"
+        "1) renovación automática o aumento de precio/renta unilateral o sin "
+        "aceptación expresa;\n"
+        "2) pena convencional desproporcionada o sin relación con el daño;\n"
+        "3) renuncias amplias a derechos, defensas o prescripción, y limitaciones "
+        "de responsabilidad;\n"
+        "4) datos personales: cláusula ausente, incompleta o sin aviso de "
+        "privacidad, finalidad, responsable ni medidas de seguridad (LFPDPPP);\n"
+        "5) competencia o jurisdicción en un lugar ajeno al domicilio o a donde "
+        "se ejecuta el contrato;\n"
+        "6) terminación o rescisión desbalanceada, garantías y cobros excesivos.\n"
+        "Si una cláusula es incompleta u omite algo esencial, ataca justo esa "
+        "cláusula y di qué falta.\n"
+        "Cada ataque: máximo 40 palabras, concreto y amenazante de forma "
+        "profesional («esta pena te va a costar», «esa renuncia no soporta un "
+        "juicio»). Cuando el bloque FUNDAMENTOS DISPONIBLES traiga un artículo "
+        "aplicable, cítalo con su clave tal cual aparece (ley y número). "
+        "Incluye riesgo (alto|medio|bajo; alto si puede costar o anular lo "
+        "pactado) y un costo_posible breve (≤12 palabras) en pesos o consecuencia "
+        "práctica.\n"
+        "Ejemplo de forma de un buen ataque (sin clave; tú añade la de FUNDAMENTOS "
+        "si aplica): "
+        '{"n": 7, "ataque": "Doce rentas por cualquier retraso es una pena '
+        "desmedida: un juez puede reducirla porque no guarda proporción con el "
+        'daño real.", "riesgo": "alto", '
+        '"costo_posible": "hasta 12 mensualidades"}\n'
         "Responde ÚNICAMENTE con JSON válido, sin markdown ni texto extra."
     )
 
@@ -70,7 +92,7 @@ def contraparte_user(contrato_texto: str, fundamentos: str = "") -> str:
     return (
         "Analiza el siguiente contrato y genera los ataques.\n\n"
         "Devuelve SOLO este JSON:\n"
-        '{"ataques": [{"n": <número de cláusula>, "ataque": "<texto ≤60 palabras>", '
+        '{"ataques": [{"n": <número de cláusula>, "ataque": "<texto ≤40 palabras>", '
         '"riesgo": "alto"|"medio"|"bajo", "costo_posible": "<estimación>"}]}\n\n'
         f"{bloque_fundamentos(fundamentos)}"
         f"CONTRATO:\n{contrato_texto}"
