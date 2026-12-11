@@ -307,3 +307,47 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T009
+  title: 'Sección Juicio: tres agentes en vivo y veredicto'
+  description: 'Implementa frontend/src/pages/Juicio.tsx. Tarjeta del escenario: textarea
+    con 2 ejemplos clicables como Pill, chips de cláusulas perdidas que se usarán,
+    botón primario ''Iniciar juicio''. Sala: tres GlassCard en columnas (Actor, Juez
+    al centro y más alto, Demandado), cada una con AgentPresence (working el que habla,
+    idle los demás) y su texto en streaming con cursor parpadeante. Veredicto: Kpi
+    hero con la probabilidad de ganar del usuario según su rol en figure grande, barra
+    dividida actor vs demandado animada, lista de argumentos débiles con Pill attention,
+    chips de cláusulas decisivas con su título desde sesion.contrato, y el resumen
+    del juez. Botones ''Nuevo juicio'' y ''Volver al sparring''. Error y vacío según
+    §10. Componentes en frontend/src/components/juicio/. UI: React + TypeScript +
+    Tailwind v4. Lee docs/DISENO.md completo (la sección 0 manda). Tokens, fuentes,
+    clases .glass/.label/.figure y utilidades (bg-surface, text-muted, border-borde,
+    bg-danger-soft, font-mono, rounded-kt...) YA existen en frontend/src/index.css:
+    no inventes colores ni los dupliques. Usa los componentes de frontend/src/components/ui
+    (index.ts). Resuelve los cinco estados de la sección 10 (vacío, trabajando, con
+    datos, error, éxito). Trabaja con VITE_USE_MOCK=1 npm run dev (datos en src/api/mock.ts)
+    y llama a la API SOLO vía api de src/api/client.ts. Las páginas reciben PaginaProps
+    (sesion, setSesion, ir) y NO dibujan barra lateral ni barra superior: eso es del
+    shell. Prueba en tema noche y claro. Reglas: lee SPEC.md y AGENTS.md primero.
+    La forma de la API vive en backend/app/schemas.py y frontend/src/api/types.ts:
+    no la cambies. Todo el código es nuevo y se escribe hoy (nada copiado de otros
+    proyectos). Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo.
+    Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones
+    y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo que funcione bien
+    antes de pulir.'
+  scope:
+  - frontend/src/pages/Juicio.tsx
+  - frontend/src/components/juicio/
+  depends_on:
+  - T005
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  - cursor-agent
+  - copilot
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
