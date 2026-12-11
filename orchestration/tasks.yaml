@@ -573,11 +573,21 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T006
+  claimed_at: '2026-12-11T18:15:33+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 7.4
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 3 (+6.0)
+    - standard task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
 - id: T007
   title: 'Sección Contrato: subir PDF y elegir rol'
   description: 'Implementa frontend/src/pages/Upload.tsx (conserva la interfaz PaginaProps
