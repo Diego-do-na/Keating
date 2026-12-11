@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { Pantalla, Sesion } from "../App";
 import { api } from "../api/client";
-import { AgentPresence, Aviso, Button, GlassCard, Kpi } from "../components/ui";
+import { AgentPresence, AnimatedNumber, Aviso, Button, GlassCard, Kpi } from "../components/ui";
 import {
   EstadoError,
   EstadoTrabajando,
@@ -309,11 +309,19 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
       {mostrandoDatos && (
         <div className="flex flex-col gap-5">
           {/* Fila de KPIs: cifra principal de cláusulas en variante hero */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 kt-in">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Kpi
               hero
+              className="kt-in"
+              style={{ animationDelay: "0ms" }}
               label="Cláusulas detectadas"
-              figure={contrato.clausulas.length}
+              figure={
+                <AnimatedNumber
+                  key={contrato.id}
+                  value={contrato.clausulas.length}
+                  duration={550}
+                />
+              }
               sub={
                 avisoExito?.nombreArchivo ? (
                   <span className="font-mono">{avisoExito.nombreArchivo}</span>
@@ -323,6 +331,8 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
               }
             />
             <Kpi
+              className="kt-in"
+              style={{ animationDelay: "50ms" }}
               label="Tu rol en negociación"
               figure={
                 <span className="text-[20px] leading-tight block truncate">
@@ -336,6 +346,8 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
               }
             />
             <Kpi
+              className="kt-in"
+              style={{ animationDelay: "100ms" }}
               label="Entorno local"
               figure="100%"
               sub={
@@ -382,8 +394,9 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
             </div>
           </GlassCard>
 
-          {/* Tabla de cláusulas con panel lateral de detalle */}
+          {/* Tarjetas de cláusulas con panel lateral de detalle */}
           <TablaClausulas
+            key={contrato.id}
             clausulas={contrato.clausulas}
             preambulo={contrato.preambulo}
           />

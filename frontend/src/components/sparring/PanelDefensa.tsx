@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import type { Ataque, Clausula, DefensaOut } from "../../api/types";
+import { FxEscaneo } from "../../fx";
 import { ListaFundamentos } from "../fundamentos";
-import { AgentPresence, Aviso, Button, Pill, RiesgoPill, SidePanel } from "../ui";
+import {
+  AgentPresence,
+  AnimatedNumber,
+  Aviso,
+  Button,
+  Pill,
+  RiesgoPill,
+  SidePanel,
+  StreamingText,
+  useReducedMotion,
+} from "../ui";
 
 export type ResultadoDefensa = DefensaOut & { defensa: string };
 
@@ -20,6 +31,8 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
   const [error, setError] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [ancho, setAncho] = useState(0);
+  const [replicaReciente, setReplicaReciente] = useState(false);
+  const reducido = useReducedMotion();
 
   const n = ataque?.n;
   useEffect(() => {
@@ -27,24 +40,41 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
     setError("");
     setCopiado(false);
     setEnviando(false);
+    setReplicaReciente(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n]);
 
-  // Barra animada: arranca en 0 y crece al puntaje.
+  // Barra animada: arranca en 0 y crece suavemente al puntaje.
   useEffect(() => {
+    if (!resultado) {
+      setAncho(0);
+      return;
+    }
+    const objetivo = Math.max(0, Math.min(100, resultado.puntaje));
+    if (reducido) {
+      setAncho(objetivo);
+      return;
+    }
     setAncho(0);
-    if (!resultado) return;
-    const id = requestAnimationFrame(() => setAncho(Math.max(0, Math.min(100, resultado.puntaje))));
-    return () => cancelAnimationFrame(id);
-  }, [resultado, n]);
+    let innerId = 0;
+    const outerId = requestAnimationFrame(() => {
+      innerId = requestAnimationFrame(() => setAncho(objetivo));
+    });
+    return () => {
+      cancelAnimationFrame(outerId);
+      cancelAnimationFrame(innerId);
+    };
+  }, [resultado, n, reducido]);
 
   async function defender() {
     if (!ataque) return;
     setEnviando(true);
     setError("");
+    setReplicaReciente(true);
     try {
       await onDefender(ataque.n, texto.trim());
     } catch {
+      setReplicaReciente(false);
       setError("No se pudo calificar tu defensa. Revisa la conexión con el modelo e inténtalo de nuevo.");
     } finally {
       setEnviando(false);
@@ -79,7 +109,14 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
 
           <section className="flex flex-col gap-2">
             <AgentPresence state="idle" size="sm" name="Contraparte" phrase="Ataca esta cláusula" />
-            <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">{ataque.ataque}</div>
+            <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">
+              <StreamingText
+                key={ataque.n}
+                text={ataque.ataque}
+                active={!resultado}
+                charsPerSec={145}
+              />
+            </div>
             {ataque.fundamentos && ataque.fundamentos.length > 0 && (
               <div className="flex flex-col gap-1.5 pt-1">
                 <span className="label">Fundamentos del ataque</span>
@@ -118,15 +155,32 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
                 Defender cláusula
               </Button>
             )}
-            {enviando && <AgentPresence state="working" size="sm" name="Contraparte" phrase="Evaluando tu defensa…" />}
+            {enviando && (
+              <div className="relative overflow-hidden rounded-kt border border-borde bg-surface px-3.5 py-2.5">
+                <FxEscaneo activo={enviando} tono="savings" opacidad={0.45} />
+                <AgentPresence
+                  state="working"
+                  size="sm"
+                  name="Contraparte"
+                  phrase="Evaluando tu defensa…"
+                  className="relative z-[1]"
+                />
+              </div>
+            )}
             {error && <Aviso tipo="error" titulo="Algo salió mal" detalle={error} />}
           </section>
 
           {resultado && (
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-4 kt-in">
               <div className="flex flex-col gap-2">
                 <AgentPresence state="done" size="sm" name="Contraparte" phrase="Réplica" />
-                <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">{resultado.replica}</div>
+                <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">
+                  <StreamingText
+                    text={resultado.replica}
+                    active={replicaReciente}
+                    charsPerSec={130}
+                  />
+                </div>
                 {resultado.fundamentos && resultado.fundamentos.length > 0 && (
                   <div className="flex flex-col gap-1.5 pt-1">
                     <span className="label">Fundamentos de la réplica</span>
@@ -138,7 +192,13 @@ export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, on
               <div>
                 <span className="label">Puntaje de tu defensa</span>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <span className="figure">{resultado.puntaje}</span>
+                  <span className="figure">
+                    <AnimatedNumber
+                      key={`${ataque.n}-${resultado.puntaje}`}
+                      value={resultado.puntaje}
+                      duration={700}
+                    />
+                  </span>
                   <span className="text-muted text-kt-sm font-mono">/ 100</span>
                 </div>
                 <div
