@@ -85,6 +85,8 @@ tasks:
   agents:
   - copilot
   - cursor-agent
+  - muse
+  - claude
   kind: backend
   status: todo
   owner: null
@@ -124,6 +126,8 @@ tasks:
   agents:
   - copilot
   - cursor-agent
+  - muse
+  - claude
   kind: backend
   status: todo
   owner: null
@@ -242,6 +246,7 @@ tasks:
   - agy
   - cursor-agent
   - copilot
+  - claude
   kind: frontend
   status: todo
   owner: null
@@ -286,6 +291,7 @@ tasks:
   - agy
   - cursor-agent
   - copilot
+  - claude
   kind: frontend
   status: todo
   owner: null
@@ -330,6 +336,7 @@ tasks:
   - agy
   - cursor-agent
   - copilot
+  - claude
   kind: frontend
   status: todo
   owner: null
@@ -374,6 +381,7 @@ tasks:
   - agy
   - cursor-agent
   - copilot
+  - claude
   kind: frontend
   status: todo
   owner: null
@@ -412,6 +420,8 @@ tasks:
   agents:
   - cursor-agent
   - copilot
+  - claude
+  - muse
   kind: debug
   status: todo
   owner: null
@@ -442,6 +452,7 @@ tasks:
   - agy
   - cursor-agent
   - copilot
+  - claude
   kind: frontend
   status: todo
   owner: null
@@ -471,6 +482,7 @@ tasks:
   suggested_model: haiku
   agents:
   - copilot
+  - muse
   kind: docs
   status: todo
   owner: null
