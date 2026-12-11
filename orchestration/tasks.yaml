@@ -1169,7 +1169,11 @@ tasks:
   handoff:
     notes: '[human note] Endurecer: en sparring y juicio atrapar OverflowError e inf/nan
       al redondear puntajes y probabilidades; en /defensa no convertir cualquier KeyError
-      en 404, solo el de cláusula inexistente.'
+      en 404, solo el de cláusula inexistente.
+
+      [human note] Sparring.tsx: solo llamar api.ataques y resetear sesion si sesion.ataques
+      está vacío o cambió el contrato; al volver desde Juicio conservar ataques, defendidas
+      y perdidas.'
 - id: T011
   title: Pulido visual con la lista de comprobación
   description: 'Recorre la lista de comprobación de docs/DISENO.md §14 en tema noche
