@@ -5193,10 +5193,10 @@ tasks:
   - agy
   tier: heavy
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T032
+  claimed_at: '2026-12-11T21:19:57+00:00'
   done_at: null
   handoff:
     notes: '[human note] Las clases ex-* y var(--ex-serif) de components/expediente/
@@ -5204,6 +5204,17 @@ tasks:
       oro, riesgo-*, font-serif). Hazlo con un alias en index.css que mapee --ex-*
       a los tokens, sin editar archivos de T031 fuera de tu scope. Si algo no cuadra
       visualmente, dilo.'
+  agent: agy
+  route:
+    mode: router
+    score: 2.634
+    tier: heavy
+    kind: frontend
+    reasons:
+    - frontend is a strength (+2.5)
+    - heavy task for cost 3 agent (-1.0)
+    - pinned to agy (+2.0)
+    - history on frontend (-0.2)
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
