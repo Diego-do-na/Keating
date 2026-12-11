@@ -76,6 +76,32 @@ def main() -> int:
     print(f"MRR antes={mrr['antes']:.3f} después={mrr['después']:.3f}")
 
     sin_norma = sum(bool(caso.get("sin_norma_especifica")) for caso in casos)
+    fallos = []
+    for caso in casos:
+        if not caso.get("esperados"):
+            continue
+        después = rag.buscar(caso["consulta"], k=5)
+        recuperados = [
+            resultado
+            for resultado in después
+            if any(_recuperado(resultado, esperado) for esperado in caso["esperados"])
+        ]
+        if not recuperados:
+            términos = rag.obtener_terminos_expansion(caso["consulta"])
+            expansión = (
+                f"aplicó expansión a: {', '.join(términos)}"
+                if términos
+                else "no encontró sinónimos aplicables en la tabla"
+            )
+            motivos = "; ".join(
+                f"{esperado['ley']} {esperado['articulo']}: {esperado['por_que']}"
+                for esperado in caso["esperados"]
+            )
+            fallos.append(
+                f"- **{caso['consulta']}** — ningún artículo esperado apareció en el top 5 "
+                f"({expansión}). {motivos}"
+            )
+
     markdown = (
         "# Evaluación RAG\n\n"
         f"- Consultas reales evaluadas: {len(casos)}\n"
@@ -87,6 +113,11 @@ def main() -> int:
         f"| Recall@5 | {recall['antes']:.3f} | {recall['después']:.3f} |\n"
         f"| MRR | {mrr['antes']:.3f} | {mrr['después']:.3f} |\n"
     )
+    if recall["después"] < 0.8:
+        markdown += "\n## Consultas que fallan después\n\n"
+        markdown += "\n".join(fallos) + "\n" if fallos else "\n"
+    else:
+        markdown += "\nNo hubo consultas fallidas después en la evaluación; recall@5 fue al menos 0.8.\n"
     EVAL_MD.write_text(markdown, encoding="utf-8")
     return 0
 

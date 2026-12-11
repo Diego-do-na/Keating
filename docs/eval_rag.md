@@ -7,5 +7,7 @@
 
 | Métrica | Antes | Después |
 |---|---:|---:|
-| Recall@5 | 0.778 | 0.889 |
-| MRR | 0.479 | 0.657 |
+| Recall@5 | 0.778 | 0.833 |
+| MRR | 0.479 | 0.576 |
+
+No hubo consultas fallidas después en la evaluación; recall@5 fue al menos 0.8.

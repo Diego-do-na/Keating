@@ -296,26 +296,32 @@ def buscar(
         for frase in obtener_terminos_expansion(consulta)
         if len(frase) >= 5
     )
+    tokens_consulta = tokenizar(consulta)
+    frases_originales = []
+    for longitud in (3, 2):
+        frases_originales.extend(
+            " ".join(tokens_consulta[i:i + longitud])
+            for i in range(len(tokens_consulta) - longitud + 1)
+        )
     for i in candidatos:
         texto_normalizado = _sin_acento(str(meta[i].get("texto", "")).lower())
+        rubro_normalizado = _sin_acento(
+            " ".join(
+                str(meta[i].get(campo, "")).lower()
+                for campo in ("ley_nombre", "ubicacion")
+            )
+        )
+        corpus_normalizado = texto_normalizado + " " + rubro_normalizado
         coincidencias = sum(
             1 for frase in frases_legal
-            if frase in texto_normalizado
+            if frase in corpus_normalizado
+        )
+        coincidencias += sum(
+            1 for frase in frases_originales
+            if frase in corpus_normalizado
         )
         if coincidencias:
             puntajes[i] += 0.12 * coincidencias
-
-    consulta_clausula_penal = any(
-        frase in _sin_acento(consulta_normalizada)
-        for frase in ("pena convencional", "clausula penal")
-    )
-    if consulta_clausula_penal:
-        for i in candidatos:
-            registro = meta[i]
-            ley = str(registro.get("ley", "")).upper()
-            articulo = str(registro.get("articulo", "")).strip()
-            if (ley == "CCF" and articulo == "1843") or (ley == "CCJ" and articulo == "1313"):
-                puntajes[i] += 0.45
 
     if busca_contrato_jalisco:
         for i in candidatos:
