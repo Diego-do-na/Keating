@@ -263,3 +263,47 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T008
+  title: 'Sección Sparring: ataques, defensa y marcador'
+  description: 'Implementa frontend/src/pages/Sparring.tsx. Al entrar llama api.ataques;
+    AgentPresence ''Contraparte'' en working (''Buscando cláusulas débiles…'') mientras
+    llegan. Fila de Kpi arriba: Ataques recibidos, Defendidas (X de Y), Puntaje promedio
+    (hero). Tabla de cláusulas atacadas (CL. en mono, título, RiesgoPill, costo posible
+    en mono); clic o Enter abre SidePanel con: texto de la cláusula, el ataque como
+    mensaje de la Contraparte, costo destacado, textarea de defensa, botón primario
+    ''Defender cláusula'' que llama api.defensa, luego réplica, puntaje en figure
+    con barra animada y redacción sugerida con ''Copiar redacción''. Puntaje menor
+    a 60: la cláusula pasa a sesion.perdidas y se marca ''PERDIDA'' con Pill danger.
+    Botón primario ''Llevar a juicio'' arriba a la derecha. Componentes en frontend/src/components/sparring/.
+    UI: React + TypeScript + Tailwind v4. Lee docs/DISENO.md completo (la sección
+    0 manda). Tokens, fuentes, clases .glass/.label/.figure y utilidades (bg-surface,
+    text-muted, border-borde, bg-danger-soft, font-mono, rounded-kt...) YA existen
+    en frontend/src/index.css: no inventes colores ni los dupliques. Usa los componentes
+    de frontend/src/components/ui (index.ts). Resuelve los cinco estados de la sección
+    10 (vacío, trabajando, con datos, error, éxito). Trabaja con VITE_USE_MOCK=1 npm
+    run dev (datos en src/api/mock.ts) y llama a la API SOLO vía api de src/api/client.ts.
+    Las páginas reciben PaginaProps (sesion, setSesion, ir) y NO dibujan barra lateral
+    ni barra superior: eso es del shell. Prueba en tema noche y claro. Reglas: lee
+    SPEC.md y AGENTS.md primero. La forma de la API vive en backend/app/schemas.py
+    y frontend/src/api/types.ts: no la cambies. Todo el código es nuevo y se escribe
+    hoy (nada copiado de otros proyectos). Toca SOLO los archivos de tu scope; si
+    necesitas otro, detente y dilo. Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md
+    con lo que expones y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo
+    que funcione bien antes de pulir.'
+  scope:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  depends_on:
+  - T005
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  - cursor-agent
+  - copilot
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
