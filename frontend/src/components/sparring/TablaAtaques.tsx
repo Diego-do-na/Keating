@@ -25,12 +25,12 @@ export function TablaAtaques({
       <table className="w-full border-collapse text-left text-kt-base">
         <thead>
           <tr className="border-b border-borde">
-            <th className="label px-4 py-3 w-[72px]">Cl.</th>
-            <th className="label px-4 py-3">Cláusula</th>
-            <th className="label px-4 py-3">Riesgo</th>
-            <th className="label px-4 py-3">Fundamento</th>
-            <th className="label px-4 py-3">Costo posible</th>
-            <th className="label px-4 py-3 w-[120px]">Estado</th>
+            <th scope="col" className="label px-4 py-3 w-[80px]">Cl.</th>
+            <th scope="col" className="label px-4 py-3">Cláusula</th>
+            <th scope="col" className="label px-4 py-3">Riesgo</th>
+            <th scope="col" className="label px-4 py-3">Fundamento</th>
+            <th scope="col" className="label px-4 py-3">Costo posible</th>
+            <th scope="col" className="label px-4 py-3 w-[124px]">Estado</th>
           </tr>
         </thead>
         <tbody>
@@ -57,9 +57,11 @@ export function TablaAtaques({
                   }
                 }}
                 style={{ animationDelay: `${retrasoMs}ms` }}
-                className="kt-in cursor-pointer border-b border-borde last:border-b-0 hover:bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                className="kt-in cursor-pointer border-b border-borde last:border-b-0 hover:bg-savings-soft/60 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--kt-focus-ring)] focus-visible:outline-offset-[-2px]"
               >
-                <td className="px-4 py-3 align-top font-mono text-secundario whitespace-nowrap">CL. {a.n}</td>
+                <td className="px-4 py-3 align-top font-mono font-medium text-savings whitespace-nowrap">
+                  CL. {String(a.n).padStart(2, "0")}
+                </td>
                 <td className="px-4 py-3 align-top">
                   <div className="font-medium text-texto">{cl?.titulo ?? `Cláusula ${a.n}`}</div>
                   <p className="m-0 mt-1 text-kt-sm text-secundario leading-snug line-clamp-2">
