@@ -1055,11 +1055,11 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-claude
   branch: task/T008
   claimed_at: '2026-12-11T18:26:53+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:31:03+00:00'
   agent: claude
   route:
     mode: router
@@ -1071,6 +1071,78 @@ tasks:
     - standard task for cost 4 agent (-0.5)
     - pinned to claude (+2.0)
   released_from: diego-cursor-agent
+  handoff:
+    files:
+    - frontend/src/components/sparring/PanelDefensa.tsx
+    - frontend/src/components/sparring/TablaAtaques.tsx
+    - frontend/src/components/sparring/index.ts
+    - frontend/src/pages/Sparring.tsx
+    commits:
+    - 'feat(sparring): pantalla de ataques, defensa y marcador'
+    notes: '# T008 Sparring
+
+      Hecho: frontend/src/pages/Sparring.tsx (default export Sparring) + components/sparring/{TablaAtaques,PanelDefensa,index}.
+
+      - Llama api.ataques al entrar (re-lanza si cambia contrato/rol); guarda sesion.ataques,
+      sesion.defendidas, sesion.perdidas (puntaje < 60 => perdida, PERDIDA Pill danger).
+
+      - TablaAtaques({ataques, clausulas, perdidas, defendidas, onAbrir}); PanelDefensa({ataque,
+      clausula, resultado, perdida, onClose, onDefender}).
+
+      - 5 estados: sin contrato, trabajando (AgentPresence + Skeleton), datos, error
+      (Aviso + reintentar), éxito (todas defendidas).
+
+      Pendiente: no probé visualmente en navegador (solo `tsc -b` limpio); sin tests.
+      Al re-entrar a la pantalla se regeneran ataques y se reinician defensas.
+
+      ## Lessons
+
+      - `npx tsc -b` en el worktree requiere enlazar temporalmente node_modules del
+      checkout principal; borra también frontend/tsconfig.tsbuildinfo.
+
+      - Botón primario: pasar `!text-inverso` (cascada Tailwind v4).'
+    card: '**INTERFACE CARD: T008 Sparring** (`frontend/src/pages/Sparring.tsx`)
+
+      - Page: `export default function Sparring`, takes `PaginaProps` (`sesion`, `setSesion`,
+      `ir`). It draws no sidebar or topbar; the shell does.
+
+      - API: `api.ataques` on entry (re-throws if contract or role changes); `api.defensa`
+      from the defense panel. Call only through `src/api/client.ts`.
+
+      - `TablaAtaques({ ataques, clausulas, perdidas, defendidas, onAbrir })`: `export
+      interface TablaAtaquesProps`, `export function TablaAtaques`.
+
+      - `PanelDefensa({ ataque, clausula, resultado, perdida, onClose, onDefender
+      })`: `export type ResultadoDefensa`, `export interface PanelDefensaProps`, `export
+      function PanelDefensa`.
+
+      - Both live in `frontend/src/components/sparring/` (barrel `index.ts`).
+
+      - Session state: `sesion.ataques`, `sesion.defendidas`, `sesion.perdidas`. Score
+      < 60 moves the clause into `sesion.perdidas` and shows `PERDIDA` as a Pill danger.
+
+      - States: sin contrato, trabajando (AgentPresence + Skeleton), datos, error
+      (Aviso + reintentar), éxito (all defended).
+
+      - Dev: `VITE_USE_MOCK=1 npm run dev` (mock data in `src/api/mock.ts`).
+
+      - Don''t edit `backend/app/schemas.py` or `frontend/src/api/types.ts`. Use existing
+      tokens and classes from `src/index.css`; don''t duplicate them.
+
+      - Gotchas: re-entering regenerates attacks and resets defenses. Primary buttons
+      need `!text-inverso` (Tailwind v4 cascade). `npx tsc -b` in a worktree needs
+      node_modules linked from the main checkout; delete `frontend/tsconfig.tsbuildinfo`
+      afterward.
+
+      - Unverified: no browser visual check (only `tsc -b` ran clean), no tests. The
+      handoff doesn''t confirm ''Llevar a juicio'' or ''Copiar redacción''.'
+  tokens:
+    input: 28
+    output: 15275
+    cache_read: 683412
+    cache_write: 98795
+    sessions: 2
+  duration_min: 4.2
 - id: T009
   title: 'Sección Juicio: tres agentes en vivo y veredicto'
   description: 'Implementa frontend/src/pages/Juicio.tsx. Tarjeta del escenario: textarea
@@ -1448,3 +1520,22 @@ memory:
   - backend
   source: T003
   at: '2026-12-11T18:27:03+00:00'
+- id: M021
+  text: '`npx tsc -b` en el worktree requiere enlazar temporalmente node_modules del
+    checkout principal; borra también frontend/tsconfig.tsbuildinfo.'
+  paths:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  kinds:
+  - frontend
+  source: T008
+  at: '2026-12-11T18:31:03+00:00'
+- id: M022
+  text: 'Botón primario: pasar `!text-inverso` (cascada Tailwind v4).'
+  paths:
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/components/sparring/
+  kinds:
+  - frontend
+  source: T008
+  at: '2026-12-11T18:31:03+00:00'
