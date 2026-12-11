@@ -3444,7 +3444,22 @@ tasks:
       completo bajo 45 s, juicio completo bajo 100 s). Probar prompts con pocos ejemplos,
       temperatura baja, salida JSON estricta y num_ctx. Elegir por metrica, dejar
       el modelo elegido como valor por defecto en config y documentar la tabla de
-      comparacion en docs/eval_modelo.md.'
+      comparacion en docs/eval_modelo.md.
+
+      [human note] Prioridad precision, en este orden. 1) Baja NUM_CTX a 8192 en backend/app/config.py
+      (Qwen ocupa 21 GB con 24576 y la Mac hace swap); mide que latencia y calidad
+      no empeoren. 2) Lee docs/eval.md y docs/eval.json: identifica que trampas se
+      escapan en arrendamiento (recall 60 por ciento, peor caso 40) y por que. Mejora
+      prompts del sparring con pocos ejemplos y reglas explicitas para datos personales
+      y jurisdiccion, temperatura baja y JSON estricto. 3) Compara qwen2.5:14b contra
+      qwen3:8b en deteccion, citas validas y latencia (ataque menos de 45 s, juicio
+      menos de 100 s; hoy el juicio tarda 94 a 126 s y peor caso 182 s). 4) Corre
+      UNA sola ejecucion por contrato y compara con el resultado actual. Un solo proceso
+      contra Ollama a la vez. 5) NO cambies la metrica para que salga mejor y NO metas
+      bonificaciones especificas por articulo. La cifra 100 por ciento de ataques
+      con fundamento es casi por construccion (respaldo de recuperacion); reportala
+      aparte de las citas explicitas del modelo. Guarda el resultado en docs/eval_modelo.md.
+      Elige el modelo por defecto y documentalo.'
 - id: T024
   title: Informe de auditoría exportable
   description: 'Backend: POST /api/informe que recibe InformeIn {id, rol_usuario,
