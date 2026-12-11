@@ -1032,11 +1032,21 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T009
+  claimed_at: '2026-12-11T18:26:57+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 10.34
+    tier: standard
+    kind: frontend
+    reasons:
+    - unlocks 3 (+6.0)
+    - frontend is a strength (+2.5)
+    - pinned to agy (+2.0)
 - id: T010
   title: Integración de punta a punta con Qwen real
   description: 'Con todo mergeado: levanta backend (cd backend && uvicorn app.main:app
