@@ -9,6 +9,14 @@ from app.schemas import Clausula, JuicioIn
 from app import store
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _sin_rag(monkeypatch):
+    monkeypatch.setattr("app.rag.buscar", lambda *a, **k: [])
+
+
 def _stream_response(response):
     async def leer():
         chunks = []
@@ -121,3 +129,45 @@ def test_probabilidades_suman_100_y_sse_tiene_fin(monkeypatch):
     veredicto = next(item for item in data if item.get("tipo") == "veredicto")
     assert veredicto["prob_actor"] + veredicto["prob_demandado"] == 100
     assert data[-1] == {"tipo": "fin"}
+
+
+def _frag(ley="CCJ", art="1987", texto="Las partes pueden pactar una pena convencional."):
+    from app.rag import Fragmento
+
+    return Fragmento(id=f"{ley}-{art}", ley=ley, ley_nombre=ley, articulo=art, texto=texto,
+                     fuente_url="https://example.test/ley", tipo="ley")
+
+
+def test_juicio_con_rag_recupera_k8_y_veredicto_lleva_fundamentos(monkeypatch):
+    llamadas = []
+
+    def buscar(consulta, k=5, **_k):
+        llamadas.append((consulta, k))
+        return [_frag(), _frag(art="2000", texto="Otro artículo.")]
+
+    monkeypatch.setattr("app.rag.buscar", buscar)
+    prompts_vistos = []
+
+    async def stream(system, messages):
+        prompts_vistos.append(messages[0]["content"])
+        yield "Aplica el art. 1987 del CCJ y el art. 7777 del CCJ."
+
+    async def chat_json(system, messages, fallback):
+        return {"prob_actor": 60, "prob_demandado": 40, "argumentos_debiles": [],
+                "clausulas_decisivas": [1], "resumen": "Conforme al art. 2000 del CCJ."}
+
+    monkeypatch.setattr("app.llm.stream", stream)
+    monkeypatch.setattr("app.llm.chat_json", chat_json)
+
+    async def ejecutar():
+        return [e async for e in juicio.simular_juicio(
+            "[Cláusula 1] Pena del 20% diario.\n\n[Cláusula 2] Otra.", "Dejó de pagar", [1])]
+
+    eventos = asyncio.run(ejecutar())
+    assert len(llamadas) == 1 and llamadas[0][1] == 8
+    assert "Dejó de pagar" in llamadas[0][0] and "Pena del 20%" in llamadas[0][0]
+    assert all("FUNDAMENTOS DISPONIBLES" in p for p in prompts_vistos)
+    # El transcript que ven los turnos siguientes ya no trae la cita inválida.
+    assert "7777" not in prompts_vistos[-1]
+    veredicto = eventos[-1]
+    assert {f.articulo for f in veredicto.fundamentos} == {"1987", "2000"}

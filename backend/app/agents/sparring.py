@@ -5,12 +5,14 @@ cláusula se guarda en memoria de este módulo para el árbitro.
 """
 from __future__ import annotations
 
+import asyncio
 from typing import AsyncIterator
 
 from pydantic import ValidationError
 
 from .. import llm, sse, store
 from ..schemas import Ataque, ContratoOut, DefensaOut
+from . import fundamentos as fund
 from . import prompts
 
 # Último ataque emitido por (id de contrato, número de cláusula).
@@ -40,6 +42,7 @@ def ultimo_ataque(contrato_id: str, n: int) -> str:
 def _preparar_item(item: dict) -> dict:
     """Qwen a veces manda riesgo en mayúsculas o el costo como número."""
     out = dict(item)
+    out.pop("fundamentos", None)  # los pone el backend, no el modelo
     riesgo = out.get("riesgo")
     if isinstance(riesgo, str):
         out["riesgo"] = riesgo.strip().lower()
@@ -112,13 +115,25 @@ def defensa_out(data: dict, clausula_texto: str) -> DefensaOut:
 async def emitir_ataques(contrato: ContratoOut, rol_usuario: str) -> AsyncIterator[str]:
     """Una llamada a la contraparte y un evento SSE por ataque válido."""
     texto = store.texto_completo(contrato)
+    numeros = {cl.n for cl in contrato.clausulas}
+    # Fundamentos: k=3 por cláusula, unidos sin repetir (máx. 20).
+    listas = await asyncio.gather(
+        *(fund.recuperar(f"{cl.titulo}\n{cl.texto}", 3) for cl in contrato.clausulas)
+    )
+    por_clausula = {cl.n: lista for cl, lista in zip(contrato.clausulas, listas)}
+    todos = fund.unir(listas)
     data = await llm.chat_json(
         prompts.contraparte_system(rol_usuario),
-        [{"role": "user", "content": prompts.contraparte_user(texto)}],
+        [{"role": "user", "content": prompts.contraparte_user(texto, fund.contexto(todos))}],
         fallback={"ataques": []},
     )
-    numeros = {cl.n for cl in contrato.clausulas}
     for ataque in normalizar_ataques(data, numeros):
+        permitidos = por_clausula.get(ataque.n, [])
+        limpio, citados = fund.depurar(ataque.ataque, todos)
+        if not limpio:
+            continue
+        ataque.ataque = limpio
+        ataque.fundamentos = fund.fundamentos_de(citados, permitidos)
         recordar_ataque(contrato.id, ataque.n, ataque.ataque)
         yield sse.evento(ataque)
 
@@ -130,9 +145,18 @@ async def calificar(contrato: ContratoOut, n: int, defensa: str) -> DefensaOut:
         raise KeyError(n)
     texto = f"{clausula.titulo}\n{clausula.texto}".strip()
     ataque = ultimo_ataque(contrato.id, n)
+    frags = await fund.recuperar(texto, 3)
     data = await llm.chat_json(
         prompts.arbitro_system(),
-        [{"role": "user", "content": prompts.arbitro_user(texto, ataque, defensa)}],
+        [{"role": "user", "content": prompts.arbitro_user(texto, ataque, defensa, fund.contexto(frags))}],
         fallback=dict(FALLBACK_DEFENSA),
     )
-    return defensa_out(data, texto)
+    salida = defensa_out(data, texto)
+    salida.replica, c1 = fund.depurar(salida.replica, frags)
+    salida.redaccion_sugerida, c2 = fund.depurar(salida.redaccion_sugerida, frags)
+    if not salida.replica:
+        salida.replica = FALLBACK_DEFENSA["replica"]
+    if not salida.redaccion_sugerida:
+        salida.redaccion_sugerida = texto or FALLBACK_DEFENSA["redaccion_sugerida"]
+    salida.fundamentos = fund.fundamentos_de(c1 + [f for f in c2 if f not in c1], frags)
+    return salida
