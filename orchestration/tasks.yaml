@@ -1347,10 +1347,10 @@ tasks:
   - claude
   - muse
   kind: debug
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-muse
+  branch: task/T010
+  claimed_at: '2026-12-11T19:25:45+00:00'
   done_at: null
   handoff:
     notes: '[human note] Endurecer: en sparring y juicio atrapar OverflowError e inf/nan
@@ -1374,6 +1374,16 @@ tasks:
       escrito por el modelo, no el texto de respaldo con conteos (si el resumen siempre
       es el de respaldo hay un desajuste async/sync en llm.chat dentro de informe.py).
       Probar con un contrato demo completo y leer el resumen.'
+  agent: muse
+  route:
+    mode: router
+    score: 6.075
+    tier: standard
+    kind: debug
+    reasons:
+    - unlocks 2 (+4.8)
+    - standard task for cost 2 agent (-0.5)
+    - pinned to muse (+2.0)
 - id: T011
   title: Pulido visual con la lista de comprobación
   description: 'Recorre la lista de comprobación de docs/DISENO.md §14 en tema noche
