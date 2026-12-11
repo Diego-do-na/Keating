@@ -1,0 +1,398 @@
+{
+  "modelo": "qwen2.5:14b",
+  "ejecuciones": 3,
+  "indice_fragmentos": 10701,
+  "corridas": [
+    {
+      "run": 1,
+      "contratos": [
+        {
+          "contrato": "Arrendamiento local",
+          "clausulas": 13,
+          "ataques": [
+            {
+              "n": 5,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 7,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 8,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 9,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 10,
+              "riesgo": "bajo",
+              "fundamentos": 2
+            },
+            {
+              "n": 12,
+              "riesgo": "medio",
+              "fundamentos": 2
+            }
+          ],
+          "recall_trampas": 0.8,
+          "precision_ataques": 0.6666666666666666,
+          "porcentaje_ataques_con_fundamento": 1.0,
+          "citas_invalidas_eliminadas": 0,
+          "citas_invalidas_restantes": 0,
+          "veredicto_valido": true,
+          "probabilidades": [
+            60,
+            40
+          ],
+          "latencias_ms": {
+            "ingest": 146.5,
+            "sparring": 55975.8,
+            "defensa": 24510.0,
+            "juicio": 182191.5
+          }
+        },
+        {
+          "contrato": "Prestación de servicios",
+          "clausulas": 14,
+          "ataques": [
+            {
+              "n": 2,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 5,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 7,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 11,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 13,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 14,
+              "riesgo": "medio",
+              "fundamentos": 2
+            }
+          ],
+          "recall_trampas": 0.8,
+          "precision_ataques": 0.6666666666666666,
+          "porcentaje_ataques_con_fundamento": 1.0,
+          "citas_invalidas_eliminadas": 0,
+          "citas_invalidas_restantes": 0,
+          "veredicto_valido": true,
+          "probabilidades": [
+            60,
+            40
+          ],
+          "latencias_ms": {
+            "ingest": 97.8,
+            "sparring": 32244.9,
+            "defensa": 28710.8,
+            "juicio": 77659.5
+          }
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "contratos": [
+        {
+          "contrato": "Arrendamiento local",
+          "clausulas": 13,
+          "ataques": [
+            {
+              "n": 5,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 7,
+              "riesgo": "bajo",
+              "fundamentos": 2
+            },
+            {
+              "n": 8,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 9,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 12,
+              "riesgo": "bajo",
+              "fundamentos": 2
+            },
+            {
+              "n": 10,
+              "riesgo": "medio",
+              "fundamentos": 2
+            }
+          ],
+          "recall_trampas": 0.4,
+          "precision_ataques": 0.6666666666666666,
+          "porcentaje_ataques_con_fundamento": 1.0,
+          "citas_invalidas_eliminadas": 2,
+          "citas_invalidas_restantes": 0,
+          "veredicto_valido": true,
+          "probabilidades": [
+            30,
+            70
+          ],
+          "latencias_ms": {
+            "ingest": 44.1,
+            "sparring": 34055.2,
+            "defensa": 12101.7,
+            "juicio": 97043.2
+          }
+        },
+        {
+          "contrato": "Prestación de servicios",
+          "clausulas": 14,
+          "ataques": [
+            {
+              "n": 2,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 5,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 6,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 7,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 10,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 11,
+              "riesgo": "alto",
+              "fundamentos": 2
+            }
+          ],
+          "recall_trampas": 0.8,
+          "precision_ataques": 0.6666666666666666,
+          "porcentaje_ataques_con_fundamento": 1.0,
+          "citas_invalidas_eliminadas": 0,
+          "citas_invalidas_restantes": 0,
+          "veredicto_valido": true,
+          "probabilidades": [
+            70,
+            30
+          ],
+          "latencias_ms": {
+            "ingest": 22.1,
+            "sparring": 33730.6,
+            "defensa": 11347.7,
+            "juicio": 114537.4
+          }
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "contratos": [
+        {
+          "contrato": "Arrendamiento local",
+          "clausulas": 13,
+          "ataques": [
+            {
+              "n": 5,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 7,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 8,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 9,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 10,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 12,
+              "riesgo": "bajo",
+              "fundamentos": 2
+            }
+          ],
+          "recall_trampas": 0.6,
+          "precision_ataques": 0.6666666666666666,
+          "porcentaje_ataques_con_fundamento": 1.0,
+          "citas_invalidas_eliminadas": 0,
+          "citas_invalidas_restantes": 0,
+          "veredicto_valido": true,
+          "probabilidades": [
+            40,
+            60
+          ],
+          "latencias_ms": {
+            "ingest": 37.4,
+            "sparring": 31999.1,
+            "defensa": 13121.2,
+            "juicio": 99446.1
+          }
+        },
+        {
+          "contrato": "Prestación de servicios",
+          "clausulas": 14,
+          "ataques": [
+            {
+              "n": 2,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 5,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 7,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 6,
+              "riesgo": "medio",
+              "fundamentos": 2
+            },
+            {
+              "n": 10,
+              "riesgo": "alto",
+              "fundamentos": 2
+            },
+            {
+              "n": 11,
+              "riesgo": "alto",
+              "fundamentos": 2
+            }
+          ],
+          "recall_trampas": 0.8,
+          "precision_ataques": 0.6666666666666666,
+          "porcentaje_ataques_con_fundamento": 1.0,
+          "citas_invalidas_eliminadas": 0,
+          "citas_invalidas_restantes": 0,
+          "veredicto_valido": true,
+          "probabilidades": [
+            70,
+            30
+          ],
+          "latencias_ms": {
+            "ingest": 102.3,
+            "sparring": 39247.5,
+            "defensa": 13448.2,
+            "juicio": 91205.8
+          }
+        }
+      ]
+    }
+  ],
+  "resumen": [
+    {
+      "contrato": "Arrendamiento local",
+      "promedio": {
+        "recall_trampas": 0.6,
+        "precision_ataques": 0.6667,
+        "porcentaje_ataques_con_fundamento": 1.0,
+        "citas_invalidas_eliminadas": 0.7,
+        "citas_invalidas_restantes": 0.0,
+        "veredicto_valido": 1.0,
+        "latencias_ms": {
+          "ingest": 76.0,
+          "sparring": 40676.7,
+          "defensa": 16577.6,
+          "juicio": 126226.9
+        }
+      },
+      "peor": {
+        "recall_trampas": 0.4,
+        "precision_ataques": 0.6667,
+        "porcentaje_ataques_con_fundamento": 1.0,
+        "citas_invalidas_eliminadas": 2,
+        "citas_invalidas_restantes": 0,
+        "veredicto_valido": "sí",
+        "latencias_ms": {
+          "ingest": 146.5,
+          "sparring": 55975.8,
+          "defensa": 24510.0,
+          "juicio": 182191.5
+        }
+      }
+    },
+    {
+      "contrato": "Prestación de servicios",
+      "promedio": {
+        "recall_trampas": 0.8,
+        "precision_ataques": 0.6667,
+        "porcentaje_ataques_con_fundamento": 1.0,
+        "citas_invalidas_eliminadas": 0.0,
+        "citas_invalidas_restantes": 0.0,
+        "veredicto_valido": 1.0,
+        "latencias_ms": {
+          "ingest": 74.1,
+          "sparring": 35074.3,
+          "defensa": 17835.6,
+          "juicio": 94467.6
+        }
+      },
+      "peor": {
+        "recall_trampas": 0.8,
+        "precision_ataques": 0.6667,
+        "porcentaje_ataques_con_fundamento": 1.0,
+        "citas_invalidas_eliminadas": 0,
+        "citas_invalidas_restantes": 0,
+        "veredicto_valido": "sí",
+        "latencias_ms": {
+          "ingest": 102.3,
+          "sparring": 39247.5,
+          "defensa": 28710.8,
+          "juicio": 114537.4
+        }
+      }
+    }
+  ]
+}
