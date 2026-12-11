@@ -2718,6 +2718,46 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T025
+  title: 'vgpu: capa de efectos con respaldo CSS'
+  description: 'Instala vgpu con npm (`npm i vgpu` dentro de frontend/; docs en https://vgpu.sh,
+    tiene un MCP de solo lectura en https://vgpu.sh/api/mcp: úsalo si tu herramienta
+    lo permite). Debe quedar EMPAQUETADO en el build: nada de importar desde un CDN
+    ni pedir recursos remotos en ejecución, porque la demo corre sin WiFi. Crea frontend/src/fx/
+    con: (1) hook useFxActivo() que es true solo si hay WebGPU, no hay prefers-reduced-motion
+    y la pestaña está visible; (2) <FxFondo/>: fondo tecno detrás de todo (retícula
+    o campo de partículas con ondas suaves, colores de los tokens --kt-, opacidad
+    baja para no estorbar la lectura, límite de 30 fps, DPR máximo 1.5, pausa si la
+    pestaña está oculta); (3) <FxEscaneo/>: línea o barrido luminoso que se superpone
+    a un contenedor mientras algo carga (analizando contrato, el contrario ataca,
+    el juez delibera); (4) <FxPulso/>: halo animado para el agente que está hablando.
+    Cada componente DEBE tener respaldo CSS que se ve bien sin WebGPU (gradiente o
+    retícula estática con animación CSS ligera). Si vgpu falla al inicializar, cae
+    al respaldo sin romper la página (try/catch). Exporta todo desde frontend/src/fx/index.ts.
+    NO montes los componentes en las pantallas: eso es otra tarea. Reglas: lee SPEC.md,
+    AGENTS.md y docs/DISENO.md primero. Todo el código es nuevo y se escribe hoy.
+    Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo. Commits
+    pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones y una
+    sección ## Lessons. Todo debe funcionar SIN internet (nada de CDN ni fuentes remotas).
+    Verifica con `npx tsc -b` y `npm run build` dentro de frontend/. Respeta prefers-reduced-motion.
+    Entrega antes de pulir: hay poco tiempo.'
+  scope:
+  - frontend/src/fx/
+  - frontend/package.json
+  - frontend/package-lock.json
+  depends_on: []
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  - muse
+  - claude
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
