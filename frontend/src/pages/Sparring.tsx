@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
-import type { Ataque } from "../api/types";
+import type { Ataque, InformeIn } from "../api/types";
 import { FxEscaneo } from "../fx";
 import { AgentPresence, AnimatedNumber, Aviso, Button, GlassCard, Kpi, Skeleton } from "../components/ui";
 import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
+import {
+  BotonExportarInforme,
+  EstadoExportarInforme,
+  construirDefensasInforme,
+  guardarDefensasContrato,
+  limpiarSesionInforme,
+  obtenerDefensasContrato,
+  obtenerJuicioContrato,
+  useExportarInforme,
+} from "../components/informe";
 import { PanelDefensa, TablaAtaques, type ResultadoDefensa } from "../components/sparring";
 import type { PaginaProps } from "./Upload";
 
@@ -28,7 +38,9 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const [ataques, setAtaques] = useState<Ataque[]>(() => sesion.ataques ?? []);
   const [recientes, setRecientes] = useState<number[]>([]);
   const [carga, setCarga] = useState<Carga>(() => (sesion.ataques?.length ? "listo" : "trabajando"));
-  const [resultados, setResultados] = useState<Record<number, ResultadoDefensa>>({});
+  const [resultados, setResultados] = useState<Record<number, ResultadoDefensa>>(() =>
+    contrato ? obtenerDefensasContrato(contrato.id) : {},
+  );
   const [abierto, setAbierto] = useState<number | null>(null);
   const [horaCompletado, setHoraCompletado] = useState<string | null>(null);
   const [avisoExitoCerrado, setAvisoExitoCerrado] = useState(false);
@@ -43,8 +55,10 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     const guardados = sesionRef.current.ataques ?? [];
     const cambioContrato = contratoCargado.current !== null && contratoCargado.current !== contrato.id;
     if (!forzar && guardados.length > 0 && !cambioContrato) {
+      contratoCargado.current = contrato.id;
       acumulados.current = [...guardados];
       setAtaques([...guardados]);
+      setResultados(obtenerDefensasContrato(contrato.id));
       setCarga("listo");
       return;
     }
@@ -56,6 +70,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     setAtaques([]);
     setRecientes([]);
     setResultados({});
+    limpiarSesionInforme(contrato.id);
     setHoraCompletado(null);
     setAvisoExitoCerrado(false);
     setSesion((s) => ({ ...s, ataques: [], defendidas: [], perdidas: [] }));
@@ -84,7 +99,11 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   async function defender(n: number, defensa: string) {
     if (!contrato) return;
     const r = await api.defensa(contrato.id, n, defensa);
-    setResultados((prev) => ({ ...prev, [n]: { ...r, defensa } }));
+    setResultados((prev) => {
+      const siguientes = { ...prev, [n]: { ...r, defensa } };
+      guardarDefensasContrato(contrato.id, siguientes);
+      return siguientes;
+    });
     const siguientesDefendidas = Array.from(new Set([...(sesionRef.current.defendidas ?? []), n]));
     if (ataques.length > 0 && siguientesDefendidas.length >= ataques.length) {
       setHoraCompletado(horaActual());
@@ -96,6 +115,19 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
       return { ...s, defendidas, perdidas: r.puntaje < 60 ? [...resto, n] : resto };
     });
   }
+
+  const informe = useExportarInforme((): InformeIn | null => {
+    if (!contrato) return null;
+    const juicioGuardado = obtenerJuicioContrato(contrato.id);
+    return {
+      id: contrato.id,
+      rol_usuario: sesion.rol.trim() || "Parte del contrato",
+      ataques,
+      defensas: construirDefensasInforme(resultados),
+      escenario: juicioGuardado.escenario,
+      veredicto: juicioGuardado.veredicto,
+    };
+  }, contrato?.id ?? null);
 
   if (!contrato) {
     return (
@@ -185,6 +217,10 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     ...ataques.map((a) => a.fundamentos),
     ...Object.values(resultados).map((r) => r.fundamentos),
   );
+  const conteoAlto = ataques.filter((a) => a.riesgo === "alto").length;
+  const conteoMedio = ataques.filter((a) => a.riesgo === "medio").length;
+  const conteoBajo = ataques.filter((a) => a.riesgo === "bajo").length;
+  const tieneVeredictoGuardado = obtenerJuicioContrato(contrato.id).veredicto !== null;
 
   return (
     <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-[22px]">
@@ -409,6 +445,12 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
             >
               Llevar a juicio
             </Button>
+            <BotonExportarInforme
+              onClick={() => void informe.exportar()}
+              cargando={informe.fase === "cargando"}
+              variant="secundario"
+              size="md"
+            />
             <Button
               variant="secundario"
               size="md"
@@ -417,6 +459,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
               Volver a analizar
             </Button>
           </div>
+          <EstadoExportarInforme estado={informe} dentroDeVidrio className="w-full" />
         </GlassCard>
       )}
 
@@ -458,6 +501,71 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           ))}
         </GlassCard>
       ) : null}
+
+      {carga === "listo" && ataques.length > 0 && (
+        <GlassCard
+          variant="glass"
+          padding="md"
+          animate
+          as="section"
+          aria-labelledby="sparring-resumen-final"
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="label">RESUMEN FINAL</span>
+              <h2
+                id="sparring-resumen-final"
+                className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-texto"
+              >
+                {defendidas.length === ataques.length
+                  ? "Sparring concluido · informe listo para exportar"
+                  : defendidas.length > 0
+                    ? "Resumen de tu avance en sparring"
+                    : "Auditoría de riesgos lista"}
+              </h2>
+              <p className="m-0 text-kt-sm text-secundario">
+                <span className="font-mono text-danger-text">{conteoAlto} alto</span>
+                {" · "}
+                <span className="font-mono text-attention-text">{conteoMedio} medio</span>
+                {" · "}
+                <span className="font-mono text-savings-text">{conteoBajo} bajo</span>
+                {" · "}
+                <span className="font-mono text-texto">
+                  {defendidas.length}/{ataques.length}
+                </span>{" "}
+                defendidas
+                {promedio !== null && (
+                  <>
+                    {" · "}Promedio{" "}
+                    <span className="font-mono text-texto">{promedio}/100</span>
+                  </>
+                )}
+                {tieneVeredictoGuardado && " · Incluye veredicto del juicio"}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <BotonExportarInforme
+                onClick={() => void informe.exportar()}
+                cargando={informe.fase === "cargando"}
+                variant="secundario"
+                size="md"
+              />
+              <Button
+                variant="primario"
+                size="md"
+                className="!text-inverso"
+                onClick={() => ir("juicio")}
+              >
+                Llevar a juicio
+              </Button>
+            </div>
+          </div>
+
+          <EstadoExportarInforme estado={informe} dentroDeVidrio />
+        </GlassCard>
+      )}
 
       <PanelDefensa
         ataque={ataqueAbierto}
