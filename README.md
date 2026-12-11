@@ -33,18 +33,23 @@ Contratos de ejemplo en `demo/`: arrendamiento de local comercial y prestación 
 ```mermaid
 flowchart LR
     subgraph PC["Tu computadora"]
-        PDF["Contrato PDF"] --> EXT["Extracción de cláusulas"]
+        USU["Abogado"] --> REA["React (interfaz)"]
+        REA --> API["FastAPI (API local)"]
+        API --> EXT["Extracción de cláusulas"]
         EXT --> RAG["RAG sobre leyes"]
         RAG --> SP["Sparring"]
         SP --> JUI["Juicio"]
         SP --> INF["Informe"]
         JUI --> INF
+        INF --> REA
         OLL["Ollama Qwen"]
         EMB["Embeddings nomic"]
         OLL -. genera .-> SP
         OLL -. genera .-> JUI
         OLL -. genera .-> INF
         EMB -. recupera .-> RAG
+        API --> OLL
+        API --> EMB
     end
 ```
 
@@ -54,7 +59,7 @@ Todo corre dentro de tu máquina: FastAPI sirve la API, React muestra la sala y 
 
 * **Privacidad total.** 100% local: Qwen 14B y los embeddings corren en Ollama en tu máquina. Ningún texto del contrato sale a internet.
 * **Fundamentos verificados.** `validar_citas` elimina artículos inventados: cada cita del sparring, del juicio y del informe sale del corpus oficial. Si el modelo no está seguro del número, cita la ley sin número.
-* **Corpus jurídico propio.** Índice híbrido local con 10,701 fragmentos de 8 leyes (ver [data/leyes/CORPUS.md](data/leyes/CORPUS.md)):
+* **Corpus jurídico propio.** Índice híbrido local con 10,701 fragmentos extraídos de 10,431 artículos de 8 leyes: algunos artículos largos se dividen en varios fragmentos (ver [data/leyes/CORPUS.md](data/leyes/CORPUS.md)):
 
 | Ley | Artículos |
 |:---|---:|
@@ -119,7 +124,7 @@ VITE_USE_MOCK=1 npm run dev
 
 ## Cómo se usó la IA
 
-Los cinco agentes legales (Contraparte, Árbitro de defensa, Actor, Demandado y Juez) son prompts sobre Qwen 2.5 14B corriendo en local. El código se construyó con Claude, Antigravity (Agy), GitHub Copilot y Muse, orquestados en paralelo con ramas separadas: cada tarea con alcance acotado, pruebas y revisión antes de integrar. Todo el código se escribió hoy, 11 de diciembre de 2026.
+Los cinco agentes legales (Contraparte, Árbitro de defensa, Actor, Demandado y Juez) son prompts sobre Qwen 2.5 14B corriendo en local. El código se construyó con varios asistentes de IA trabajando en paralelo con ramas separadas: cada tarea con alcance acotado, pruebas y revisión antes de integrar. Todo el código se escribió hoy, 11 de diciembre de 2026.
 
 ## Privacidad y alcance
 
