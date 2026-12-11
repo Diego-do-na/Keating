@@ -52,7 +52,7 @@ function construirPasos(
       estado: demandadoEstado,
     },
     { id: "juez", etiqueta: "Cierre del Juez", estado: juezEstado },
-    { id: "veredicto", etiqueta: "Emisión del veredicto", estado: "pendiente" },
+    { id: "veredicto", etiqueta: "Emisión de sentencia", estado: "pendiente" },
   ];
 }
 
@@ -68,8 +68,8 @@ export function ProgresoJuicio({
       : agenteActivo === "demandado"
         ? "Contestando argumentos y señalando defensas…"
         : agenteActivo === "juez"
-          ? "Valorando el debate para emitir el veredicto…"
-          : "Preparando sala y abriendo audiencia en local…";
+          ? "Valorando el debate para dictar sentencia…"
+          : "Abriendo sala de audiencia en local…";
 
   return (
     <GlassCard
@@ -80,27 +80,27 @@ export function ProgresoJuicio({
     >
       <AgentPresence
         state="working"
-        size="lg"
-        name={`${nombreActual} está trabajando`}
+        size="md"
+        name={`${nombreActual} en turno`}
         phrase={fraseActual}
       />
 
-      <ol className="m-0 p-0 list-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:max-w-[640px] w-full">
+      <ol className="m-0 p-0 list-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:max-w-[650px] w-full">
         {pasos.map((paso) => (
           <li
             key={paso.id}
             className={
               paso.estado === "actual"
-                ? "flex items-center gap-2 rounded-kt-sm bg-savings-soft border border-savings-border px-2.5 py-2 text-kt-sm text-texto font-medium"
+                ? "flex items-center gap-2 rounded-kt-sm bg-marfil border border-oro/70 px-2.5 py-2 text-kt-sm text-tinta font-medium"
                 : paso.estado === "hecho"
-                  ? "flex items-center gap-2 rounded-kt-sm bg-surface border border-borde px-2.5 py-2 text-kt-sm text-texto"
-                  : "flex items-center gap-2 rounded-kt-sm bg-surface-muted border border-borde/70 px-2.5 py-2 text-kt-sm text-muted"
+                  ? "flex items-center gap-2 rounded-kt-sm bg-papel border border-linea px-2.5 py-2 text-kt-sm text-tinta"
+                  : "flex items-center gap-2 rounded-kt-sm bg-marfil/40 border border-linea/60 px-2.5 py-2 text-kt-sm text-tinta-suave/75"
             }
           >
             {paso.estado === "hecho" && (
               <span
                 aria-hidden="true"
-                className="font-mono text-[12px] font-semibold text-savings-text shrink-0"
+                className="font-mono text-[12px] font-semibold text-riesgo-bajo shrink-0"
               >
                 ✓
               </span>
@@ -119,7 +119,7 @@ export function ProgresoJuicio({
             {paso.estado === "pendiente" && (
               <span
                 aria-hidden="true"
-                className="w-2 h-2 rounded-full border border-borde-fuerte shrink-0"
+                className="w-2 h-2 rounded-full border border-linea shrink-0"
               />
             )}
             <span className="truncate">{paso.etiqueta}</span>

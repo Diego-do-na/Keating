@@ -56,26 +56,25 @@ export function TarjetaEscenario({
       animate
       as="section"
       aria-labelledby="escenario-titulo"
-      className="flex flex-col gap-5"
+      className="border-t-2 border-t-oro flex flex-col gap-5"
     >
-      {/* Cabecera: título de bloque + posición procesal del usuario */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="label">ESCENARIO DEL CONFLICTO</span>
+          <span className="text-[12px] font-medium text-oro">Escenario del conflicto</span>
           <h2
             id="escenario-titulo"
-            className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-texto"
+            className="m-0 font-serif text-[23px] font-semibold tracking-[-0.01em] text-tinta"
           >
-            Define el pleito a simular
+            Planteamiento de la controversia
           </h2>
-          <p className="m-0 text-kt-sm text-secundario">
+          <p className="m-0 text-kt-sm text-tinta-suave">
             Describe los hechos del conflicto. Actor y Demandado debatirán con
-            base en tu contrato y el Juez emitirá un veredicto estimado.
+            base en tu contrato y el Juez dictará una sentencia estimada.
           </p>
         </div>
 
         <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
-          <span className="label">
+          <span className="text-[12px] font-medium text-tinta-suave">
             Tu posición{rolUsuario.trim() ? ` (${rolUsuario.trim()})` : ""}
           </span>
           <Seg
@@ -88,7 +87,6 @@ export function TarjetaEscenario({
         </div>
       </div>
 
-      {/* Campo de texto del escenario + 2 ejemplos clicables como Pill */}
       <div className="flex flex-col gap-2.5">
         <label htmlFor={textareaId} className="sr-only">
           Escenario de conflicto para el juicio simulado
@@ -100,12 +98,14 @@ export function TarjetaEscenario({
           value={escenario}
           disabled={enCurso}
           onChange={(e) => onCambiarEscenario(e.target.value)}
-          placeholder="Ej. El arrendatario dejó de pagar tres meses de renta y el arrendador exige la pena convencional completa..."
-          className="w-full resize-y min-h-[88px] rounded-kt-sm bg-surface border border-borde-fuerte px-3.5 py-2.5 text-kt-base text-texto placeholder:text-muted leading-relaxed transition-colors hover:border-savings-border focus:border-savings disabled:opacity-60 disabled:cursor-not-allowed"
+          placeholder="Ej. El arrendatario dejó de pagar tres meses de renta y el arrendador exige la pena convencional completa…"
+          className="w-full resize-y min-h-[90px] rounded-kt-sm bg-papel border border-linea px-3.5 py-3 text-kt-base text-tinta placeholder:text-tinta-suave/70 leading-relaxed transition-colors hover:border-oro/65 focus:border-oro disabled:opacity-60 disabled:cursor-not-allowed"
         />
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="label mr-1">Ejemplos rápidos</span>
+          <span className="text-[12px] font-medium text-tinta-suave mr-1">
+            Ejemplos rápidos
+          </span>
           {ejemplos.map((ej) => {
             const activo = escenarioLimpio === ej.texto.trim();
             return (
@@ -116,14 +116,14 @@ export function TarjetaEscenario({
                 onClick={() => onCambiarEscenario(ej.texto)}
                 title={ej.texto}
                 aria-pressed={activo}
-                className="group inline-flex rounded-[4px] border-0 bg-transparent p-0 text-left transition-transform enabled:hover:-translate-y-[1px] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group inline-flex rounded-[4px] border-0 bg-transparent p-0 text-left transition-transform enabled:hover:-translate-y-[0.5px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Pill
                   tone={activo ? "savings" : "info"}
                   className={
                     activo
-                      ? "bg-savings-soft"
-                      : "bg-surface group-enabled:hover:bg-info-soft transition-colors"
+                      ? "border-riesgo-bajo"
+                      : "hover:border-azul-tinta/70 transition-colors"
                   }
                 >
                   {ej.etiqueta}
@@ -134,17 +134,18 @@ export function TarjetaEscenario({
         </div>
       </div>
 
-      {/* Cláusulas perdidas del sparring que entrarán como munición */}
-      <div className="flex flex-col gap-2 rounded-kt-sm bg-surface-muted border border-borde px-3.5 py-3">
+      {/* Cláusulas perdidas del sparring */}
+      <div className="flex flex-col gap-2 rounded-kt-sm bg-marfil/65 border border-linea px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="label">
-            Cláusulas perdidas en sparring ({perdidasUnicas.length})
+          <span className="text-[12.5px] font-medium text-tinta">
+            Cláusulas perdidas en sparring{" "}
+            <span className="font-mono text-tinta-suave">({perdidasUnicas.length})</span>
           </span>
           {perdidasUnicas.length === 0 && (
             <button
               type="button"
               onClick={onIrSparring}
-              className="border-0 bg-transparent p-0 font-mono text-[11px] font-medium text-savings-text underline underline-offset-4 hover:opacity-80"
+              className="border-0 bg-transparent p-0 text-[12px] font-medium text-azul-tinta underline underline-offset-4 hover:opacity-80"
             >
               Ir al sparring primero
             </button>
@@ -159,14 +160,14 @@ export function TarjetaEscenario({
                 <Pill
                   key={n}
                   tone="danger"
-                  className="bg-danger-soft max-w-full"
+                  className="max-w-full"
                   title={clausula ? clausula.texto : `Cláusula ${n}`}
                 >
-                  <span className="font-mono font-semibold">
+                  <span className="font-mono font-medium">
                     {formatoClausulaId(n)}
                   </span>
                   {clausula?.titulo ? (
-                    <span className="truncate max-w-[220px] font-sans font-normal tracking-normal normal-case">
+                    <span className="truncate max-w-[220px] font-sans font-normal">
                       · {clausula.titulo}
                     </span>
                   ) : null}
@@ -175,7 +176,7 @@ export function TarjetaEscenario({
             })}
           </div>
         ) : (
-          <p className="m-0 text-kt-sm text-secundario">
+          <p className="m-0 text-kt-sm text-tinta-suave">
             No hay cláusulas perdidas registradas en el sparring. El debate se
             correrá con el contrato completo ({contrato.clausulas.length}{" "}
             cláusulas).
@@ -185,10 +186,10 @@ export function TarjetaEscenario({
 
       {/* Barra inferior de acciones */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p className="m-0 text-[12px] text-muted font-mono">
+        <p className="m-0 text-[12.5px] text-tinta-suave">
           {perdidasUnicas.length > 0
             ? "Las cláusulas perdidas se enviarán como puntos vulnerables del debate."
-            : "3 agentes en vivo · Actor, Demandado y Juez en local"}
+            : "Audiencia en vivo con Actor, Demandado y Juez en local."}
         </p>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -204,13 +205,12 @@ export function TarjetaEscenario({
             disabled={!escenarioLimpio}
             disabledReason={
               enCurso
-                ? "El juicio ya está en curso"
+                ? "La audiencia ya está en curso"
                 : "Escribe un escenario de conflicto o elige un ejemplo rápido"
             }
             onClick={onIniciar}
-            className="!text-inverso"
           >
-            {enCurso ? "Simulando juicio…" : "Iniciar juicio"}
+            {enCurso ? "Simulando audiencia…" : "Iniciar juicio"}
           </Button>
         </div>
       </div>

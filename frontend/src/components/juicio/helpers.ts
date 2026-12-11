@@ -17,9 +17,9 @@ export function crearTranscripcionVacia(): TranscripcionSala {
   return { actor: [], demandado: [], juez: [] };
 }
 
-/** Formatea número de cláusula como "CL. 03". */
+/** Formatea número de cláusula como "Cl. 03". */
 export function formatoClausulaId(n: number): string {
-  return `CL. ${String(n).padStart(2, "0")}`;
+  return `Cl. ${String(n).padStart(2, "0")}`;
 }
 
 /** Busca una cláusula por su número dentro del contrato cargado. */
@@ -141,7 +141,7 @@ export function formatearErrorJuicio(error: unknown): string {
     raw.includes("NetworkError") ||
     raw.includes("Load failed")
   ) {
-    return "No se pudo conectar con el servidor local de Keating. Verifica que el backend esté activo en el puerto 8010 y que Ollama esté en ejecución.";
+    return "No se pudo conectar con el servidor local de Keating. Verifica que el backend esté activo en el puerto 8010 y que el motor local esté en ejecución.";
   }
 
   try {

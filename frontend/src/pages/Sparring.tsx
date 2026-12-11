@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Ataque, InformeIn } from "../api/types";
-import { FxEscaneo } from "../fx";
+import { FxEscaneo, usePausarWebgpu } from "../fx";
 import { AgentPresence, AnimatedNumber, Aviso, Button, GlassCard, Kpi, Skeleton } from "../components/ui";
 import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
 import {
@@ -49,6 +49,8 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   sesionRef.current = sesion;
   const contratoCargado = useRef<string | null>(null);
   const acumulados = useRef<Ataque[]>([]);
+
+  usePausarWebgpu(Boolean(contrato && carga === "trabajando"));
 
   const cargar = useCallback((forzar = false) => {
     if (!contrato) return;
@@ -131,16 +133,16 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
 
   if (!contrato) {
     return (
-      <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-[22px]">
-        <header className="flex flex-col gap-1">
-          <span className="label">SPARRING</span>
+      <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-6">
+        <header className="flex flex-col gap-1 pb-4 border-b border-linea">
+          <span className="text-[12.5px] font-medium text-oro">Simulación · Sparring</span>
           <h1
             id="sparring-titulo-pagina"
-            className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight"
+            className="m-0 font-serif text-[30px] sm:text-[34px] font-semibold tracking-[-0.015em] text-tinta leading-tight"
           >
             Contraparte fantasma
           </h1>
-          <p className="m-0 text-kt-base text-secundario">
+          <p className="m-0 text-kt-base text-tinta-suave">
             Pon a prueba cada cláusula frente a la contraparte antes de sentarte a negociar.
           </p>
         </header>
@@ -149,7 +151,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           variant="glass"
           padding="lg"
           animate
-          className="flex flex-col items-center text-center gap-5 py-10"
+          className="border-t-2 border-t-oro flex flex-col items-center text-center gap-5 py-10"
         >
           <AgentPresence
             state="idle"
@@ -159,30 +161,29 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           />
 
           <div className="flex flex-col gap-1.5 max-w-[520px]">
-            <h2 className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-texto">
+            <h2 className="m-0 font-serif text-[23px] font-semibold text-tinta">
               Sube un contrato para comenzar el sparring
             </h2>
-            <p className="m-0 text-kt-base text-secundario leading-relaxed">
+            <p className="m-0 text-kt-base text-tinta-suave leading-relaxed">
               La Contraparte necesita tus cláusulas para detectar trampas, calcular riesgos y retar tus argumentos de negociación.
             </p>
           </div>
 
-          <div className="w-full max-w-[460px] rounded-kt border-2 border-dashed border-savings bg-surface px-5 py-5 flex flex-col items-center gap-3.5">
-            <p className="m-0 text-kt-sm text-secundario">
-              Carga tu PDF o prueba con el contrato de ejemplo desde la sección{" "}
-              <strong className="font-semibold text-texto">Contrato</strong>.
+          <div className="w-full max-w-[460px] rounded-kt border border-dashed border-oro/65 bg-marfil/65 px-5 py-5 flex flex-col items-center gap-3.5">
+            <p className="m-0 text-kt-sm text-tinta-suave">
+              Carga tu PDF o prueba con el contrato de ejemplo desde{" "}
+              <strong className="font-medium text-tinta">Contrato</strong>.
             </p>
             <Button
               variant="primario"
               size="lg"
-              className="!text-inverso"
               onClick={() => ir("upload")}
             >
               Subir contrato
             </Button>
           </div>
 
-          <div className="inline-flex items-center gap-2 text-[12px] text-muted">
+          <div className="inline-flex items-center gap-2 text-[12px] text-tinta-suave">
             <svg
               width="14"
               height="14"
@@ -193,13 +194,13 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className="shrink-0 text-savings"
+              className="shrink-0 text-oro"
             >
               <rect x="4" y="11" width="16" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 1 1 8 0v4" />
             </svg>
             <span>
-              Secreto profesional: el análisis corre 100% en tu computadora con Qwen local.
+              Secreto profesional: el análisis corre por completo en tu computadora con el motor local.
             </span>
           </div>
         </GlassCard>
@@ -223,24 +224,24 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const tieneVeredictoGuardado = obtenerJuicioContrato(contrato.id).veredicto !== null;
 
   return (
-    <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-[22px]">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <section aria-labelledby="sparring-titulo-pagina" className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-linea">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="label">SPARRING</span>
+          <span className="text-[12.5px] font-medium text-oro">Simulación · Sparring</span>
           <h1
             id="sparring-titulo-pagina"
-            className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight"
+            className="m-0 font-serif text-[30px] sm:text-[34px] font-semibold tracking-[-0.015em] text-tinta leading-tight"
           >
             Contraparte fantasma
           </h1>
-          <p className="m-0 text-secundario text-kt-base">
-            La Contraparte ataca tu contrato; defiende cada cláusula y guarda las redacciones sugeridas.
+          <p className="m-0 text-tinta-suave text-kt-base">
+            La Contraparte objeta tu contrato; defiende cada cláusula y guarda las redacciones sugeridas.
           </p>
-          <ResumenFundamentos fundamentos={fundamentosSparring} className="mt-0.5" />
+          <ResumenFundamentos fundamentos={fundamentosSparring} className="mt-1" />
         </div>
         <Button
           variant="primario"
-          className="!text-inverso shrink-0"
+          className="shrink-0"
           disabled={trabajando || ataques.length === 0}
           disabledReason="Espera a que lleguen los ataques"
           onClick={() => ir("juicio")}
@@ -260,14 +261,14 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
             detalle={
               <span>
                 {sesion.perdidas.length > 0
-                  ? `Perdiste ${sesion.perdidas.length} ${sesion.perdidas.length === 1 ? "cláusula" : "cláusulas"}; llegarán al juicio como punto vulnerable.`
+                  ? `Perdiste ${sesion.perdidas.length} ${sesion.perdidas.length === 1 ? "cláusula" : "cláusulas"}; llegarán al juzgado como punto vulnerable.`
                   : "Ninguna cláusula se perdió en el sparring."}{" "}
                 {horaCompletado && (
                   <>
                     Cerrado a las <span className="font-mono">{horaCompletado}</span> ·{" "}
                   </>
                 )}
-                Folio <span className="font-mono text-texto">{contrato.id}</span>.
+                Folio <span className="font-mono text-oro">{contrato.id}</span>.
               </span>
             }
             onClose={() => setAvisoExitoCerrado(true)}
@@ -280,7 +281,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           style={{ animationDelay: "0ms" }}
           label="Ataques recibidos"
           figure={<AnimatedNumber value={ataques.length} duration={450} />}
-          sub={trabajando ? "Llegando…" : "Cláusulas atacadas"}
+          sub={trabajando ? "Llegando…" : "Cláusulas objetadas"}
         />
         <Kpi
           className="kt-in"
@@ -307,7 +308,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           aria-busy="true"
           className="relative overflow-hidden flex flex-col gap-4"
         >
-          <FxEscaneo activo={trabajando} tono="danger" opacidad={0.46} />
+          <FxEscaneo activo={trabajando} tono="danger" opacidad={0.65} />
           <div className="relative z-[1] flex flex-wrap items-center justify-between gap-3">
             <AgentPresence
               state="working"
@@ -316,13 +317,13 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
               phrase={
                 ataques.length > 0
                   ? "Analizando más cláusulas débiles…"
-                  : "Buscando cláusulas débiles…"
+                  : "Revisando cláusulas débiles…"
               }
             />
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-secundario">
+            <span className="text-[12.5px] font-medium text-tinta-suave">
               {ataques.length > 0
-                ? `${ataques.length} ${ataques.length === 1 ? "ataque detectado" : "ataques detectados"}`
-                : "Escaneando cláusulas"}
+                ? `${ataques.length} ${ataques.length === 1 ? "objeción detectada" : "objeciones detectadas"}`
+                : "Analizando cláusulas"}
             </span>
           </div>
 
@@ -335,16 +336,16 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
                   key={paso}
                   className={
                     actual
-                      ? "flex items-center gap-2 rounded-kt-sm bg-surface border border-savings-border px-3 py-2 text-kt-sm text-texto font-medium"
+                      ? "flex items-center gap-2 rounded-kt-sm bg-marfil border border-oro/60 px-3 py-2 text-kt-sm text-tinta font-medium"
                       : hecho
-                        ? "flex items-center gap-2 rounded-kt-sm bg-surface/70 border border-borde px-3 py-2 text-kt-sm text-secundario"
-                        : "flex items-center gap-2 rounded-kt-sm bg-surface-muted border border-borde/70 px-3 py-2 text-kt-sm text-muted"
+                        ? "flex items-center gap-2 rounded-kt-sm bg-papel border border-linea px-3 py-2 text-kt-sm text-tinta-suave"
+                        : "flex items-center gap-2 rounded-kt-sm bg-marfil/40 border border-linea/60 px-3 py-2 text-kt-sm text-tinta-suave/70"
                   }
                 >
                   {hecho ? (
                     <span
                       aria-hidden="true"
-                      className="font-mono text-[12px] font-semibold text-savings-text shrink-0"
+                      className="font-mono text-[12px] font-semibold text-riesgo-bajo shrink-0"
                     >
                       ✓
                     </span>
@@ -361,7 +362,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="w-2 h-2 rounded-full border border-borde-fuerte shrink-0"
+                      className="w-2 h-2 rounded-full border border-linea shrink-0"
                     />
                   )}
                   <span className="truncate">{paso}</span>
@@ -379,7 +380,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           padding="lg"
           animate
           role="alert"
-          className="border-danger-border flex flex-col gap-5"
+          className="border-riesgo-alto/40 border-t-2 border-t-riesgo-alto flex flex-col gap-5"
         >
           <AgentPresence
             state="error"
@@ -388,15 +389,15 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
             phrase="Se detuvo al analizar el contrato"
           />
 
-          <div className="rounded-kt bg-danger-soft border border-danger-border px-4 py-3.5 flex flex-col gap-1.5">
-            <h2 className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-danger-text">
+          <div className="rounded-kt bg-riesgo-alto/8 border border-riesgo-alto/30 px-4 py-3.5 flex flex-col gap-1.5">
+            <h2 className="m-0 font-serif text-[20px] font-semibold text-riesgo-alto">
               No se pudieron generar los ataques
             </h2>
-            <p className="m-0 text-kt-base text-texto leading-relaxed">
-              No hubo respuesta completa del modelo local al revisar las cláusulas.
+            <p className="m-0 text-kt-base text-tinta leading-relaxed">
+              No hubo respuesta completa del motor local al revisar las cláusulas.
             </p>
-            <p className="m-0 text-kt-sm text-secundario">
-              No se modificó tu contrato ni se envió información fuera de esta computadora. Verifica que Ollama esté activo y vuelve a intentarlo.
+            <p className="m-0 text-kt-sm text-tinta-suave">
+              No se modificó tu contrato ni se envió información fuera de esta computadora. Verifica que el motor local esté activo y vuelve a intentarlo.
             </p>
           </div>
 
@@ -404,7 +405,6 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
             <Button
               variant="primario"
               size="md"
-              className="!text-inverso"
               onClick={() => cargar(true)}
             >
               Reintentar
@@ -433,14 +433,13 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
             name="Contraparte"
             phrase="Revisión concluida sin hallazgos críticos"
           />
-          <p className="m-0 text-kt-base text-secundario">
-            La Contraparte no encontró cláusulas débiles en este contrato. Puedes volver a analizarlo o pasar directo al juicio simulado.
+          <p className="m-0 text-kt-base text-tinta-suave">
+            La Contraparte no encontró cláusulas débiles en este contrato. Puedes volver a analizarlo o pasar directo al juzgado simulado.
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
               variant="primario"
               size="md"
-              className="!text-inverso"
               onClick={() => ir("juicio")}
             >
               Llevar a juicio
@@ -488,7 +487,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           {[0, 1, 2, 3].map((row) => (
             <div
               key={row}
-              className="flex items-center gap-4 py-2.5 border-t border-borde"
+              className="flex items-center gap-4 py-2.5 border-t border-linea"
             >
               <Skeleton width={56} height={16} rounded="sm" />
               <div className="flex-1 flex flex-col gap-1.5">
@@ -509,39 +508,39 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           animate
           as="section"
           aria-labelledby="sparring-resumen-final"
-          className="flex flex-col gap-4"
+          className="border-t-2 border-t-oro flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col gap-1 min-w-0">
-              <span className="label">RESUMEN FINAL</span>
+              <span className="text-[12px] font-medium text-oro">Resumen de la sesión</span>
               <h2
                 id="sparring-resumen-final"
-                className="m-0 text-kt-lg font-semibold tracking-[-0.02em] text-texto"
+                className="m-0 font-serif text-[21px] font-semibold text-tinta"
               >
                 {defendidas.length === ataques.length
                   ? "Sparring concluido · informe listo para exportar"
                   : defendidas.length > 0
                     ? "Resumen de tu avance en sparring"
-                    : "Auditoría de riesgos lista"}
+                    : "Revisión de riesgos lista"}
               </h2>
-              <p className="m-0 text-kt-sm text-secundario">
-                <span className="font-mono text-danger-text">{conteoAlto} alto</span>
+              <p className="m-0 text-kt-sm text-tinta-suave">
+                <span className="font-mono text-riesgo-alto">{conteoAlto} alto</span>
                 {" · "}
-                <span className="font-mono text-attention-text">{conteoMedio} medio</span>
+                <span className="font-mono text-riesgo-medio">{conteoMedio} medio</span>
                 {" · "}
-                <span className="font-mono text-savings-text">{conteoBajo} bajo</span>
+                <span className="font-mono text-riesgo-bajo">{conteoBajo} bajo</span>
                 {" · "}
-                <span className="font-mono text-texto">
+                <span className="font-mono text-tinta">
                   {defendidas.length}/{ataques.length}
                 </span>{" "}
                 defendidas
                 {promedio !== null && (
                   <>
                     {" · "}Promedio{" "}
-                    <span className="font-mono text-texto">{promedio}/100</span>
+                    <span className="font-mono text-tinta">{promedio}/100</span>
                   </>
                 )}
-                {tieneVeredictoGuardado && " · Incluye veredicto del juicio"}
+                {tieneVeredictoGuardado && " · Incluye sentencia del juzgado"}
               </p>
             </div>
 
@@ -555,7 +554,6 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
               <Button
                 variant="primario"
                 size="md"
-                className="!text-inverso"
                 onClick={() => ir("juicio")}
               >
                 Llevar a juicio

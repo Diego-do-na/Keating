@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Agente, EventoJuicio, Fundamento, InformeIn, Veredicto } from "../api/types";
 import { api } from "../api/client";
+import { usePausarWebgpu } from "../fx";
 import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
 import {
   construirDefensasInforme,
@@ -56,6 +57,8 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
   const ultimoAgenteRef = useRef<Agente | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  usePausarWebgpu(fase === "trabajando");
+
   const ladoUsuario: LadoProcesal =
     ladoOverride && ladoOverride.rol === rolUsuario
       ? ladoOverride.lado
@@ -74,14 +77,12 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     abortRef.current = null;
   }, []);
 
-  // Limpiar streaming si el usuario sale de la pantalla
   useEffect(() => {
     return () => {
       cancelarSolicitud();
     };
   }, [cancelarSolicitud]);
 
-  // Reiniciar la sala si cambia el contrato cargado en sesión
   const contratoId = contrato?.id ?? null;
   useEffect(() => {
     cancelarSolicitud();
@@ -185,7 +186,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
       if (!veredictoRecibido) {
         setFase("error");
         setMensajeError(
-          "La audiencia concluyó sin recibir el veredicto estructurado del juez.",
+          "La audiencia concluyó sin recibir la sentencia estructurada del juez.",
         );
       }
     } catch (err) {
@@ -285,26 +286,26 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
   return (
     <section
       aria-labelledby="juicio-titulo-pagina"
-      className="flex flex-col gap-[22px]"
+      className="flex flex-col gap-6"
     >
       {/* Encabezado de página */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-linea">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="label">JUICIO SIMULADO</span>
+          <span className="text-[12.5px] font-medium text-oro">Simulación · Juzgado</span>
           <h1
             id="juicio-titulo-pagina"
-            className="m-0 text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight"
+            className="m-0 font-serif text-[30px] sm:text-[34px] font-semibold tracking-[-0.015em] text-tinta leading-tight"
           >
-            {contrato ? "Sala de audiencia en vivo" : "Juicio simulado"}
+            {contrato ? "Sala de audiencia en vivo" : "Juzgado simulado"}
           </h1>
-          <p className="m-0 text-kt-base text-secundario">
+          <p className="m-0 text-kt-base text-tinta-suave">
             {contrato
               ? "Pon a prueba el contrato ante Actor, Demandado y Juez bajo un escenario concreto de conflicto."
-              : "Simula cómo respondería un tribunal ante un incumplimiento real de tu contrato."}
+              : "Simula cómo resolvería un tribunal ante un incumplimiento real de tu contrato."}
           </p>
           <ResumenFundamentos
             fundamentos={fundamentosJuicio}
-            className="mt-0.5"
+            className="mt-1"
           />
         </div>
 
@@ -324,31 +325,31 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
         )}
       </header>
 
-      {/* Estado Vacío: no hay contrato cargado */}
+      {/* Estado Vacío */}
       {!contrato && <EstadoVacioJuicio onIrContrato={() => ir("upload")} />}
 
       {/* Contenido con contrato cargado */}
       {contrato && (
-        <div className="flex flex-col gap-5">
-          {/* Estado Éxito: aviso superior al emitir veredicto */}
+        <div className="flex flex-col gap-6">
+          {/* Estado Éxito */}
           {fase === "veredicto" && avisoExito && probUsuarioAviso !== null && (
             <Aviso
               tipo="exito"
-              titulo="Veredicto simulado emitido por el tribunal"
+              titulo="Sentencia simulada emitida por el tribunal"
               detalle={
                 <span>
                   Probabilidad estimada para{" "}
-                  <span className="font-semibold text-texto">
+                  <span className="font-medium text-tinta">
                     {rolUsuario.trim() ||
                       (ladoUsuario === "actor" ? "Actor" : "Demandado")}
                   </span>
                   :{" "}
-                  <span className="font-mono font-semibold text-texto">
+                  <span className="font-mono font-medium text-tinta">
                     {probUsuarioAviso}%
                   </span>{" "}
-                  · Emitido en local a las{" "}
+                  · Emitida en local a las{" "}
                   <span className="font-mono">{avisoExito.hora}</span> · Folio{" "}
-                  <span className="font-mono text-texto">
+                  <span className="font-mono text-oro">
                     {avisoExito.folio}
                   </span>
                   .
@@ -374,7 +375,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
             textareaRef={textareaRef}
           />
 
-          {/* Estado Trabajando: presencia 56px + lista de pasos en vivo */}
+          {/* Estado Trabajando */}
           {fase === "trabajando" && (
             <ProgresoJuicio
               agenteActivo={agenteActivo}
@@ -382,7 +383,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
             />
           )}
 
-          {/* Estado Error (§10) */}
+          {/* Estado Error */}
           {fase === "error" && (
             <EstadoErrorJuicio
               mensaje={mensajeError}
@@ -396,7 +397,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
             />
           )}
 
-          {/* Sala de tres columnas: Actor, Juez (centro y más alto), Demandado */}
+          {/* Sala de audiencia: Juez en estrado arriba al centro, Actor y Demandado a los lados */}
           <SalaJuicio
             transcripcion={transcripcion}
             agenteActivo={agenteActivo}
@@ -406,7 +407,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
             huboError={fase === "error"}
           />
 
-          {/* Veredicto (o esqueletos mientras se delibera) */}
+          {/* Sentencia en hoja de papel */}
           <PanelVeredicto
             veredicto={veredicto}
             contrato={contrato}
