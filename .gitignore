@@ -17,3 +17,4 @@ orchestration/local.yaml
 orchestration/boards/
 orchestration/boss-dashboard/_mirror/
 orchestration/.git.lock
+frontend/tsconfig.tsbuildinfo
