@@ -1,5 +1,21 @@
 // Datos falsos para construir la UI sin backend. Activar con VITE_USE_MOCK=1.
-import type { Agente, Ataque, Contrato, DefensaOut, EventoJuicio, Status } from "./types";
+import type { Agente, Ataque, Contrato, DefensaOut, EventoJuicio, Fundamento, Status } from "./types";
+
+// MOCK: fundamentos de ejemplo para la UI; no vienen del índice legal real.
+const F_PENA: Fundamento = {
+  ley: "CCJ",
+  articulo: "1987",
+  extracto: "[MOCK] Las partes pueden estipular una pena para el caso de incumplimiento; el juez puede reducirla si es excesiva.",
+  fuente_url: "",
+  tipo: "ley",
+};
+const F_COMPETENCIA: Fundamento = {
+  ley: "CCF",
+  articulo: "1",
+  extracto: "[MOCK] Ejemplo de fundamento sobre competencia y sumisión expresa a tribunales.",
+  fuente_url: "",
+  tipo: "ley",
+};
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,9 +42,9 @@ export async function subirContrato(_f: File): Promise<Contrato> {
 }
 
 const ATAQUES: Ataque[] = [
-  { n: 3, riesgo: "alto", ataque: "Un 20% diario de pena convierte un retraso de una semana en más de una renta completa. Mi cliente lo va a cobrar.", costo_posible: "$35,000 por 7 días de retraso" },
+  { n: 3, riesgo: "alto", ataque: "Un 20% diario de pena convierte un retraso de una semana en más de una renta completa. Mi cliente lo va a cobrar.", costo_posible: "$35,000 por 7 días de retraso", fundamentos: [F_PENA] },
   { n: 4, riesgo: "alto", ataque: "Renunciaste a las mejoras: todo lo que inviertas en el local se queda conmigo sin pagarte un peso.", costo_posible: "Pérdida total de la inversión en adecuaciones" },
-  { n: 5, riesgo: "medio", ataque: "Si hay pleito, vas a litigar en Mérida. Viáticos y abogado local corren por tu cuenta.", costo_posible: "Costos de litigio foráneo" },
+  { n: 5, riesgo: "medio", ataque: "Si hay pleito, vas a litigar en Mérida. Viáticos y abogado local corren por tu cuenta.", costo_posible: "Costos de litigio foráneo", fundamentos: [F_COMPETENCIA] },
   { n: 2, riesgo: "bajo", ataque: "Tres días para pagar es poco margen. Cualquier retraso bancario activa la pena.", costo_posible: "" },
 ];
 
@@ -45,6 +61,7 @@ export async function defensa(): Promise<DefensaOut> {
     replica: "Buen punto sobre la desproporción, pero el juez solo la reduce si la impugnas. Mientras tanto, la cláusula sigue vigente.",
     puntaje: 62,
     redaccion_sugerida: "Por cada día de retraso el arrendatario pagará una pena equivalente al 0.5% de la renta mensual, sin exceder en total el 10% de dicha renta.",
+    fundamentos: [F_PENA],
   };
 }
 
@@ -67,6 +84,7 @@ export async function juicio(onEvento: (e: EventoJuicio) => void) {
     argumentos_debiles: ["La pena convencional es impugnable por desproporcionada", "Jurisdicción en Mérida es discutible si el inmueble está en Zapopan"],
     clausulas_decisivas: [2, 3],
     resumen: "El arrendador gana el pago de rentas, pero la pena probablemente se reduce.",
+    fundamentos: [F_PENA, F_COMPETENCIA],
   });
   onEvento({ tipo: "fin" });
 }
