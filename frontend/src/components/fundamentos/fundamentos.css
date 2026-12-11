@@ -1,0 +1,14 @@
+/* Píldora de fundamento: tinta azul sobre papel, sin vidrio. */
+.fd-pill {
+  display: inline-flex; align-items: center; vertical-align: middle;
+  font: 500 11px/1 var(--font-mono, ui-monospace, monospace);
+  color: var(--color-azul-tinta, #2F3E55);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-azul-tinta, #2F3E55) 45%, transparent);
+  border-radius: 3px; padding: .32rem .5rem; cursor: help;
+  transition: background-color .15s, border-color .15s;
+}
+.fd-pill-tesis { border-style: dashed; }
+.fd-pill:hover, .fd-pill-abierta { background: color-mix(in srgb, var(--color-azul-tinta, #2F3E55) 11%, transparent); border-color: var(--color-azul-tinta, #2F3E55); }
+.fd-pill:focus-visible { outline: 2px solid var(--color-azul-tinta, #2F3E55); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fd-pill { transition: none; } }
