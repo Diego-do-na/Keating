@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
-import type { Contrato, Fundamento, Veredicto } from "../../api/types";
+import type { Contrato, Fundamento, InformeIn, Veredicto } from "../../api/types";
 import { ListaFundamentos, unirFundamentos } from "../fundamentos";
+import {
+  BotonExportarInforme,
+  EstadoExportarInforme,
+  useExportarInforme,
+} from "../informe";
 import {
   AgentPresence,
   AnimatedNumber,
@@ -24,6 +29,7 @@ export interface PanelVeredictoProps {
   ladoUsuario: LadoProcesal;
   cargando: boolean;
   fundamentosAdicionales?: Fundamento[];
+  construirInforme?: () => InformeIn | null;
   onNuevoJuicio: () => void;
   onVolverSparring: () => void;
 }
@@ -35,12 +41,17 @@ export function PanelVeredicto({
   ladoUsuario,
   cargando,
   fundamentosAdicionales,
+  construirInforme,
   onNuevoJuicio,
   onVolverSparring,
 }: PanelVeredictoProps) {
   const [animado, setAnimado] = useState(false);
   const [clausulaActiva, setClausulaActiva] = useState<number | null>(null);
   const reducido = useReducedMotion();
+  const informe = useExportarInforme(
+    () => (construirInforme ? construirInforme() : null),
+    veredicto ? contrato.id : `${contrato.id}:sin-veredicto`,
+  );
 
   useEffect(() => {
     if (!veredicto) {
@@ -413,19 +424,30 @@ export function PanelVeredicto({
         )}
       </GlassCard>
 
+      {/* Estado de exportación del informe */}
+      {construirInforme && <EstadoExportarInforme estado={informe} />}
+
       {/* Acciones de cierre */}
       <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
         <Button variant="secundario" size="md" onClick={onVolverSparring}>
           Volver al sparring
         </Button>
         <Button
-          variant="primario"
+          variant={construirInforme ? "secundario" : "primario"}
           size="md"
           onClick={onNuevoJuicio}
-          className="!text-inverso"
+          className={construirInforme ? undefined : "!text-inverso"}
         >
           Nuevo juicio
         </Button>
+        {construirInforme && (
+          <BotonExportarInforme
+            onClick={() => void informe.exportar()}
+            cargando={informe.fase === "cargando"}
+            variant="primario"
+            size="md"
+          />
+        )}
       </div>
     </section>
   );

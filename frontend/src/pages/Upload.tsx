@@ -9,6 +9,7 @@ import {
 import type { Pantalla, Sesion } from "../App";
 import { api } from "../api/client";
 import { AgentPresence, AnimatedNumber, Aviso, Button, GlassCard, Kpi } from "../components/ui";
+import { limpiarSesionInforme } from "../components/informe";
 import {
   EstadoError,
   EstadoTrabajando,
@@ -123,6 +124,7 @@ export default function Upload({ sesion, setSesion, ir }: PaginaProps) {
 
         detenerPasos();
         setPasoActual(PASOS_LECTURA.length);
+        limpiarSesionInforme();
 
         setSesion((prev) => ({
           contrato,

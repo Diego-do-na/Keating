@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Agente, EventoJuicio, Fundamento, Veredicto } from "../api/types";
+import type { Agente, EventoJuicio, Fundamento, InformeIn, Veredicto } from "../api/types";
 import { api } from "../api/client";
 import { ResumenFundamentos, unirFundamentos } from "../components/fundamentos";
+import {
+  construirDefensasInforme,
+  guardarJuicioContrato,
+  obtenerDefensasContrato,
+} from "../components/informe";
 import { Aviso, Button, Pill } from "../components/ui";
 import {
   EstadoErrorJuicio,
@@ -107,6 +112,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
+    guardarJuicioContrato(contrato.id, { escenario: escenarioLimpio, veredicto: null });
 
     let veredictoRecibido: Veredicto | null = null;
 
@@ -220,10 +226,51 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
     setFundamentosTurnos([]);
     setMensajeError("");
     setAvisoExito(null);
+    if (contrato) {
+      guardarJuicioContrato(contrato.id, { escenario: "", veredicto: null });
+    }
     window.setTimeout(() => {
       textareaRef.current?.focus();
     }, 40);
-  }, [cancelarSolicitud]);
+  }, [cancelarSolicitud, contrato]);
+
+  useEffect(() => {
+    if (!contrato || !veredicto) return;
+    guardarJuicioContrato(contrato.id, {
+      escenario: escenario.trim(),
+      veredicto: {
+        ...veredicto,
+        fundamentos: unirFundamentos(veredicto.fundamentos, fundamentosTurnos),
+      },
+    });
+  }, [contrato, escenario, veredicto, fundamentosTurnos]);
+
+  const construirInforme = useCallback((): InformeIn | null => {
+    if (!contrato) return null;
+    const fundamentosCombinados = veredicto
+      ? unirFundamentos(veredicto.fundamentos, fundamentosTurnos)
+      : [];
+    return {
+      id: contrato.id,
+      rol_usuario:
+        rolUsuario.trim() ||
+        (ladoUsuario === "actor" ? "Actor" : "Demandado"),
+      ataques: sesion.ataques ?? [],
+      defensas: construirDefensasInforme(obtenerDefensasContrato(contrato.id)),
+      escenario: escenario.trim(),
+      veredicto: veredicto
+        ? { ...veredicto, fundamentos: fundamentosCombinados }
+        : null,
+    };
+  }, [
+    contrato,
+    escenario,
+    fundamentosTurnos,
+    ladoUsuario,
+    rolUsuario,
+    sesion.ataques,
+    veredicto,
+  ]);
 
   const probUsuarioAviso = veredicto
     ? ladoUsuario === "actor"
@@ -367,6 +414,7 @@ export default function Juicio({ sesion, ir }: PaginaProps) {
             ladoUsuario={ladoUsuario}
             cargando={fase === "trabajando"}
             fundamentosAdicionales={fundamentosTurnos}
+            construirInforme={construirInforme}
             onNuevoJuicio={iniciarNuevoJuicio}
             onVolverSparring={() => ir("sparring")}
           />
