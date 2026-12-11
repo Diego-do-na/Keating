@@ -62,7 +62,6 @@ const SUBSECCIONES_SIMULACION: readonly {
   label: string;
   requiereContrato: boolean;
 }[] = [
-  { id: "upload", label: "Contrato", requiereContrato: false },
   { id: "sparring", label: "Sparring", requiereContrato: true },
   { id: "juicio", label: "Juzgado", requiereContrato: true },
 ];
@@ -144,9 +143,13 @@ export function Shell({
       <aside className="side" aria-label="Barra lateral">
         <div className="side-top">
           <div className="side-brand">
-            <span className="side-monograma" aria-hidden="true">
-              K
-            </span>
+            <svg className="side-logo" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="1" y="1" width="38" height="38" rx="5" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+              <line x1="14" y1="9" x2="14" y2="31" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+              <line x1="14.5" y1="20.5" x2="27" y2="9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              <line x1="17.5" y1="18.5" x2="27.5" y2="31" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="16" cy="19.6" r="2.1" fill="var(--color-riesgo-alto)" stroke="currentColor" strokeWidth="0.8" />
+            </svg>
             <span className="side-wordmark">Keating</span>
           </div>
           {!angosto && (
@@ -162,6 +165,20 @@ export function Shell({
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          className="side-buscar"
+          aria-label="Buscar en expedientes y cláusulas"
+          title="Buscar (⌘K)"
+          onClick={() =>
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }))
+          }
+        >
+          <Icono d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />
+          <span className="nav-label">Buscar</span>
+          <kbd className="nav-label">⌘K</kbd>
+        </button>
 
         <nav className="nav" aria-label="Secciones">
           <button
@@ -294,28 +311,6 @@ export function Shell({
       </aside>
 
       <div className="main">
-        <header className="top">
-          <div className="top-inner">
-            <button
-              type="button"
-              className="top-buscar"
-              onClick={() =>
-                window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }))
-              }
-            >
-              <Icono d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />
-              <span>Buscar en expedientes y cláusulas</span>
-              <kbd>⌘K</kbd>
-            </button>
-
-            {tituloContrato && (
-              <span className="top-contrato" title={tituloContrato}>
-                <Icono d={ICONOS.documento} />
-                <span className="top-contrato-texto">{tituloContrato}</span>
-              </span>
-            )}
-          </div>
-        </header>
 
         <main className="content">
           <div key={pantalla} className="kt-tab-enter shell-view">

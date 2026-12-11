@@ -154,3 +154,33 @@
   .ex-scan { display: none; }
   .ex-clausula.ex-activa { background-color: color-mix(in srgb, var(--ex-oro) 22%, transparent); }
 }
+
+/* ===== Vidrio y marcatextos ===== */
+.ex-root { background: transparent !important; }
+.ex-dictamen, .ex-mesa, .ex-hallazgo {
+  background: rgba(244, 242, 238, 0.66);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border-color: rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 12px 32px rgba(28,26,23,.08);
+}
+[data-theme="noche"] .ex-dictamen, [data-theme="noche"] .ex-mesa, [data-theme="noche"] .ex-hallazgo {
+  background: rgba(38, 35, 31, 0.6); border-color: rgba(255,255,255,.08);
+}
+@media (min-width: 1100px) {
+  .ex-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important; }
+}
+.ex-hoja-scroll { box-shadow: 0 1px 0 var(--ex-linea), 0 24px 60px -28px rgba(28,26,23,.55); }
+.ex-hoja { font-size: 1.06rem; }
+.ex-clausula[data-riesgo] { background: transparent !important; }
+.ex-clausula[data-riesgo] p {
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0.05em 0.15em;
+  border-radius: 2px;
+}
+.ex-clausula[data-riesgo="alto"] p { background: linear-gradient(transparent 8%, rgba(214, 98, 98, 0.38) 8%, rgba(214, 98, 98, 0.38) 92%, transparent 92%); }
+.ex-clausula[data-riesgo="medio"] p { background: linear-gradient(transparent 8%, rgba(240, 190, 70, 0.45) 8%, rgba(240, 190, 70, 0.45) 92%, transparent 92%); }
+.ex-clausula[data-riesgo="bajo"] p { background: linear-gradient(transparent 8%, rgba(150, 200, 150, 0.40) 8%, rgba(150, 200, 150, 0.40) 92%, transparent 92%); }

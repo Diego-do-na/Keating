@@ -21,7 +21,7 @@ export function TablaAtaques({
   onAbrir,
 }: TablaAtaquesProps) {
   return (
-    <div className="bg-papel border border-linea rounded-kt shadow-[var(--papel-sombra)] overflow-x-auto">
+    <div className="kt-vidrio rounded-kt-lg overflow-x-auto">
       <table className="w-full border-collapse text-left text-kt-base">
         <thead>
           <tr className="border-b border-linea bg-marfil/60">

@@ -63,7 +63,7 @@ def contraparte_system(rol_usuario: str) -> str:
         "6) terminación o rescisión desbalanceada, garantías y cobros excesivos.\n"
         "Si una cláusula es incompleta u omite algo esencial, ataca justo esa "
         "cláusula y di qué falta.\n"
-        "Cada ataque: máximo 40 palabras, concreto y amenazante de forma "
+        "Cada ataque: entre 45 y 70 palabras: primero qué dice la cláusula y por qué te perjudica, luego qué pasaría en la práctica, concreto y amenazante de forma "
         "profesional («esta pena te va a costar», «esa renuncia no soporta un "
         "juicio»). Cuando el bloque FUNDAMENTOS DISPONIBLES traiga un artículo "
         "aplicable, cítalo con su clave tal cual aparece (ley y número). "
@@ -92,7 +92,7 @@ def contraparte_user(contrato_texto: str, fundamentos: str = "") -> str:
     return (
         "Analiza el siguiente contrato y genera los ataques.\n\n"
         "Devuelve SOLO este JSON:\n"
-        '{"ataques": [{"n": <número de cláusula>, "ataque": "<texto ≤40 palabras>", '
+        '{"ataques": [{"n": <número de cláusula>, "ataque": "<texto de 45 a 70 palabras>", '
         '"riesgo": "alto"|"medio"|"bajo", "costo_posible": "<estimación>"}]}\n\n'
         f"{bloque_fundamentos(fundamentos)}"
         f"CONTRATO:\n{contrato_texto}"

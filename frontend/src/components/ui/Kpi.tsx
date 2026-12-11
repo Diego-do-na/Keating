@@ -20,7 +20,7 @@ export function Kpi({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 min-h-[116px] px-5 py-4 rounded-kt border bg-papel text-tinta shadow-[var(--papel-sombra)]",
+        "flex flex-col gap-2 min-h-[116px] px-5 py-4 rounded-kt-lg kt-vidrio text-tinta",
         hero ? "border-linea border-t-2 border-t-oro" : "border-linea",
         className,
       )}
