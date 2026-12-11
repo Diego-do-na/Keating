@@ -1,2 +1,2 @@
 export { Shell } from "./Shell";
-export type { ShellProps } from "./Shell";
+export type { SeccionShell, ShellProps, Tema } from "./Shell";
