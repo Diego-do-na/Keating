@@ -4714,6 +4714,92 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T031
+  title: 'Rediseño B: almacén de expedientes y detalle con hoja resaltada'
+  description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
+    con @theme de Tailwind v4: --color-marfil #F6F1E7 (fondo), --color-papel #FBF8F1
+    (hoja), --color-tinta #1C1A17 (texto), --color-tinta-suave #5A554C (secundario),
+    --color-linea #E2D9C8 (bordes), --color-oro #A8874A (acentos finos, folio, logo),
+    --color-azul-tinta #2F3E55 (enlaces y fundamentos), --color-riesgo-alto #7A2E2E
+    (vino), --color-riesgo-medio #B07A2A (ocre), --color-riesgo-bajo #5E7A62 (salvia);
+    --font-serif ''Crimson Pro'', --font-sans ''Inter'', --font-mono ''JetBrains Mono''.
+    Clases resultantes: bg-marfil, bg-papel, text-tinta, text-tinta-suave, border-linea,
+    text-oro, text-azul-tinta, bg-riesgo-alto, text-riesgo-medio, font-serif, font-sans,
+    font-mono, etc. Tema oscuro opcional con [data-theme=noche] que redefine los mismos
+    nombres. Estética: despacho jurídico, papel membretado, sobria y refinada; nada
+    de vidrio, neón ni degradados llamativos; líneas finas doradas, mucho aire, jerarquía
+    tipográfica. ALMACÉN (contrato fijo entre tareas), en frontend/src/expedientes/index.ts:
+    type Dictamen = ''firmar'' | ''negociar'' | ''no_firmar''; interface Expediente
+    { id: string; folio: string /* K-0001 */; titulo: string; rol: string; creado:
+    string; actualizado: string; contrato: Contrato; ataques: Ataque[]; defensas:
+    DefensaInforme[]; escenario?: string; veredicto?: Veredicto | null; indice: number
+    /* 0 a 100 */; dictamen: Dictamen; version: number; anterior?: { indice: number;
+    dictamen: Dictamen; fecha: string; ataques: Ataque[] }; notas?: Record<number,
+    string> } (tipos de frontend/src/api/types.ts). Funciones: crearExpediente(contrato:
+    Contrato, rol: string): Promise<Expediente>; listarExpedientes(): Promise<Expediente[]>;
+    obtenerExpediente(id: string): Promise<Expediente | undefined>; guardarExpediente(e:
+    Expediente): Promise<void>; registrarAtaques(id: string, ataques: Ataque[]): Promise<Expediente>;
+    registrarDefensa(id: string, d: DefensaInforme): Promise<Expediente>; registrarVeredicto(id:
+    string, escenario: string, v: Veredicto): Promise<Expediente>; renombrarExpediente(id,
+    titulo); eliminarExpediente(id); borrarTodo(); exportarExpediente(id): Promise<Blob>;
+    importarExpediente(f: File): Promise<Expediente>; calcularIndice(ataques: Ataque[]):
+    { indice: number; dictamen: Dictamen } (alto 25, medio 12, bajo 4 puntos, tope
+    100; 60 o más no_firmar, 30 a 59 negociar, menos de 30 firmar); hook useExpedientes():
+    { expedientes: Expediente[]; recargar(): void } que se actualiza solo al cambiar
+    el almacén. TU TAREA: (1) Implementa el ALMACÉN exacto en frontend/src/expedientes/
+    con IndexedDB nativo (sin dependencias nuevas), folio correlativo K-0001, y un
+    aviso de que todo vive solo en esta computadora. (2) frontend/src/pages/Expediente.tsx
+    exportando `export function PaginaExpediente(props: { id: string; onSimular: (id:
+    string) => void; onVolver: () => void })`. Si el expediente no tiene ataques,
+    los pide con api.ataques (de frontend/src/api) y los muestra EN VIVO: a la izquierda
+    la hoja del contrato en serif sobre papel, una línea de escaneo la recorre y cada
+    cláusula se tiñe (vino, ocre, salvia) al llegar su ataque; al terminar guarda
+    con registrarAtaques. A la derecha: DICTAMEN grande (Firmar / Negociar antes de
+    firmar / No firmar así) con el índice 0 a 100 que cuenta hacia arriba y la razón
+    (''3 cláusulas críticas''); resumen; análisis cláusula por cláusula con la cita
+    textual de la cláusula, el ataque, el costo posible y sus fundamentos. Clic en
+    un hallazgo desplaza la hoja a esa cláusula y la ilumina, y viceversa. (3) Fundamento
+    al pasar el cursor (components/fundamentos/): popover con ley, artículo y su extracto
+    real; nunca inventes texto. (4) Lista para la mesa de negociación: los 3 puntos
+    de mayor riesgo en orden, con botón para copiarlos y para imprimir. (5) Versión
+    2: botón ''Subir versión corregida'' que sube el nuevo PDF con api.subirContrato,
+    mueve el estado actual a `anterior`, vuelve a analizar y muestra antes y después
+    del índice (por ejemplo 72 a 31) con animación. (6) Aceptar redacción sugerida:
+    en las cláusulas con defensa calificada, botón ''Aceptar redacción'' y exportar
+    ''Contrato propuesto'' (HTML imprimible en Blob URL) con cambios marcados. (7)
+    Glosario en frontend/src/data/glosario.ts: 15 a 20 términos civiles y mercantiles
+    con definición breve y prudente y su artículo, verificados contra data/leyes/*.jsonl
+    (no de memoria); componente que subraya esos términos en la hoja y los explica
+    al pasar el cursor. Componentes en components/expediente/. Prioridad si falta
+    tiempo: 1, 2, 3, 4, 5, 6, 7. Reglas: lee SPEC.md y AGENTS.md primero. Todo el
+    código es nuevo y se escribe HOY desde cero: no copies estilos, componentes ni
+    tokens de otros proyectos, ni siquiera renombrados. NO cambies la API (backend/
+    y frontend/src/api/ son de solo lectura). Toca SOLO tu scope; si necesitas otro
+    archivo, detente y dilo. Commits pequeños, sin push. Deja .cauce-handoff.md con
+    lo que expones y ## Lessons. Sin internet: nada de CDN ni fuentes remotas. Verifica
+    con `npx tsc -b`, `npm run build` y `npm run check:offline` dentro de frontend/,
+    y prueba con VITE_USE_MOCK=1. Todo movimiento con respaldo bajo prefers-reduced-motion.
+    El aviso ''Simulación con fines de preparación. No constituye asesoría legal.''
+    debe seguir visible. Hay poco tiempo: primero que funcione y se vea bien, luego
+    pulir.'
+  scope:
+  - frontend/src/expedientes/
+  - frontend/src/pages/Expediente.tsx
+  - frontend/src/components/expediente/
+  - frontend/src/components/fundamentos/
+  - frontend/src/data/
+  depends_on: []
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - claude
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
