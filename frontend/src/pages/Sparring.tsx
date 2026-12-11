@@ -9,14 +9,28 @@ type Carga = "trabajando" | "listo" | "error";
 
 export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
   const contrato = sesion.contrato;
-  const [ataques, setAtaques] = useState<Ataque[]>([]);
-  const [carga, setCarga] = useState<Carga>("trabajando");
+  const [ataques, setAtaques] = useState<Ataque[]>(() => sesion.ataques ?? []);
+  const [carga, setCarga] = useState<Carga>(() => (sesion.ataques?.length ? "listo" : "trabajando"));
   const [resultados, setResultados] = useState<Record<number, ResultadoDefensa>>({});
   const [abierto, setAbierto] = useState<number | null>(null);
   const ctrl = useRef<AbortController | null>(null);
+  const sesionRef = useRef(sesion);
+  sesionRef.current = sesion;
+  const contratoCargado = useRef<string | null>(null);
+  const acumulados = useRef<Ataque[]>([]);
 
-  const cargar = useCallback(() => {
+  const cargar = useCallback((forzar = false) => {
     if (!contrato) return;
+    const guardados = sesionRef.current.ataques ?? [];
+    const cambioContrato = contratoCargado.current !== null && contratoCargado.current !== contrato.id;
+    if (!forzar && guardados.length > 0 && !cambioContrato) {
+      acumulados.current = [...guardados];
+      setAtaques([...guardados]);
+      setCarga("listo");
+      return;
+    }
+    contratoCargado.current = contrato.id;
+    acumulados.current = [];
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
@@ -24,14 +38,15 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
     setResultados({});
     setSesion((s) => ({ ...s, ataques: [], defendidas: [], perdidas: [] }));
     setCarga("trabajando");
+    const rol = sesionRef.current.rol;
     api
-      .ataques(contrato.id, sesion.rol, (a) => {
+      .ataques(contrato.id, rol, (a) => {
         if (c.signal.aborted) return;
-        setAtaques((prev) => {
-          const sig = [...prev, a];
-          setSesion((s) => ({ ...s, ataques: sig }));
-          return sig;
-        });
+        if (acumulados.current.some((x) => x.n === a.n)) return;
+        acumulados.current.push(a);
+        const sig = [...acumulados.current];
+        setAtaques(sig);
+        setSesion((s) => ({ ...s, ataques: sig }));
       }, c.signal)
       .then(() => { if (!c.signal.aborted) setCarga("listo"); })
       .catch(() => { if (!c.signal.aborted) setCarga("error"); });
@@ -103,7 +118,7 @@ export default function Sparring({ sesion, setSesion, ir }: PaginaProps) {
           tipo="error"
           titulo="No se pudieron generar los ataques"
           detalle="Revisa que el modelo local esté activo e inténtalo de nuevo."
-          action={<Button variant="secundario" size="sm" onClick={cargar}>Reintentar</Button>}
+          action={<Button variant="secundario" size="sm" onClick={() => cargar(true)}>Reintentar</Button>}
         />
       )}
 
