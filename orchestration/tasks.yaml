@@ -2206,6 +2206,10 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] RAG: nunca llamar rag.articulo() con ley vacia (devuelve
+      el primer registro con ese numero de cualquier ley). Siempre pasar la ley. _embed_query
+      tiene localhost:11434 fijo: usar KEATING_OLLAMA_URL de config.py si se toca.'
 - id: T021
   title: UI de fundamentos legales en Sparring y Juicio
   description: 'Crea frontend/src/components/fundamentos/ con FundamentoPill (mono,
