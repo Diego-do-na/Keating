@@ -4709,11 +4709,11 @@ tasks:
   - agy
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T030
   claimed_at: '2026-12-11T21:00:34+00:00'
-  done_at: null
+  done_at: '2026-12-11T21:19:54+00:00'
   agent: agy
   route:
     mode: router
@@ -4726,6 +4726,155 @@ tasks:
     - heavy task for cost 3 agent (-1.0)
     - pinned to agy (+2.0)
     - history on frontend (-0.2)
+  handoff:
+    files:
+    - frontend/package-lock.json
+    - frontend/package.json
+    - frontend/src/components/contrato/EstadoError.tsx
+    - frontend/src/components/contrato/EstadoTrabajando.tsx
+    - frontend/src/components/contrato/SelectorRol.tsx
+    - frontend/src/components/contrato/TablaClausulas.tsx
+    - frontend/src/components/contrato/ZonaCarga.tsx
+    - frontend/src/components/contrato/ejemplo.ts
+    - frontend/src/components/juicio/EstadoErrorJuicio.tsx
+    - frontend/src/components/juicio/EstadoVacioJuicio.tsx
+    - frontend/src/components/juicio/PanelVeredicto.tsx
+    - frontend/src/components/juicio/ProgresoJuicio.tsx
+    - frontend/src/components/juicio/SalaJuicio.tsx
+    - frontend/src/components/juicio/TarjetaEscenario.tsx
+    - frontend/src/components/juicio/helpers.ts
+    - frontend/src/components/juicio/juicio.css
+    - frontend/src/components/shell/Shell.tsx
+    - frontend/src/components/shell/index.ts
+    - frontend/src/components/shell/shell.css
+    - frontend/src/components/sparring/PanelDefensa.tsx
+    - frontend/src/components/sparring/TablaAtaques.tsx
+    - frontend/src/components/status/EstadoConexion.tsx
+    - frontend/src/components/ui/AgentPresence.tsx
+    - frontend/src/components/ui/AnimatedNumber.tsx
+    - frontend/src/components/ui/Aviso.tsx
+    - frontend/src/components/ui/Button.tsx
+    - frontend/src/components/ui/GlassCard.tsx
+    - frontend/src/components/ui/KeatingMark.tsx
+    - frontend/src/components/ui/Kpi.tsx
+    - frontend/src/components/ui/Pill.tsx
+    - frontend/src/components/ui/RiesgoPill.tsx
+    - frontend/src/components/ui/Seg.tsx
+    - frontend/src/components/ui/SidePanel.tsx
+    - frontend/src/components/ui/Skeleton.tsx
+    - frontend/src/components/ui/StatusChip.tsx
+    - frontend/src/fx/FxEscaneo.tsx
+    - frontend/src/fx/FxFondo.tsx
+    - frontend/src/fx/FxPulso.tsx
+    - frontend/src/fx/fx.css
+    - frontend/src/fx/index.ts
+    - frontend/src/fx/runtime.ts
+    - frontend/src/fx/shaders.ts
+    - frontend/src/fx/tokens.ts
+    - frontend/src/fx/useFxActivo.ts
+    - frontend/src/index.css
+    - frontend/src/main.tsx
+    - frontend/src/pages/Juicio.tsx
+    - frontend/src/pages/Sparring.tsx
+    - frontend/src/pages/Upload.tsx
+    commits:
+    - 'feat(simulacion): estética de despacho en Contrato, Sparring y Juzgado con
+      sentencia'
+    - 'feat(ui): reestilar primitivos de papelería y pausar WebGPU cuando el motor
+      trabaja'
+    - 'feat(shell): barra lateral editorial, selector marfil/noche y sello de privacidad'
+    - 'feat(ui): definir tokens de despacho jurídico y fuentes locales empaquetadas'
+    notes: "# Handoff T030 — Rediseño A: sistema visual, shell, sello de privacidad\
+      \ y Simulación\n\n## Qué construí\n1. **Sistema visual y tipografía empaquetada\
+      \ (`frontend/src/index.css`, `frontend/src/main.tsx`, `frontend/package.json`)**\n\
+      \   - Instalados e importados localmente `@fontsource-variable/crimson-pro`\
+      \ (normal e itálica), `@fontsource-variable/inter` y `@fontsource/jetbrains-mono`\
+      \ (400/500/600). Sin CDN ni peticiones externas.\n   - Tokens fijos en `@theme`\
+      \ de Tailwind v4: `--color-marfil`, `--color-papel`, `--color-tinta`, `--color-tinta-suave`,\
+      \ `--color-linea`, `--color-oro`, `--color-azul-tinta`, `--color-riesgo-alto`,\
+      \ `--color-riesgo-medio`, `--color-riesgo-bajo`, `--font-serif`, `--font-sans`,\
+      \ `--font-mono`.\n   - Tema claro (`marfil`) por defecto y `[data-theme=\"noche\"\
+      ]` redefiniendo los mismos nombres de token.\n   - Conservados alias temporales\
+      \ `--kt-*` y utilidades anteriores (`bg-surface`, `text-texto`, `border-borde`,\
+      \ `text-savings`, etc.) remapeados a la paleta de papelería para no romper `components/fundamentos/`,\
+      \ `components/informe/` ni tareas paralelas.\n   - Eliminado el vidrio (`backdrop-filter`),\
+      \ los blobs, los degradados llamativos y las etiquetas en mayúsculas monoespaciadas.\n\
+      \n2. **Shell nuevo (`frontend/src/components/shell/`) y sello de privacidad\
+      \ (`frontend/src/components/status/`)**\n   - Barra lateral delgada de papelería\
+      \ con marca provisional `K` en serif dorada + `Keating` en Crimson Pro, navegación\
+      \ **Inicio**, **Expedientes** y **Simulación** (con sub-etapas Contrato / Sparring\
+      \ / Juzgado cuando no se inyecta enrutamiento nuevo), y selector **Claro** (marfil\
+      \ por defecto) / **Noche**.\n   - Barra superior con `StatusChip` diciendo **\"\
+      Motor local listo\"** (sin nombre del modelo ni la palabra `mock`) y `EstadoConexion`\
+      \ que cambia en vivo con `online`/`offline` entre **\"Funciona sin internet\"\
+      ** y **\"Sin conexión, todo en local\"**.\n   - Pie fijo visible en todas las\
+      \ vistas con `\"Simulación con fines de preparación. No constituye asesoría\
+      \ legal.\"` y `\"Tu contrato nunca sale de esta computadora.\"`.\n\n3. **Simulación,\
+      \ UI primitivos y `fx/`**\n   - Reestilados `components/ui/`, `components/contrato/`,\
+      \ `components/sparring/`, `pages/Upload.tsx`, `pages/Sparring.tsx` sin cambiar\
+      \ la lógica de API.\n   - **Juzgado (`components/juicio/`, `pages/Juicio.tsx`)**:\
+      \ Juez arriba al centro en un estrado con divisor arquitectónico, Actor y Demandado\
+      \ a los lados, halo suave en CSS puro (`.kt-halo-activo` + `FxPulso`) iluminando\
+      \ el turno activo mientras el texto aparece en vivo.\n   - **Veredicto como\
+      \ SENTENCIA (`PanelVeredicto.tsx`)**: hoja de papel (`.hoja-sentencia` + `.kt-sentencia-enter`)\
+      \ con membrete, folio, fecha en español de México, sección **\"Se resuelve\"\
+      **, barra de probabilidad con conteo (`AnimatedNumber`), y **Considerandos**\
+      \ breves (I. Puntos vulnerables, II. Cláusulas decisivas desplegables, III.\
+      \ Fundamentos normativos).\n   - **WebGPU solo en reposo (`frontend/src/fx/`)**:\
+      \ `FxEscaneo` y `FxPulso` usan CSS puro; `FxFondo` pausa automáticamente su\
+      \ bucle WebGPU cuando el motor local trabaja mediante `usePausarWebgpu(ocupado)`\
+      \ (conectado en `Sparring`, `PanelDefensa` y `Juicio`), y usa un `ShaderSource`\
+      \ precompilado para no arrastrar `@vgpu/wgsl/prepare` al bundle del navegador.\n\
+      \   - Todo movimiento tiene respaldo limpio bajo `prefers-reduced-motion: reduce`.\n\
+      \n## Interfaces y archivos expuestos\n- **Tokens CSS (`frontend/src/index.css`)**:\
+      \ utilidades Tailwind `bg-marfil`, `bg-papel`, `text-tinta`, `text-tinta-suave`,\
+      \ `border-linea`, `text-oro`, `text-azul-tinta`, `bg-riesgo-alto`, `text-riesgo-medio`,\
+      \ `bg-riesgo-bajo`, `font-serif`, `font-sans`, `font-mono`, clase `.hoja-sentencia`,\
+      \ `.kt-sentencia-enter`, `.kt-halo-activo`.\n- **`Shell` (`frontend/src/components/shell/index.ts`)**:\n\
+      \  - `export type Tema = \"claro\" | \"noche\";`\n  - `export type SeccionShell\
+      \ = \"inicio\" | \"expedientes\" | \"simulacion\";`\n  - `export interface ShellProps\
+      \ { pantalla: Pantalla; ir: (p: Pantalla) => void; tituloContrato: string |\
+      \ null; sinDefender: numbe"
+    card: '**INTERFACE CARD: T030 (sistema visual, shell, sello de privacidad, Simulación)**
+
+
+      1. **Tokens** (`frontend/src/index.css`, `@theme` Tailwind v4): `bg-marfil`,
+      `bg-papel`, `text-tinta`, `text-tinta-suave`, `border-linea`, `text-oro`, `text-azul-tinta`,
+      `bg-riesgo-alto`, `text-riesgo-medio`, `bg-riesgo-bajo`, `font-serif`, `font-sans`,
+      `font-mono`. `[data-theme="noche"]` redefine los mismos nombres.
+
+      2. **Clases CSS**: `.hoja-sentencia`, `.kt-sentencia-enter`, `.kt-halo-activo`.
+      Alias `--kt-*` temporales (`bg-surface`, `text-texto`, `border-borde`, `text-savings`)
+      siguen activos para fuera de scope.
+
+      3. **Fuentes**: `@fontsource-variable/crimson-pro`, `@fontsource-variable/inter`,
+      `@fontsource/jetbrains-mono`, todas locales. No usar CDN.
+
+      4. **Shell** (`components/shell/index.ts`): `type Tema = "claro" | "noche"`;
+      `type SeccionShell = "inicio" | "expedientes" | "simulacion"`; `ShellProps {
+      pantalla: Pantalla; ir: (p: Pantalla) => void; tituloContrato: string | null;
+      sinDefender: number… }` (truncado en la fuente; leer el archivo).
+
+      5. **Sello** (`components/status/`): `StatusChip` muestra "Motor local listo";
+      `EstadoConexion` alterna "Funciona sin internet" / "Sin conexión, todo en local"
+      con eventos `online`/`offline`.
+
+      6. **Juzgado**: `PanelVeredicto` (`PanelVeredictoProps`) renderiza la sentencia;
+      también existen `ProgresoJuicio`, `EstadoVacioJuicio`, `EstadoErrorJuicio`.
+
+      7. **Contrato**: `ZonaCarga`, `SelectorRol` (`ROLES_PREDEFINIDOS`), `EstadoTrabajando`
+      (`PASOS_LECTURA`), `TablaClausulas`, `EstadoError`; `ejemplo.ts` exporta `validarArchivoContrato(archivo:
+      File): string | null`, `formatearErrorCarga(error: unknown): string`, `MAX_ARCHIVO_MB`.
+
+      8. **WebGPU**: `usePausarWebgpu(ocupado)` pausa `FxFondo` mientras el motor
+      trabaja; conectado en `Sparring`, `PanelDefensa` y `Juicio`. `FxEscaneo` y `FxPulso`
+      son CSS puro.
+
+      9. **Cautions**: `backend/` y `frontend/src/api/` son solo lectura. No tocar
+      `App.tsx` ni crear páginas (tarea C).
+
+      10. **Cautions**: No copiar estilos n'
+  duration_min: 19.3
 - id: T031
   title: 'Rediseño B: almacén de expedientes y detalle con hoja resaltada'
   description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
