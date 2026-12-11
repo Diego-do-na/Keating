@@ -3146,6 +3146,13 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] Afinar el modelo con la evaluacion de T022 como juez: comparar
+      qwen2.5:14b contra qwen3:8b en tasa de deteccion, citas validas y latencia (ataque
+      completo bajo 45 s, juicio completo bajo 100 s). Probar prompts con pocos ejemplos,
+      temperatura baja, salida JSON estricta y num_ctx. Elegir por metrica, dejar
+      el modelo elegido como valor por defecto en config y documentar la tabla de
+      comparacion en docs/eval_modelo.md.'
 - id: T024
   title: Informe de auditoría exportable
   description: 'Backend: POST /api/informe que recibe InformeIn {id, rol_usuario,
