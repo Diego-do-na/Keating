@@ -5193,17 +5193,123 @@ tasks:
   - agy
   tier: heavy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T032
   claimed_at: '2026-12-11T21:19:57+00:00'
-  done_at: null
+  done_at: '2026-12-11T21:34:34+00:00'
   handoff:
-    notes: '[human note] Las clases ex-* y var(--ex-serif) de components/expediente/
-      y pages/Expediente.tsx deben apuntar a los tokens de T030 (marfil, papel, tinta,
-      oro, riesgo-*, font-serif). Hazlo con un alias en index.css que mapee --ex-*
-      a los tokens, sin editar archivos de T031 fuera de tu scope. Si algo no cuadra
-      visualmente, dilo.'
+    files:
+    - frontend/src/App.tsx
+    - frontend/src/components/buscar/PaletaBuscar.tsx
+    - frontend/src/components/buscar/buscar.ts
+    - frontend/src/components/buscar/index.ts
+    - frontend/src/components/inicio/DictamenBadge.tsx
+    - frontend/src/components/inicio/RecientesInicio.tsx
+    - frontend/src/components/inicio/dictamen.ts
+    - frontend/src/components/inicio/index.ts
+    - frontend/src/index.css
+    - frontend/src/pages/Expedientes.tsx
+    - frontend/src/pages/Inicio.tsx
+    - frontend/src/pages/Juicio.tsx
+    - frontend/src/pages/Sparring.tsx
+    - frontend/src/pages/Upload.tsx
+    commits:
+    - Wire state navigation and simulation persistence to expedientes
+    - Add Inicio, Expedientes, and Cmd+K search palette
+    - Clean legacy --kt- CSS variables in index.css
+    notes: "# Handoff · T032 (Rediseño C: navegación, Inicio, Expedientes, Cmd+K y\
+      \ conexión con Simulación)\n\n## Qué se construyó\n1. **Navegación por estado\
+      \ (`frontend/src/App.tsx`)**:\n   - Enrutamiento por estado entre `inicio`,\
+      \ `expedientes`, `expediente` (`PaginaExpediente`) y `simulacion` (`upload`,\
+      \ `sparring`, `juicio`) con transición `.kt-tab-enter` (con respaldo `prefers-reduced-motion:\
+      \ reduce`).\n   - Sincronización viva del expediente activo con `useExpedientes()`\
+      \ y el almacén IndexedDB (`hidratarInformeDesdeExpediente` al abrir/simular),\
+      \ y salto directo con resaltado a cláusulas específicas (`[data-hallazgo]` /\
+      \ `[data-cl]`) desde `Cmd+K`.\n   - `Sesion` ampliada de forma retrocompatible\
+      \ con `expedienteId?: string | null` y `folio?: string | null`.\n2. **Página\
+      \ de Inicio (`frontend/src/pages/Inicio.tsx` + `frontend/src/components/inicio/`)**:\n\
+      \   - Acción única en papelería jurídica: selector de rol (`Arrendador`, `Arrendatario`,\
+      \ `Prestador`, `Cliente` u otro) + carga por drag & drop o botón (`Subir contrato`\
+      \ / `Probar con contrato de ejemplo`).\n   - Flujo: `api.subirContrato` → `crearExpediente`\
+      \ → abre `PaginaExpediente`.\n   - Línea de propuesta de valor visible: *\"\
+      Obtienes riesgos por cláusula, fundamento legal y redacción sugerida.\"*\n \
+      \  - Bloque inferior con los 3 expedientes recientes (`RecientesInicio`), folio,\
+      \ fecha, dictamen e índice.\n3. **Gestión de Expedientes (`frontend/src/pages/Expedientes.tsx`)**:\n\
+      \   - Lista con folio, título, rol, fecha, dictamen (`DictamenBadge`) e índice\
+      \ `/100`.\n   - Búsqueda libre (sin acentos) y filtro por dictamen (`Todos`,\
+      \ `No firmar`, `Negociar`, `Firmar`).\n   - Renombrar en línea (`renombrarExpediente`),\
+      \ eliminar con confirmación de 2 pasos (`eliminarExpediente`), exportar `.json`\
+      \ (`exportarExpediente`), importar `.json` (`importarExpediente`), y botón `'Borrar\
+      \ todos mis datos'` con confirmación de 2 pasos (`borrarTodo`).\n4. **Paleta\
+      \ de búsqueda `Cmd+K` / `Ctrl+K` (`frontend/src/components/buscar/`)**:\n  \
+      \ - `PaletaBuscar` montada globalmente en `App.tsx`, con navegación por teclado\
+      \ (`↑`/`↓`, `Enter`, `Esc`) y botones disparadores en Inicio y Expedientes.\n\
+      \   - `buscarEnExpedientes` busca sin acentos entre expedientes (folio, título,\
+      \ rol, dictamen), cláusulas (número, título, texto, ataque) y accesos rápidos\
+      \ de navegación.\n5. **Conexión de Simulación al almacén (`Sparring.tsx`, `Juicio.tsx`,\
+      \ `Upload.tsx`)**:\n   - `Sparring.tsx`: llama `registrarDefensa(expedienteId,\
+      \ { n, defensa, resultado })` al calificar una defensa y `registrarAtaques`\
+      \ al terminar streaming, sin alterar las llamadas a `api.*`. Usa `claveActiva\
+      \ = expedienteId ?? contrato.id` para soportar múltiples expedientes en modo\
+      \ mock (`contrato.id === \"demo\"`).\n   - `Juicio.tsx`: llama `registrarVeredicto(expedienteId,\
+      \ escenario, veredictoCompleto)` al recibir el veredicto (incluyendo fundamentos\
+      \ acumulados de los turnos), e hidrata veredicto/escenario guardados al cambiar\
+      \ de expediente, sin alterar `api.juicio`.\n   - `Upload.tsx`: crea el expediente\
+      \ al subir desde Simulación → Contrato y sincroniza cambios de rol.\n6. **Limpieza\
+      \ de `frontend/src/index.css`**:\n   - Se eliminaron todas las variables CSS\
+      \ `--kt-*` obsoletas de `:root` y `[data-theme=\"noche\"]`.\n   - En `@theme\
+      \ inline` quedaron solo las 10 utilidades aún referenciadas fuera de scope (`Button.tsx`,\
+      \ `ResumenFundamentos.tsx`, `BotonExportarInforme.tsx`), apuntando directo a\
+      \ los tokens canónicos (`--color-papel`, `--color-tinta`, etc.).\n\n## Exportaciones\
+      \ e interfaces\n- `frontend/src/App.tsx`: `export type Pantalla = \"upload\"\
+      \ | \"sparring\" | \"juicio\"`, `export type Vista`, `export interface Sesion`,\
+      \ `export default function App()`.\n- `frontend/src/pages/Inicio.tsx`: `export\
+      \ interface InicioProps`, `export default function Inicio(props: InicioProps)`.\n\
+      - `frontend/src/pages/Expedientes.tsx`: `export interface ExpedientesProps`,\
+      \ `export default function Expedientes(props: ExpedientesProps)`.\n- `frontend/src/components/inicio/index.ts`:\
+      \ `DictamenBadge`, `RecientesInicio`, `ETIQUETA_DICTAME\n[human note] Las clases\
+      \ ex-* y var(--ex-serif) de components/expediente/ y pages/Expediente.tsx deben\
+      \ apuntar a los tokens de T030 (marfil, papel, tinta, oro, riesgo-*, font-serif).\
+      \ Hazlo con un alias en index.css que mapee --ex-* a los tokens, sin editar\
+      \ archivos de T031 fuera de tu scope. Si algo no cuadra visualmente, dilo."
+    card: '**INTERFACE CARD · T032 (navegación, Inicio, Expedientes, Cmd+K, Simulación)**
+
+      1. **Navegación** (`frontend/src/App.tsx`): `export default function App()`,
+      `export type Pantalla` (`"upload" | "sparring" | "juicio"`, dentro de `simulacion`),
+      `export type Vista`, `export interface Sesion` (ampliada con `expedienteId?:
+      string | null`, `folio?: string | null`).
+
+      2. **Páginas**: `pages/Inicio.tsx` → `export default function Inicio(props:
+      InicioProps)`; `pages/Expedientes.tsx` → `export default function Expedientes(props:
+      ExpedientesProps)`; `pages/Juicio.tsx` → `export default function Juicio()`.
+      Expediente abre `PaginaExpediente` de `pages/Expediente.tsx`.
+
+      3. **Inicio**: rol (Arrendador, Arrendatario, Prestador, Cliente u otro), luego
+      `api.subirContrato` → `crearExpediente(contrato, rol)` → abre el detalle.
+
+      4. **Componentes** `components/inicio/`: `DictamenBadge`, `RecientesInicio`;
+      `dictamen.ts` exporta `ETIQUETA_DICTAMEN`, `CLASE_DICTAMEN`, `CLASE_INDICE_DICTAMEN`,
+      `tieneDictamen(e)`, `formatearFechaCorta(iso)`, `nombreArchivoExpediente(e)`,
+      `descargarBlob(blob, nombre)`.
+
+      5. **Cmd+K / Ctrl+K**: `components/buscar/PaletaBuscar.tsx` (`export function
+      PaletaBuscar(props: PaletaBuscarProps)`, montada en App.tsx; ↑ ↓ Enter Esc)
+      y `components/buscar/buscar.ts` (`export function buscarEnExpedientes`; firma
+      exacta no está en el material, leer el archivo).
+
+      6. **Almacén** (`expedientes/index.ts`, solo usar): `useExpedientes()` → `{
+      expedientes, recargar() }`; `registrarAtaques(id, ataques)`, `registrarDefensa(id,
+      d)`, `registrarVeredicto(id, escenario, v)`, `calcularIndice(ataques)` → `{
+      indice, dictamen }`.
+
+      7. **Simulación**: Sparring llama `registrarDefensa(expedienteId, { n, defensa,
+      resultado })` al calificar y `registrarAtaques` al terminar el streaming; Juicio
+      llama `registrarVeredicto(expedienteId, escenario, veredictoCompleto)`. Las
+      llamadas `api.*` no cambian.
+
+      8. **Caución — clave en mock**: Sparring usa `claveActiva = expedienteId ??
+      contrato.id`, porque en mock `contr'
   agent: agy
   route:
     mode: router
@@ -5215,6 +5321,7 @@ tasks:
     - heavy task for cost 3 agent (-1.0)
     - pinned to agy (+2.0)
     - history on frontend (-0.2)
+  duration_min: 14.6
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
