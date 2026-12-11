@@ -20,6 +20,9 @@ _ULTIMO_ATAQUE: dict[tuple[str, int], str] = {}
 
 _MAX_ATAQUES = 6
 _MAX_POR_CLAUSULA = 3
+_K_ATAQUES = 3
+_CONSULTA_CHARS = 280
+_FRAGMENTOS_ATAQUES = 12
 
 FALLBACK_DEFENSA: dict = {
     "replica": "No pude evaluar esa defensa. Sé más concreto: cita la cláusula y el riesgo que atacas.",
@@ -116,12 +119,13 @@ async def emitir_ataques(contrato: ContratoOut, rol_usuario: str) -> AsyncIterat
     """Una llamada a la contraparte y un evento SSE por ataque válido."""
     texto = store.texto_completo(contrato)
     numeros = {cl.n for cl in contrato.clausulas}
-    # Fundamentos: k=3 por cláusula, unidos sin repetir (máx. 20).
+    # Fundamentos: k=2 por cláusula con consulta corta (título + inicio), unidos sin repetir.
+    # Menos texto por consulta y menos fragmentos acortan el embedding y el prompt.
     listas = await asyncio.gather(
-        *(fund.recuperar(f"{cl.titulo}\n{cl.texto}", 3) for cl in contrato.clausulas)
+        *(fund.recuperar(f"{cl.titulo}\n{cl.texto[:_CONSULTA_CHARS]}", _K_ATAQUES) for cl in contrato.clausulas)
     )
     por_clausula = {cl.n: lista for cl, lista in zip(contrato.clausulas, listas)}
-    todos = fund.unir(listas)
+    todos = fund.unir(listas, _FRAGMENTOS_ATAQUES)
     data = await llm.chat_json(
         prompts.contraparte_system(rol_usuario),
         [{"role": "user", "content": prompts.contraparte_user(texto, fund.contexto(todos))}],
