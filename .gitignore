@@ -8,3 +8,12 @@ dist/
 .DS_Store
 .cauce-handoff.md
 .pytest_cache/
+
+# Cauce (herramienta de orquestación, se quita antes de la entrega)
+orchestration/.venv/
+orchestration/.env
+orchestration/.env.bak*
+orchestration/local.yaml
+orchestration/boards/
+orchestration/boss-dashboard/_mirror/
+orchestration/.git.lock

@@ -1,0 +1,3 @@
+# tasks.yaml — the single source of truth for Cauce's task board.
+# NEVER edit this file by hand outside of orchestration/scripts/*.py.
+tasks: []
