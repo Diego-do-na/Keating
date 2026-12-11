@@ -1368,6 +1368,11 @@ tasks:
       [human note] Informe: con Qwen REAL, POST /api/informe debe devolver un resumen
       escrito por el modelo, no el texto de respaldo con conteos (si el resumen siempre
       es el de respaldo hay un desajuste async/sync en llm.chat dentro de informe.py).
+      Probar con un contrato demo completo y leer el resumen.
+
+      [human note] Informe: con Qwen REAL, POST /api/informe debe devolver un resumen
+      escrito por el modelo, no el texto de respaldo con conteos (si el resumen siempre
+      es el de respaldo hay un desajuste async/sync en llm.chat dentro de informe.py).
       Probar con un contrato demo completo y leer el resumen.'
 - id: T011
   title: Pulido visual con la lista de comprobación
