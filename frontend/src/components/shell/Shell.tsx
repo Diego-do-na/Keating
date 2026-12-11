@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../../api/client";
 import type { Status } from "../../api/types";
 import type { Pantalla } from "../../App";
+import { FxFondo } from "../../fx";
+import { EstadoConexion } from "../status/EstadoConexion";
 import { KeatingMark, StatusChip } from "../ui";
 import "./shell.css";
 
@@ -92,6 +94,7 @@ export function Shell({ pantalla, ir, tituloContrato, sinDefender, children }: S
     <div className="shell" data-collapsed={colapsada ? "" : undefined}>
       <div className="blob blob-a" aria-hidden="true" />
       <div className="blob blob-b" aria-hidden="true" />
+      <FxFondo />
 
       <aside className="side" aria-label="Barra lateral">
         <div className="side-top">
@@ -154,13 +157,18 @@ export function Shell({ pantalla, ir, tituloContrato, sinDefender, children }: S
             label={activo ? "Qwen local activo" : "Ollama no responde"}
             detail={activo ? status?.modelo : undefined}
           />
+          <EstadoConexion />
           {tituloContrato && (
             <span className="top-contrato" title={tituloContrato}>
               {tituloContrato}
             </span>
           )}
         </header>
-        <main className="content">{children}</main>
+        <main className="content">
+          <div key={pantalla} className="kt-tab-enter shell-view">
+            {children}
+          </div>
+        </main>
         <footer className="shell-foot">
           <span>Simulación con fines de preparación. No constituye asesoría legal.</span>
           <span>Tu contrato nunca sale de esta computadora.</span>
