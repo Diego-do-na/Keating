@@ -1,5 +1,5 @@
 // Única puerta a la API. Con USE_MOCK=true la UI funciona sin backend (ver mock.ts).
-import type { Ataque, Contrato, DefensaOut, EventoJuicio, Status } from "./types";
+import type { Ataque, Contrato, DefensaOut, EventoJuicio, InformeIn, InformeOut, Status } from "./types";
 import * as mock from "./mock";
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "1";
@@ -51,4 +51,9 @@ export const api = {
 
   juicio: (body: { id: string; escenario: string; rol_usuario: string; clausulas_perdidas: number[] }, onEvento: (e: EventoJuicio) => void, signal?: AbortSignal) =>
     USE_MOCK ? mock.juicio(onEvento) : postSSE<EventoJuicio>("/api/juicio", body, onEvento, signal),
+
+  informe: (body: InformeIn): Promise<InformeOut> =>
+    USE_MOCK
+      ? mock.informe(body)
+      : fetch("/api/informe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(json<InformeOut>),
 };

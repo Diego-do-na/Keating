@@ -1,5 +1,5 @@
 // Datos falsos para construir la UI sin backend. Activar con VITE_USE_MOCK=1.
-import type { Agente, Ataque, Contrato, DefensaOut, EventoJuicio, Fundamento, Status } from "./types";
+import type { Agente, Ataque, Contrato, DefensaOut, EventoJuicio, Fundamento, InformeIn, InformeOut, Status } from "./types";
 
 // MOCK: fundamentos de ejemplo para la UI; no vienen del índice legal real.
 const F_PENA: Fundamento = {
@@ -92,4 +92,11 @@ export async function juicio(onEvento: (e: EventoJuicio) => void) {
     fundamentos: [F_PENA, F_COMPETENCIA],
   });
   onEvento({ tipo: "fin" });
+}
+
+export async function informe(body: InformeIn): Promise<InformeOut> {
+  // MOCK: documento mínimo para probar el flujo de la UI sin backend.
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const resumen = "[MOCK] Resumen ejecutivo de ejemplo.";
+  return { resumen, html: `<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>Informe</title></head><body><h1>Informe de preparación</h1><p>${esc(body.rol_usuario)}</p><p>${esc(resumen)}</p></body></html>` };
 }
