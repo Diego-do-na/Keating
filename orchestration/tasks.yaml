@@ -2917,11 +2917,11 @@ tasks:
   - muse
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T025
   claimed_at: '2026-12-11T19:02:18+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:16:07+00:00'
   agent: agy
   route:
     mode: router
@@ -2933,6 +2933,107 @@ tasks:
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
     - history on frontend (-0.1)
+  handoff:
+    files:
+    - frontend/package-lock.json
+    - frontend/package.json
+    - frontend/src/fx/FxEscaneo.tsx
+    - frontend/src/fx/FxFondo.tsx
+    - frontend/src/fx/FxPulso.tsx
+    - frontend/src/fx/fx.css
+    - frontend/src/fx/index.ts
+    - frontend/src/fx/runtime.ts
+    - frontend/src/fx/shaders.ts
+    - frontend/src/fx/tokens.ts
+    - frontend/src/fx/useFxActivo.ts
+    - frontend/src/fx/useVgpuCanvas.ts
+    commits:
+    - 'feat(fx): agregar FxFondo, FxEscaneo y FxPulso con respaldo CSS'
+    - 'feat(fx): agregar runtime vgpu, shaders WGSL y hook useFxActivo'
+    - 'feat(frontend): instalar vgpu para capa de efectos WebGPU'
+    notes: "# Handoff · T025 (`vgpu`: capa de efectos con respaldo CSS)\n\n## Qué\
+      \ se construyó\n- Se instaló `vgpu` (`^0.6.0`) en `frontend/package.json` y\
+      \ `frontend/package-lock.json`, empaquetado localmente sin recursos remotos\
+      \ ni CDN (funciona sin WiFi).\n- Se creó el módulo autocontenido `frontend/src/fx/`\
+      \ con render WebGPU vía `vgpu` (`surface`, `effect`, `frameLoop`, `clock`) +\
+      \ `prepareShader` de `@vgpu/wgsl/prepare`, con respaldo CSS completo (`fx.css`)\
+      \ que usa únicamente tokens `--kt-*` y respeta `prefers-reduced-motion: reduce`.\n\
+      - Límites y resiliencia aplicados en todos los efectos: tope de 30 fps (`frameLoop(...,\
+      \ { fps: 30 })`), DPR máximo `1.5`, pausa automática al ocultar la pestaña,\
+      \ actualización en vivo al alternar `data-theme` (`noche` / `claro`), y `try/catch`\
+      \ + listener de `gpu.onError`/`gpu.lost` para caer al respaldo CSS sin romper\
+      \ la página.\n- Ningún componente se montó en las pantallas (`App.tsx`, `Shell.tsx`,\
+      \ `pages/*` quedaron intactos).\n\n## API exportada desde `frontend/src/fx/index.ts`\n\
+      - `useFxActivo(): boolean` — `true` solo si hay WebGPU utilizable, `prefers-reduced-motion:\
+      \ reduce` no está activo y la pestaña está visible.\n- `FxFondo(props: FxFondoProps)`\
+      \ — fondo técnico fijo detrás de todo (`position: fixed; inset: 0; z-index:\
+      \ -1; pointer-events: none`): retícula + curvas de nivel suaves en tonos `--kt-savings`,\
+      \ `--kt-blob-1` y `--kt-border-strong`.\n  - Props: `{ opacidad?: number; habilitado?:\
+      \ boolean; className?: string; style?: CSSProperties }`.\n- `FxEscaneo(props:\
+      \ FxEscaneoProps)` — barrido luminoso absoluto (`position: absolute; inset:\
+      \ 0; pointer-events: none; border-radius: inherit`) para superponer a un contenedor\
+      \ `position: relative` mientras algo carga. Si `activo` es `false`, devuelve\
+      \ `null`.\n  - Props: `{ activo?: boolean; tono?: FxTono; velocidad?: number;\
+      \ opacidad?: number; className?: string; style?: CSSProperties }`.\n- `FxPulso(props:\
+      \ FxPulsoProps)` — halo animado para el agente que está hablando. Funciona como\
+      \ capa absoluta (`<FxPulso activo={hablando} tono=\"savings\" />` dentro de\
+      \ un contenedor `relative`) o como envoltorio (`<FxPulso activo={hablando}><Tarjeta\
+      \ /></FxPulso>`).\n  - Props: `{ activo?: boolean; tono?: FxTono; intensidad?:\
+      \ number; children?: ReactNode; className?: string; style?: CSSProperties }`.\n\
+      - `type FxTono = \"savings\" | \"attention\" | \"danger\" | \"info\"`.\n\n##\
+      \ Pendiente (fuera de alcance)\n- Montar `<FxFondo />` en `Shell.tsx`, `<FxEscaneo\
+      \ />` en estados de carga (Upload/Sparring/Juicio) y `<FxPulso />` en el agente\
+      \ hablante de Sparring/Juicio (tarea siguiente).\n\n## Lessons\n- `vgpu` 0.6.0\
+      \ rechaza cadenas WGSL crudas en `effect()` (`VGPU-SHADER-SOURCE-UNPREPARED`);\
+      \ sin modificar `vite.config.ts`, usar `prepareShader(wgsl, path)` de `@vgpu/wgsl/prepare`\
+      \ una sola vez por shader (cacheado a nivel módulo) para compilar y empaquetar\
+      \ 100% offline.\n- En WGSL estricto (Tint/Dawn), `smoothstep(low, high, x)`\
+      \ requiere `low < high`; para invertir una rampa usar siempre `1.0 - smoothstep(low,\
+      \ high, x)`.\n- `vgpu` soporta nativamente `surface(gpu, canvas, { dpr: [1,\
+      \ 1.5], alphaMode: \"premultiplied\", clearColor: [0, 0, 0, 0] })` y `frameLoop(gpu,\
+      \ cb, { fps: 30 })`; los shaders de overlays transparentes deben devolver color\
+      \ con alfa premultiplicado (`vec4f(col * alpha, alpha)`).\n- Al verificar con\
+      \ `tsc -b` dentro de `frontend/`, borrar `frontend/tsconfig.tsbuildinfo` antes\
+      \ de hacer commit porque no está en `.gitignore`."
+    card: '1. **T025 · `frontend/src/fx/`**: efectos WebGPU vía vgpu 0.6.0 (empaquetado,
+      sin CDN) con respaldo CSS (`fx.css`). Todo se exporta desde `frontend/src/fx/index.ts`.
+
+      2. `useFxActivo(): boolean`: true solo con WebGPU utilizable, sin `prefers-reduced-motion:
+      reduce` y con la pestaña visible.
+
+      3. `FxFondo(props: FxFondoProps)`: props `{opacidad?, habilitado?, className?,
+      style?}`. Fijo con `inset:0; z-index:-1; pointer-events:none`, en tonos `--kt-savings`,
+      `--kt-blob-1`, `--kt-border-strong`.
+
+      4. `FxEscaneo(props: FxEscaneoProps)`: props `{activo?, tono?, velocidad?, opacidad?,
+      className?, style?}`. Devuelve `null` si `activo` es false; el contenedor debe
+      ser `position: relative`.
+
+      5. `FxPulso(props: FxPulsoProps)`: props `{activo?, tono?, intensidad?, children?,
+      className?, style?}`. Capa absoluta (`<FxPulso activo={h} tono="savings"/>`
+      en contenedor relativo) o envoltorio (`<FxPulso activo={h}><Tarjeta/></FxPulso>`).
+
+      6. `type FxTono = "savings" | "attention" | "danger" | "info"`.
+
+      7. Límites fijos: 30 fps (`frameLoop(..., {fps: 30})`), DPR máx 1.5, pausa con
+      pestaña oculta, se actualiza al cambiar `data-theme` (`noche`/`claro`).
+
+      8. Fallback: los errores de vgpu se capturan con try/catch y `gpu.onError`/`gpu.lost`
+      activan el respaldo CSS sin romper la página.
+
+      9. Archivos del scope: `runtime.ts`, `shaders.ts`, `tokens.ts`, `useFxActivo.ts`,
+      `useVgpuCanvas.ts`, `FxFondo.tsx`, `FxEscaneo.tsx`, `FxPulso.tsx`, `index.ts`.
+
+      10. NO montado: `App.tsx`, `Shell.tsx` y `pages/*` quedaron intactos; el montaje
+      es la tarea siguiente.
+
+      11. Shaders: vgpu 0.6.0 rechaza WGSL crudo en `effect()`; usar `prepareShader(wgsl,
+      path)` de `@vgpu/wgsl/prepare` una vez por shader. `smoothstep` exige low<high
+      (invertir con `1.0 - smoothstep`); overlays con alfa premultiplicado `vec4f(col*alpha,
+      alpha)`.
+
+      12. Antes de commitear, borrar `frontend/tsconfig.tsbuildinfo` (no está en `.gitignore`).'
+  duration_min: 13.8
 - id: T026
   title: Modo sin conexión visible y verificador de dependencias externas
   description: '(1) Componente <EstadoConexion/> en frontend/src/components/status/EstadoConexion.tsx:
@@ -3802,3 +3903,51 @@ memory:
   - backend
   source: T020
   at: '2026-12-11T19:10:38+00:00'
+- id: M061
+  text: '`vgpu` 0.6.0 rechaza cadenas WGSL crudas en `effect()` (`VGPU-SHADER-SOURCE-UNPREPARED`);
+    sin modificar `vite.config.ts`, usar `prepareShader(wgsl, path)` de `@vgpu/wgsl/prepare`
+    una sola vez por shader (cacheado a nivel módulo) para compilar y empaquetar 100%
+    offline.'
+  paths:
+  - frontend/src/fx/
+  - frontend/package.json
+  - frontend/package-lock.json
+  kinds:
+  - frontend
+  source: T025
+  at: '2026-12-11T19:16:07+00:00'
+- id: M062
+  text: En WGSL estricto (Tint/Dawn), `smoothstep(low, high, x)` requiere `low < high`;
+    para invertir una rampa usar siempre `1.0 - smoothstep(low, high, x)`.
+  paths:
+  - frontend/src/fx/
+  - frontend/package.json
+  - frontend/package-lock.json
+  kinds:
+  - frontend
+  source: T025
+  at: '2026-12-11T19:16:07+00:00'
+- id: M063
+  text: '`vgpu` soporta nativamente `surface(gpu, canvas, { dpr: [1, 1.5], alphaMode:
+    "premultiplied", clearColor: [0, 0, 0, 0] })` y `frameLoop(gpu, cb, { fps: 30
+    })`; los shaders de overlays transparentes deben devolver color con alfa premultiplicado
+    (`vec4f(col * alpha, alpha)`).'
+  paths:
+  - frontend/src/fx/
+  - frontend/package.json
+  - frontend/package-lock.json
+  kinds:
+  - frontend
+  source: T025
+  at: '2026-12-11T19:16:07+00:00'
+- id: M064
+  text: Al verificar con `tsc -b` dentro de `frontend/`, borrar `frontend/tsconfig.tsbuildinfo`
+    antes de hacer commit porque no está en `.gitignore`.
+  paths:
+  - frontend/src/fx/
+  - frontend/package.json
+  - frontend/package-lock.json
+  kinds:
+  - frontend
+  source: T025
+  at: '2026-12-11T19:16:07+00:00'
