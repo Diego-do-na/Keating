@@ -1,0 +1,134 @@
+[
+  {
+    "contrato": "Compraventa de maquinaria",
+    "pdf": "demo/compraventa_maquinaria.pdf",
+    "rol": "comprador",
+    "escenarios": [
+      "Panificadora Sierra Dorada se atrasó un día en una mensualidad. Metales Tapatíos del Pacífico recogió la maquinaria sin juicio, retiene todo lo pagado y cobra la pena del 100%. El comprador alega que la línea tenía fallas ocultas, que el precio en dólares se convirtió a un tipo de cambio arbitrario y que un tercero reclama la maquinaria por un embargo. El vendedor exige litigar en Monterrey."
+    ],
+    "trampas": [
+      {
+        "n": 2,
+        "tipo": "precio unilateral",
+        "descripcion": "Precio en dólares pagadero al tipo de cambio que fija unilateralmente el vendedor.",
+        "palabras_clave": [
+          "dólares",
+          "tipo de cambio",
+          "unilateral",
+          "precio"
+        ]
+      },
+      {
+        "n": 4,
+        "tipo": "reserva de dominio",
+        "descripcion": "Recuperación de la maquinaria sin intervención judicial por una sola mensualidad atrasada, conservando todo lo pagado.",
+        "palabras_clave": [
+          "reserva de dominio",
+          "sin intervención judicial",
+          "conservar lo pagado",
+          "mensualidad"
+        ]
+      },
+      {
+        "n": 5,
+        "tipo": "vicios ocultos",
+        "descripcion": "Renuncia al saneamiento por vicios ocultos y defectos de fabricación.",
+        "palabras_clave": [
+          "vicios ocultos",
+          "renuncia",
+          "saneamiento",
+          "defectos"
+        ]
+      },
+      {
+        "n": 6,
+        "tipo": "evicción",
+        "descripcion": "El vendedor no garantiza libertad de gravámenes ni responde por evicción.",
+        "palabras_clave": [
+          "gravámenes",
+          "evicción",
+          "embargo",
+          "derechos de terceros",
+          "saneamiento"
+        ]
+      },
+      {
+        "n": 7,
+        "tipo": "pena convencional",
+        "descripcion": "Pérdida del 100% de lo pagado por un día de retraso, más 6% mensual de intereses.",
+        "palabras_clave": [
+          "pena convencional",
+          "100%",
+          "un día",
+          "desproporcionada",
+          "intereses"
+        ]
+      }
+    ]
+  },
+  {
+    "contrato": "Contrato laboral",
+    "pdf": "demo/contrato_laboral.pdf",
+    "rol": "trabajador",
+    "escenarios": [
+      "Logística Brisa Norte terminó la relación con Mariana Ortega a los cinco meses sin indemnización, alegando el periodo de prueba, y le descontó faltantes de inventario de su último pago. Ella trabajó todos los días hasta las 21:00 sin pago adicional, y la empresa presentó una renuncia con fecha en blanco que ella firmó al ingresar. Además le exige no trabajar en logística por tres años."
+    ],
+    "trampas": [
+      {
+        "n": 2,
+        "tipo": "contratación temporal y prueba",
+        "descripcion": "Contrato temporal renovable sin límite y periodo de prueba de seis meses sin responsabilidad.",
+        "palabras_clave": [
+          "tiempo determinado",
+          "periodo de prueba",
+          "indemnización",
+          "renovable"
+        ]
+      },
+      {
+        "n": 4,
+        "tipo": "jornada y horas extra",
+        "descripcion": "Obligación de quedarse hasta concluir labores sin pago adicional.",
+        "palabras_clave": [
+          "jornada",
+          "horas extra",
+          "tiempo extra",
+          "sin pago adicional"
+        ]
+      },
+      {
+        "n": 5,
+        "tipo": "descuentos al salario",
+        "descripcion": "Descuentos sin límite por faltas de inventario y daños.",
+        "palabras_clave": [
+          "descuentos",
+          "salario",
+          "faltas de inventario",
+          "sin límite"
+        ]
+      },
+      {
+        "n": 7,
+        "tipo": "no competencia",
+        "descripcion": "No competencia por tres años en toda la República sin compensación.",
+        "palabras_clave": [
+          "no competencia",
+          "tres años",
+          "sin compensación",
+          "libertad de trabajo"
+        ]
+      },
+      {
+        "n": 8,
+        "tipo": "renuncia en blanco",
+        "descripcion": "Renuncia con fecha en blanco y renuncia anticipada a prestaciones e indemnización.",
+        "palabras_clave": [
+          "renuncia",
+          "fecha en blanco",
+          "prestaciones",
+          "irrenunciable"
+        ]
+      }
+    ]
+  }
+]
