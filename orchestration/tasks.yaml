@@ -419,3 +419,32 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T012
+  title: README final y guion del video
+  description: 'Actualiza README.md: qué es Keating, problema que resuelve, cómo correrlo,
+    arquitectura (FastAPI + Ollama Qwen local + React), y una sección ''Cómo se usó
+    la IA'': Qwen 14B local para los agentes legales y Cauce, el orquestador de Diego,
+    repartiendo tareas en paralelo entre Antigravity, Cursor y GitHub Copilot. Crea
+    docs/video.md con el guion de 3 minutos de SPEC.md, con tiempos (usa docs/tiempos.md)
+    y qué se ve en pantalla en cada parte usando los contratos de demo/. Reglas: lee
+    SPEC.md y AGENTS.md primero. La forma de la API vive en backend/app/schemas.py
+    y frontend/src/api/types.ts: no la cambies. Todo el código es nuevo y se escribe
+    hoy (nada copiado de otros proyectos). Toca SOLO los archivos de tu scope; si
+    necesitas otro, detente y dilo. Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md
+    con lo que expones y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo
+    que funcione bien antes de pulir.'
+  scope:
+  - README.md
+  - docs/video.md
+  depends_on:
+  - T010
+  test_paths: []
+  suggested_model: haiku
+  agents:
+  - copilot
+  kind: docs
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
