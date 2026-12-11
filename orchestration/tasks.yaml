@@ -1347,33 +1347,103 @@ tasks:
   - claude
   - muse
   kind: debug
-  status: claimed
+  status: done
   owner: diego-muse
   branch: task/T010
   claimed_at: '2026-12-11T19:25:45+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:46:01+00:00'
   handoff:
-    notes: '[human note] Endurecer: en sparring y juicio atrapar OverflowError e inf/nan
-      al redondear puntajes y probabilidades; en /defensa no convertir cualquier KeyError
-      en 404, solo el de cláusula inexistente.
+    files:
+    - docs/tiempos.md
+    commits:
+    - 'T010: tiempos E2E con Qwen real (subir, sparring, defensa, juicio, informe)'
+    notes: "# Handoff T010 · Integración de punta a punta con Qwen real\n\n## Qué\
+      \ hice\n\nRecorrí el flujo completo contra backend local + Ollama real (`qwen2.5:14b`):\n\
+      subir `demo/arrendamiento_local.pdf` → 6 ataques SSE → defensa de 1 cláusula\n\
+      (puntaje 20) → juicio de 5 turnos con veredicto 70/30 → informe. Todo responde\n\
+      con las formas de `schemas.py` / `types.ts`. Tiempos en `docs/tiempos.md`\n\
+      (total ~2 min; el juicio, 81 s, domina).\n\n## Funciones / endpoints expuestos\n\
+      \nNo expongo nada nuevo. Verifiqué que este pegamento ya coincide y **no lo\n\
+      modifiqué** (no había bug de forma de datos):\n\n- `frontend/src/api/client.ts`:\
+      \ `postSSE` parte por `\\n\\n` y líneas `data: `,\n  igual que `backend/app/sse.py:evento`.\
+      \ `ataques` filtra `{tipo: fin}`;\n  `juicio` pasa todo como `EventoJuicio`;\
+      \ `informe`/`defensa`/`subirContrato`\n  devuelven los tipos espejo.\n- `frontend/src/api/mock.ts`:\
+      \ mismas firmas; `juicio` emite `fin` al final.\n- `backend/app/main.py`: routers\
+      \ sparring + juicio + informe, `/api/status`\n  devuelve `{ollama, modelo, modelo_listo,\
+      \ modelos}` como pide `Status`.\n- `frontend/vite.config.ts` (solo lectura):\
+      \ proxy `/api → localhost:8010` OK.\n\n## Sin terminar / roto fuera de mi scope\
+      \ (no lo toqué)\n\n- `backend/app/agents/juicio.py`: los 5 `TurnoValidado` llegaron\
+      \ con\n  `fundamentos: []`; solo el `Veredicto` trajo 2. Revisar el respaldo\
+      \ de\n  `fundamentos_de` por turno (T020 dice que da 2 si no hay citas).\n-\
+      \ Frontend sin verificar en navegador: no hay `node_modules` ni en el worktree\n\
+      \  ni en el checkout principal; falta `npm install` + `npm run dev` sin\n  `VITE_USE_MOCK`\
+      \ con el backend en 8010. Las páginas usan bien las firmas\n  (`Sparring.tsx:44`,\
+      \ `Juicio.tsx:114`, `Upload.tsx:121`).\n\n## Tests\n\n- Corrido: `pytest backend/tests/test_informe.py`\
+      \ → 8 passed (venv local).\n- No corrí el suite completo (política TEST) ni\
+      \ tests de módulos que no toqué.\n- Verificación real: scripts en `/tmp/e2e_T010.py`\
+      \ y `/tmp/e2e_informe_T010.py`\n  (fuera del repo, reutilizables).\n\n## Lessons\n\
+      \n- Ollama corre como app de macOS fuera del sandbox: el shell del agente no\n\
+      \  llega a `127.0.0.1` sin permiso elevado; con `require_escalated` sí.\n- `ollama\
+      \ list` confirma `qwen2.5:14b` (9 GB) ya descargado; no hay que bajar nada.\n\
+      - El backend se levanta con el venv local (`.venv`, ignorado por git); el\n\
+      \  venv ambiente rompe TestClient por falta de `python-multipart`.\n- `uvicorn`\
+      \ debe correrse desde `backend/` (`app.main:app --port 8010`); el\n  store de\
+      \ contratos es en memoria: cada reinicio invalida los ids.\n- SSE se parsea\
+      \ partiendo por `\\n\\n`: cualquier proxy con buffering rompería\n  el streaming\
+      \ (main.py ya manda `X-Accel-Buffering: no`).\n[human note] Endurecer: en sparring\
+      \ y juicio atrapar OverflowError e inf/nan al redondear puntajes y probabilidades;\
+      \ en /defensa no convertir cualquier KeyError en 404, solo el de cláusula inexistente.\n\
+      [human note] Sparring.tsx: solo llamar api.ataques y resetear sesion si sesion.ataques\
+      \ está vacío o cambió el contrato; al volver desde Juicio conservar ataques,\
+      \ defendidas y perdidas.\n[human note] Sparring: comparar cambioContrato contra\
+      \ el id del contrato guardado en sesion (no contra ref null al montar), y mover\
+      \ resultados a sesion para que sobreviva al volver.\n[human note] Informe: con\
+      \ Qwen REAL, POST /api/informe debe devolver un resumen escrito por el modelo,\
+      \ no el texto de respaldo con conteos (si el resumen siempre es el de respaldo\
+      \ hay un desajuste async/sync en llm.chat dentro de informe.py). Probar con\
+      \ un contrato demo completo y leer el resumen.\n[human note] Informe: con Qwen\
+      \ REAL, POST /api/informe debe devolver un resumen escrito por el modelo, no\
+      \ el texto de respaldo con conteos (si el resumen siempre es el de respaldo\
+      \ hay un desajuste async/sync en llm.chat dentro de informe.py). Probar con\
+      \ un contrato demo completo y leer el resumen."
+    card: 'INTERFACE CARD · T010 (E2E con Qwen real): no expone endpoints nuevos;
+      solo verifica el pegamento existente.
 
-      [human note] Sparring.tsx: solo llamar api.ataques y resetear sesion si sesion.ataques
-      está vacío o cambió el contrato; al volver desde Juicio conservar ataques, defendidas
-      y perdidas.
+      Flujo probado: subir `demo/arrendamiento_local.pdf` → 6 ataques SSE → defensa
+      (puntaje 20) → juicio de 5 turnos + veredicto → informe. Total ~2 min; el juicio
+      tarda ~81 s.
 
-      [human note] Sparring: comparar cambioContrato contra el id del contrato guardado
-      en sesion (no contra ref null al montar), y mover resultados a sesion para que
-      sobreviva al volver.
+      `frontend/src/api/client.ts`: `postSSE` parte por `\n\n` y líneas `data: `,
+      igual que `backend/app/sse.py:evento`.
 
-      [human note] Informe: con Qwen REAL, POST /api/informe debe devolver un resumen
-      escrito por el modelo, no el texto de respaldo con conteos (si el resumen siempre
-      es el de respaldo hay un desajuste async/sync en llm.chat dentro de informe.py).
-      Probar con un contrato demo completo y leer el resumen.
+      `client.ts`: `ataques` filtra el evento `fin`; `juicio` pasa todo como `EventoJuicio`;
+      `informe`, `defensa` y `subirContrato` devuelven los tipos de `types.ts`. Las
+      firmas exactas están en el archivo.
 
-      [human note] Informe: con Qwen REAL, POST /api/informe debe devolver un resumen
-      escrito por el modelo, no el texto de respaldo con conteos (si el resumen siempre
-      es el de respaldo hay un desajuste async/sync en llm.chat dentro de informe.py).
-      Probar con un contrato demo completo y leer el resumen.'
+      `frontend/src/api/mock.ts`: mismas firmas que `client.ts`; `juicio` emite `fin`
+      al final.
+
+      `backend/app/main.py`: routers sparring, juicio e informe; `GET /api/status`
+      devuelve `{ollama, modelo, modelo_listo, modelos}`.
+
+      `frontend/vite.config.ts` (solo lectura): proxy `/api` → `localhost:8010`.
+
+      Arranque: `cd backend && uvicorn app.main:app --port 8010`, con Ollama y `qwen2.5:14b`.
+      El store de contratos está en memoria: reiniciar invalida los ids.
+
+      CUIDADO: en `backend/app/agents/juicio.py` los 5 `TurnoValidado` llegan con
+      `fundamentos: []`; solo el `Veredicto` trae 2. Revisar `fundamentos_de` (fuera
+      de scope).
+
+      CUIDADO: el SSE necesita no bufferizar (`main.py` envía `X-Accel-Buffering:
+      no`); un proxy con buffering rompe el streaming.
+
+      SIN VERIFICAR en navegador: no hay `node_modules`; falta `npm install` y `npm
+      run dev` sin `VITE_USE_MOCK`. Firmas usadas en `Sparring.tsx:44`, `Juicio.tsx:114`,
+      `Upload.tsx:121`.
+
+      Tests: solo `backend/tests/test_informe.py` (8 passed). Scripts E2E fuera del
+      repo: `/tmp/e2e_T010.py`, `/tmp/e2e_informe_T010.py`.'
   agent: muse
   route:
     mode: router
@@ -1384,6 +1454,13 @@ tasks:
     - unlocks 2 (+4.8)
     - standard task for cost 2 agent (-0.5)
     - pinned to muse (+2.0)
+  tokens:
+    input: 41
+    output: 29442
+    cache_read: 1598868
+    cache_write: 182965
+    sessions: 1
+  duration_min: 20.3
 - id: T011
   title: Pulido visual con la lista de comprobación
   description: 'Recorre la lista de comprobación de docs/DISENO.md §14 en tema noche
@@ -4619,3 +4696,84 @@ memory:
   - frontend
   source: T026
   at: '2026-12-11T19:25:38+00:00'
+- id: M079
+  text: 'Ollama corre como app de macOS fuera del sandbox: el shell del agente no'
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M080
+  text: llega a `127.0.0.1` sin permiso elevado; con `require_escalated` sí.
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M081
+  text: '`ollama list` confirma `qwen2.5:14b` (9 GB) ya descargado; no hay que bajar
+    nada.'
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M082
+  text: El backend se levanta con el venv local (`.venv`, ignorado por git); el
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M083
+  text: venv ambiente rompe TestClient por falta de `python-multipart`.
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M084
+  text: '`uvicorn` debe correrse desde `backend/` (`app.main:app --port 8010`); el'
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M085
+  text: 'store de contratos es en memoria: cada reinicio invalida los ids.'
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
+- id: M086
+  text: 'SSE se parsea partiendo por `\n\n`: cualquier proxy con buffering rompería'
+  paths:
+  - frontend/src/api/
+  - backend/app/main.py
+  - docs/tiempos.md
+  kinds:
+  - debug
+  source: T010
+  at: '2026-12-11T19:46:01+00:00'
