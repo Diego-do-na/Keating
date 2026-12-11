@@ -201,3 +201,63 @@ def test_embed_query_regresa_none_en_respuestas_malformadas(monkeypatch):
 
     monkeypatch.setattr(rag.httpx, "post", falla_con_atributo)
     assert rag._embed_query("consulta") is None
+
+
+def test_expansion_consulta_conserva_original():
+    de = rag.expandir_consulta("¿Qué dice la pena convencional?")
+
+    assert de.startswith("¿Qué dice la pena convencional?")
+    assert "cláusula penal" in de
+    assert "pena" in rag.obtener_terminos_expansion("pena convencional")
+
+
+def test_reordenamiento_frase_clausula_penal(tmp_path, monkeypatch):
+    import json
+
+    registros = [
+        {
+            "id": "ccf-clausula",
+            "ley": "CCF",
+            "ley_nombre": "Código Civil Federal",
+            "articulo": "1843",
+            "texto": "La cláusula penal no puede exceder ni en valor ni en cuantía a la obligación principal.",
+            "tipo": "ley",
+            "jurisdiccion": "Federal",
+            "materia": "civil",
+        },
+        {
+            "id": "ccj-clausula",
+            "ley": "CCJ",
+            "ley_nombre": "Código Civil de Jalisco",
+            "articulo": "1313",
+            "texto": "La cláusula penal no puede exceder ni en valor ni en cuantía a la obligación principal.",
+            "tipo": "ley",
+            "jurisdiccion": "Jalisco",
+            "materia": "civil",
+        },
+        {
+            "id": "irrelevante",
+            "ley": "CCF",
+            "ley_nombre": "Código Civil Federal",
+            "articulo": "1",
+            "texto": "Disposición general sobre convenciones.",
+            "tipo": "ley",
+            "jurisdiccion": "Federal",
+            "materia": "civil",
+        },
+    ]
+    indice = tmp_path / "penal-index"
+    indice.mkdir()
+    with (indice / "meta.jsonl").open("w", encoding="utf-8") as archivo:
+        for registro in registros:
+            archivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    monkeypatch.setenv("KEATING_RAG_INDEX_DIR", str(indice))
+    rag.recargar()
+
+    resultados = rag.buscar("pena convencional", k=3)
+
+    assert [(frag.ley, frag.articulo) for frag in resultados[:3]] == [
+        ("CCF", "1843"),
+        ("CCJ", "1313"),
+        ("CCF", "1"),
+    ]
