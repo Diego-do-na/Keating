@@ -1508,6 +1508,50 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T018
+  title: 'Motor RAG: índice híbrido, búsqueda y validación de citas'
+  description: 'Crea el paquete backend/app/rag/ (escrito hoy) que lee data/leyes/*.jsonl
+    y data/tesis/tesis.jsonl si existe. Construcción: scripts/build_index.py genera
+    data/leyes/index/ con meta.jsonl y embeddings.npy (float16) usando Ollama /api/embed
+    con nomic-embed-text en lotes, prefijo ''search_document: '' para documentos y
+    ''search_query: '' para consultas; debe ser reanudable y mostrar progreso. Búsqueda
+    HÍBRIDA: coseno de embeddings + BM25 propio (tokenización en español, sin acentos,
+    sin stopwords) combinados por rango (RRF), con filtros opcionales por ley, jurisdiccion
+    y materia, y empujón a jalisco y civil para contratos en Jalisco. API pública
+    en backend/app/rag/__init__.py: Fragmento (dataclass: id, ley, ley_nombre, articulo,
+    texto, ubicacion, fuente_url, tipo: ''ley''|''tesis''), buscar(consulta, k=5,
+    leyes=None, materias=None) -> list[Fragmento], articulo(ley, numero) -> Fragmento|None,
+    contexto(frags, max_chars=6000) -> str con bloques ''[CCJ art. 1987] texto'' para
+    el prompt, validar_citas(texto, permitidos) -> (texto, citas_validas, citas_invalidas)
+    detectando patrones como ''art. 1987 del CCJ'', ''artículo 1987'', ''CCJ 1987''.
+    Carga perezosa del índice; si el índice no existe, buscar regresa [] sin fallar.
+    Agrega numpy a backend/requirements.txt. Tests en backend/tests/test_rag.py con
+    un corpus fixture de 10 artículos inventados en backend/tests/fixtures/ y embeddings
+    falsos (monkeypatch), sin llamar a Ollama. Reglas: lee SPEC.md y AGENTS.md primero.
+    Todo el código es nuevo y se escribe hoy. Toca SOLO los archivos de tu scope;
+    si necesitas otro, detente y dilo. Commits pequeños en tu rama, sin push. Deja
+    .cauce-handoff.md con lo que expones y una sección ## Lessons. Entrega antes de
+    pulir: hay poco tiempo.'
+  scope:
+  - backend/app/rag/
+  - scripts/build_index.py
+  - backend/requirements.txt
+  - backend/tests/test_rag.py
+  - backend/tests/fixtures/
+  depends_on: []
+  test_paths:
+  - backend/tests/test_rag.py
+  suggested_model: sonnet
+  agents:
+  - claude
+  - muse
+  - copilot
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
