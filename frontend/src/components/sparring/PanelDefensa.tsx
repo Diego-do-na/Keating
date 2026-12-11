@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import type { Ataque, Clausula, DefensaOut } from "../../api/types";
+import { AgentPresence, Aviso, Button, Pill, RiesgoPill, SidePanel } from "../ui";
+
+export type ResultadoDefensa = DefensaOut & { defensa: string };
+
+export interface PanelDefensaProps {
+  ataque: Ataque | null;
+  clausula?: Clausula;
+  resultado?: ResultadoDefensa;
+  perdida: boolean;
+  onClose: () => void;
+  onDefender: (n: number, defensa: string) => Promise<void>;
+}
+
+export function PanelDefensa({ ataque, clausula, resultado, perdida, onClose, onDefender }: PanelDefensaProps) {
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const [copiado, setCopiado] = useState(false);
+  const [ancho, setAncho] = useState(0);
+
+  const n = ataque?.n;
+  useEffect(() => {
+    setTexto(resultado?.defensa ?? "");
+    setError("");
+    setCopiado(false);
+    setEnviando(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
+
+  // Barra animada: arranca en 0 y crece al puntaje.
+  useEffect(() => {
+    setAncho(0);
+    if (!resultado) return;
+    const id = requestAnimationFrame(() => setAncho(Math.max(0, Math.min(100, resultado.puntaje))));
+    return () => cancelAnimationFrame(id);
+  }, [resultado, n]);
+
+  async function defender() {
+    if (!ataque) return;
+    setEnviando(true);
+    setError("");
+    try {
+      await onDefender(ataque.n, texto.trim());
+    } catch {
+      setError("No se pudo calificar tu defensa. Revisa la conexión con el modelo e inténtalo de nuevo.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function copiar() {
+    if (!resultado) return;
+    try {
+      await navigator.clipboard.writeText(resultado.redaccion_sugerida);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      setError("No se pudo copiar. Selecciona el texto y cópialo manualmente.");
+    }
+  }
+
+  return (
+    <SidePanel
+      open={ataque !== null}
+      onClose={onClose}
+      title={clausula?.titulo ?? (ataque ? `Cláusula ${ataque.n}` : "")}
+      eyebrow={ataque ? <span className="font-mono">CL. {ataque.n}</span> : undefined}
+      badge={ataque ? (perdida ? <Pill tone="danger">PERDIDA</Pill> : <RiesgoPill riesgo={ataque.riesgo} />) : undefined}
+    >
+      {ataque && (
+        <div className="flex flex-col gap-5">
+          <section>
+            <span className="label">Texto de la cláusula</span>
+            <p className="mt-1.5 text-kt-base text-secundario leading-relaxed">{clausula?.texto}</p>
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <AgentPresence state="idle" size="sm" name="Contraparte" phrase="Ataca esta cláusula" />
+            <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">{ataque.ataque}</div>
+          </section>
+
+          {ataque.costo_posible && (
+            <section className="rounded-kt bg-danger-soft border border-danger-border px-4 py-3">
+              <span className="label">Costo posible</span>
+              <div className="font-mono text-kt-lg font-semibold text-danger-text mt-1">{ataque.costo_posible}</div>
+            </section>
+          )}
+
+          <section className="flex flex-col gap-2">
+            <label htmlFor="defensa" className="label">Tu defensa</label>
+            <textarea
+              id="defensa"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              disabled={enviando || !!resultado}
+              rows={5}
+              placeholder="Explica cómo defenderías esta cláusula…"
+              className="glass-control w-full p-3 text-kt-base text-texto resize-y"
+            />
+            {!resultado && (
+              <Button
+                variant="primario"
+                className="!text-inverso self-start"
+                loading={enviando}
+                disabled={enviando || texto.trim().length === 0}
+                disabledReason="Escribe tu defensa primero"
+                onClick={defender}
+              >
+                Defender cláusula
+              </Button>
+            )}
+            {enviando && <AgentPresence state="working" size="sm" name="Contraparte" phrase="Evaluando tu defensa…" />}
+            {error && <Aviso tipo="error" titulo="Algo salió mal" detalle={error} />}
+          </section>
+
+          {resultado && (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <AgentPresence state="done" size="sm" name="Contraparte" phrase="Réplica" />
+                <div className="glass px-4 py-3 text-kt-base text-texto leading-relaxed">{resultado.replica}</div>
+              </div>
+
+              <div>
+                <span className="label">Puntaje de tu defensa</span>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <span className="figure">{resultado.puntaje}</span>
+                  <span className="text-muted text-kt-sm font-mono">/ 100</span>
+                </div>
+                <div
+                  className="mt-2 h-2 rounded-full bg-surface border border-borde overflow-hidden"
+                  role="progressbar"
+                  aria-valuenow={resultado.puntaje}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Puntaje de la defensa"
+                >
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-700 ease-out ${perdida ? "bg-danger" : "bg-savings"}`}
+                    style={{ width: `${ancho}%` }}
+                  />
+                </div>
+              </div>
+
+              {perdida ? (
+                <Aviso tipo="error" titulo="Cláusula perdida" detalle="Tu defensa no alcanzó 60 puntos. Esta cláusula llegará al juicio como punto débil." />
+              ) : (
+                <Aviso tipo="éxito" titulo="Cláusula defendida" detalle="Tu defensa superó los 60 puntos." />
+              )}
+
+              <div>
+                <span className="label">Redacción sugerida</span>
+                <p className="mt-1.5 glass px-4 py-3 text-kt-base text-texto leading-relaxed">{resultado.redaccion_sugerida}</p>
+                <Button variant="secundario" size="sm" className="mt-2" onClick={copiar}>
+                  {copiado ? "Copiado" : "Copiar redacción"}
+                </Button>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+    </SidePanel>
+  );
+}
