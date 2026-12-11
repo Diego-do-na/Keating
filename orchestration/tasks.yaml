@@ -41,3 +41,43 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T002
+  title: 'Sparring: ataques en SSE y calificación de defensa'
+  description: 'Implementa backend/app/agents/sparring.py y reemplaza el stub de backend/app/routes/sparring.py.
+    POST /api/sparring/ataques (AtaquesIn): busca el contrato con app.store.obtener
+    (404 si no existe), usa store.texto_completo, una llamada chat_json con prompts.contraparte_*,
+    valida cada ataque con el modelo Ataque (descarta los inválidos, n debe existir
+    en el contrato) y emítelos por SSE uno por uno. POST /api/sparring/defensa (DefensaIn):
+    chat_json con prompts.arbitro_*, regresa DefensaOut (puntaje acotado 0 a 100;
+    fallback razonable si el JSON viene mal). Guarda el último ataque por (id, n)
+    en memoria del módulo para pasarlo al árbitro. Tests con monkeypatch de app.llm
+    en backend/tests/test_sparring.py usando fastapi.testclient. El LLM se usa SOLO
+    vía app.llm: chat(system, messages), chat_json(system, messages, fallback) y stream(system,
+    messages) (async generator de tokens). Es Qwen 14B local: respuestas cortas, español
+    de México. SSE: usa app.sse.evento(obj) por cada evento y app.sse.respuesta(gen)
+    para devolver el stream (ya agrega el evento final {tipo: fin}). Los tests NO
+    llaman a Ollama: hacen monkeypatch de app.llm. Reglas: lee SPEC.md y AGENTS.md
+    primero. La forma de la API vive en backend/app/schemas.py y frontend/src/api/types.ts:
+    no la cambies. Todo el código es nuevo y se escribe hoy (nada copiado de otros
+    proyectos). Toca SOLO los archivos de tu scope; si necesitas otro, detente y dilo.
+    Commits pequeños en tu rama, sin push. Deja .cauce-handoff.md con lo que expones
+    y una sección ## Lessons. Hay poco tiempo: entrega lo mínimo que funcione bien
+    antes de pulir.'
+  scope:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  depends_on:
+  - T001
+  test_paths:
+  - backend/tests/test_sparring.py
+  suggested_model: sonnet
+  agents:
+  - copilot
+  - cursor-agent
+  kind: backend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
