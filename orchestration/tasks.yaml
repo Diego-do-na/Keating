@@ -706,11 +706,11 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T007
   claimed_at: '2026-12-11T18:15:36+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:26:43+00:00'
   agent: agy
   route:
     mode: router
@@ -721,6 +721,119 @@ tasks:
     - unlocks 3 (+6.0)
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
+  handoff:
+    files:
+    - frontend/src/components/contrato/EstadoError.tsx
+    - frontend/src/components/contrato/EstadoTrabajando.tsx
+    - frontend/src/components/contrato/SelectorRol.tsx
+    - frontend/src/components/contrato/TablaClausulas.tsx
+    - frontend/src/components/contrato/ZonaCarga.tsx
+    - frontend/src/components/contrato/ejemplo.ts
+    - frontend/src/components/contrato/index.ts
+    - frontend/src/pages/Upload.tsx
+    commits:
+    - 'feat(contrato): implementar pantalla Upload con los 5 estados y paso a sparring'
+    - 'feat(contrato): componentes de carga, rol, tabla de cláusulas y estados'
+    notes: "# Handoff · T007: Sección Contrato (`Upload.tsx` y `components/contrato/`)\n\
+      \n## Qué construí\n- Implementé la pantalla de **Contrato** en `frontend/src/pages/Upload.tsx`\
+      \ (conservando `export interface PaginaProps` y sin dibujar barra lateral ni\
+      \ barra superior).\n- Resolví los 5 estados de `docs/DISENO.md` §10:\n  - **Vacío**:\
+      \ `AgentPresence` `idle` grande (56px), título `\"Sube el contrato que vas a\
+      \ negociar\"`, zona de arrastre/selección `.pdf`/`.txt` con borde punteado `savings`,\
+      \ botón primario `\"Subir contrato\"`, botón secundario `\"Probar con contrato\
+      \ de ejemplo\"`, nota de privacidad con candado y selector de rol.\n  - **Trabajando**:\
+      \ `AgentPresence` `working` grande con `\"Leyendo cláusulas\"`, lista de pasos\
+      \ en vivo (`✓` hechos, presencia chica en el paso activo, pendientes tenues)\
+      \ y esqueletos de KPIs + tabla.\n  - **Con datos**: fila de KPIs (hero con número\
+      \ de cláusulas detectadas, rol activo, entorno local y folio), selector de rol\
+      \ (`Seg` + campo libre), botón primario `\"Entrar al sparring\"` (deshabilitado\
+      \ con `disabledReason` si no hay rol), tabla de cláusulas (`CL. 01` en mono,\
+      \ título, extracto, conteo de palabras) con `SidePanel` accesible (`tabIndex={0}`,\
+      \ clic/Enter/Escape) y preámbulo desplegable.\n  - **Error**: bloque con `role=\"\
+      alert\"`, `AgentPresence` `error`, explicación clara (qué falló y qué no se\
+      \ hizo), botón primario `\"Reintentar\"`, `\"Elegir otro archivo\"` y vuelta\
+      \ al estado previo.\n  - **Éxito**: `<Aviso tipo=\"exito\">` arriba del contenido\
+      \ con nombre de archivo, cantidad de cláusulas, hora en mono, folio (`contrato.id`)\
+      \ y botón de cierre.\n- Contrato de ejemplo: si `USE_MOCK` está apagado intenta\
+      \ `/demo/arrendamiento_local.pdf` y `/demo/arrendamiento_local.txt` (descartando\
+      \ fallback HTML de Vite); si no existen o en modo mock, genera un `File` `.txt`\
+      \ válido con cláusulas reales y lo envía siempre vía `api.subirContrato(archivo)`.\n\
+      - Al cargar un contrato nuevo actualiza `sesion.contrato`, limpia `sesion.perdidas\
+      \ = []` y, si se usó el ejemplo sin rol elegido, sugiere `\"Arrendatario\"`.\n\
+      \n## Componentes y firmas exportadas\n- `frontend/src/pages/Upload.tsx`\n  -\
+      \ `export interface PaginaProps { sesion: Sesion; setSesion: Dispatch<SetStateAction<Sesion>>;\
+      \ ir: (p: Pantalla) => void }`\n  - `export default function Upload(props: PaginaProps)`\n\
+      - `frontend/src/components/contrato/index.ts` (barril)\n  - `SelectorRol({ value,\
+      \ onChange, compacto?, disabled? })` · `ROLES_PREDEFINIDOS = [\"Arrendador\"\
+      , \"Arrendatario\", \"Prestador\", \"Cliente\"]`\n  - `ZonaCarga({ onArchivo,\
+      \ onProbarEjemplo, cargando? })`\n  - `EstadoTrabajando({ nombreArchivo, pasoActual\
+      \ })` · `PASOS_LECTURA`\n  - `TablaClausulas({ clausulas, preambulo? })`\n \
+      \ - `EstadoError({ mensaje, nombreArchivo?, tieneContratoPrevio?, onReintentar,\
+      \ onElegirOtro, onConservarPrevio?, onVolver? })`\n  - Helpers en `ejemplo.ts`:\
+      \ `obtenerArchivoEjemplo()`, `validarArchivoContrato(archivo)`, `formatearErrorCarga(error)`,\
+      \ `formatoClausulaId(n)`, `extractoClausula(titulo, texto, max?)`, `ROL_EJEMPLO_SUGERIDO`,\
+      \ `MAX_ARCHIVO_MB`.\n\n## Pendiente / fuera de scope\n- Ningún pendiente dentro\
+      \ del scope de T007. Ver en Lessons dos detalles en archivos compartidos (`index.css`\
+      \ y `tsconfig.json` / `vite-env.d.ts`) que conviene corregir en integración.\n\
+      \n## Lessons\n- **Trampa de cascada Tailwind v4 en `frontend/src/index.css`\
+      \ línea 98**: `button, input, select, textarea { font: inherit; color: inherit;\
+      \ }` está fuera de `@layer base`, por lo que sobreescribe utilidades `@layer\
+      \ utilities` como `text-inverso` en `<Button variant=\"primario\">` (rompiendo\
+      \ el contraste AA en ambos temas). Mientras no se envuelva esa regla base en\
+      \ `@layer base`, pasa `!text-inverso` a botones primarios o corrige `index.css`\
+      \ en integración.\n- **TypeScript `ImportMeta.env`**: `npx tsc -b` reporta un\
+      \ error preexistente en `frontend/src/api/client.ts:5` (`Property 'env' does\
+      \ not exist on type 'ImportMeta'`) porque falta `frontend/src/vite-env.d.ts`\
+      \ (`/// <reference types=\"vite/client\" />`); además `npx tsc -b` genera `frontend/tsconfig.t"
+    card: '```
+
+      Provides: pantalla Contrato con 5 estados (vacío, trabajando, con datos, error,
+      éxito) en frontend/src/pages/Upload.tsx.
+
+      Page: export interface PaginaProps { sesion: Sesion; setSesion: Dispatch<SetStateAction<Sesion>>;
+      ir: (p: Pantalla) => void }; export default function Upload(props: PaginaProps).
+
+      Barrel frontend/src/components/contrato/index.ts: SelectorRol({ value, onChange,
+      compacto?, disabled? }); ROLES_PREDEFINIDOS = ["Arrendador","Arrendatario","Prestador","Cliente"].
+
+      ZonaCarga({ onArchivo, onProbarEjemplo, cargando? }); EstadoTrabajando({ nombreArchivo,
+      pasoActual }) + PASOS_LECTURA.
+
+      TablaClausulas({ clausulas, preambulo? }); EstadoError({ mensaje, nombreArchivo?,
+      tieneContratoPrevio?, onReintentar, onElegirOtro, onConservarPrevio?, onVolver?
+      }).
+
+      ejemplo.ts: obtenerArchivoEjemplo(), validarArchivoContrato(archivo: File):
+      string | null, formatearErrorCarga(error: unknown): string, formatoClausulaId(n:
+      number), extractoClausula(titulo, texto, max?), ROL_EJEMPLO_SUGERIDO, MAX_ARCHIVO_MB.
+
+      Upload always goes through api.subirContrato(archivo) from src/api/client.ts;
+      ejemplo tries /demo/arrendamiento_local.pdf|.txt when not mock, else generates
+      a .txt. Mock data: src/api/mock.ts.
+
+      On load: sets sesion.contrato and sesion.perdidas = []; example without rol
+      suggests "Arrendatario"; "Entrar al sparring" is disabled without a rol.
+
+      Page draws no sidebar/topbar (shell does). Do not change backend/app/schemas.py
+      or frontend/src/api/types.ts.
+
+      CAUTION: index.css line 98 (button/input/select/textarea font+color inherit)
+      sits outside @layer base and overrides text-inverso on primario Buttons; use
+      !text-inverso or wrap it in @layer base.
+
+      CAUTION: frontend/src/vite-env.d.ts is missing, so npx tsc -b fails at client.ts:5
+      (ImportMeta.env); add /// <reference types="vite/client" />.
+
+      Test with VITE_USE_MOCK=1 npm run dev in both night and light themes.
+
+      ```'
+  tokens:
+    input: 24
+    output: 8278
+    cache_read: 538825
+    cache_write: 41220
+    sessions: 1
+  duration_min: 11.1
 - id: T008
   title: 'Sección Sparring: ataques, defensa y marcador'
   description: 'Implementa frontend/src/pages/Sparring.tsx. Al entrar llama api.ataques;
@@ -1024,3 +1137,28 @@ memory:
   - frontend
   source: T006
   at: '2026-12-11T18:26:36+00:00'
+- id: M011
+  text: '**Trampa de cascada Tailwind v4 en `frontend/src/index.css` línea 98**: `button,
+    input, select, textarea { font: inherit; color: inherit; }` está fuera de `@layer
+    base`, por lo que sobreescribe utilidades `@layer utilities` como `text-inverso`
+    en `<Button variant="primario">` (rompiendo el contraste AA en ambos temas). Mientras
+    no se envuelva esa regla base en `@layer base`, pasa `!text-inverso` a'
+  paths:
+  - frontend/src/pages/Upload.tsx
+  - frontend/src/components/contrato/
+  kinds:
+  - frontend
+  source: T007
+  at: '2026-12-11T18:26:43+00:00'
+- id: M012
+  text: '**TypeScript `ImportMeta.env`**: `npx tsc -b` reporta un error preexistente
+    en `frontend/src/api/client.ts:5` (`Property ''env'' does not exist on type ''ImportMeta''`)
+    porque falta `frontend/src/vite-env.d.ts` (`/// <reference types="vite/client"
+    />`); además `npx tsc -b` genera `frontend/tsconfig.t'
+  paths:
+  - frontend/src/pages/Upload.tsx
+  - frontend/src/components/contrato/
+  kinds:
+  - frontend
+  source: T007
+  at: '2026-12-11T18:26:43+00:00'
