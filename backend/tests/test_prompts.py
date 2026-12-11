@@ -65,3 +65,21 @@ def test_veredicto_user_pide_json_completo():
         assert key in t
     assert "100" in t  # suman 100
     assert "Actor habló" in t
+
+
+def test_base_trae_glosario_materia_y_fundamentos():
+    t = prompts.base()
+    assert "NO es derecho penal" in t
+    for termino in ("Rescisión", "Caso fortuito", "Contrato de adhesión", "Subordinación laboral"):
+        assert termino in t
+    assert "civil o mercantil" in t
+    assert "FUNDAMENTOS DISPONIBLES" in t
+
+
+def test_prompts_de_usuario_incluyen_bloque_de_fundamentos():
+    ctx = "[CCJ art. 1987] Texto."
+    assert "CCJ art. 1987" in prompts.contraparte_user("c", ctx)
+    assert "CCJ art. 1987" in prompts.arbitro_user("c", "a", "d", ctx)
+    assert "CCJ art. 1987" in prompts.turno_user("c", "e", "t", [1], ctx)
+    assert "CCJ art. 1987" in prompts.veredicto_user("t", ctx)
+    assert "FUNDAMENTOS DISPONIBLES" not in prompts.veredicto_user("t")
