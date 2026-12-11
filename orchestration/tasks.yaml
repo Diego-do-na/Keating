@@ -1379,11 +1379,22 @@ tasks:
   - copilot
   - agy
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T014
+  claimed_at: '2026-12-11T18:40:37+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 10.706
+    tier: standard
+    kind: data
+    reasons:
+    - unlocks 4 (+7.0)
+    - data is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
 - id: T015
   title: 'Corpus: Comercio, Trabajo, Consumidor y Datos Personales'
   description: 'Descarga y parsea COMPLETAS: Código de Comercio (CCOM, federal, mercantil),
