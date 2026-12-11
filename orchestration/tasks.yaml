@@ -1551,11 +1551,21 @@ tasks:
   - copilot
   - agy
   kind: data
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T015
+  claimed_at: '2026-12-11T18:46:30+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 12.642
+    tier: standard
+    kind: data
+    reasons:
+    - unlocks 6 (+8.4)
+    - data is a strength (+2.5)
+    - pinned to agy (+2.0)
 - id: T016
   title: 'Corpus: procesal civil (Jalisco y Código Nacional)'
   description: 'Descarga y parsea COMPLETOS el Código de Procedimientos Civiles del
