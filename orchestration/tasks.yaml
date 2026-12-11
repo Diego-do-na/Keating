@@ -5049,6 +5049,12 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] Las clases ex-* y var(--ex-serif) de components/expediente/
+      y pages/Expediente.tsx deben apuntar a los tokens de T030 (marfil, papel, tinta,
+      oro, riesgo-*, font-serif). Hazlo con un alias en index.css que mapee --ex-*
+      a los tokens, sin editar archivos de T031 fuera de tu scope. Si algo no cuadra
+      visualmente, dilo.'
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
