@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Agente } from "../../api/types";
+import { FxPulso, type FxTono } from "../../fx";
 import {
   AgentPresence,
   GlassCard,
@@ -87,6 +88,7 @@ function calcularFraseAgente(
 
 interface ColumnaAgenteProps {
   config: ColumnaConfig;
+  orden: number;
   turnos: string[];
   estado: AgentState;
   frase: string;
@@ -95,8 +97,22 @@ interface ColumnaAgenteProps {
   enCurso: boolean;
 }
 
+function tonoPulsoAgente(esJuez: boolean | undefined, esLadoUsuario: boolean): FxTono {
+  if (esJuez) return "attention";
+  if (esLadoUsuario) return "savings";
+  return "info";
+}
+
+const BORDE_ACTIVO: Record<FxTono, string> = {
+  savings: "!border-savings-border",
+  attention: "!border-attention-border",
+  info: "!border-info-border",
+  danger: "!border-danger-border",
+};
+
 function ColumnaAgente({
   config,
+  orden,
   turnos,
   estado,
   frase,
@@ -107,6 +123,7 @@ function ColumnaAgente({
   const scrollRef = useRef<HTMLDivElement>(null);
   const textoCombinado = turnos.join("");
   const tieneTexto = textoCombinado.trim().length > 0;
+  const tonoPulso = tonoPulsoAgente(config.esJuez, esLadoUsuario);
 
   useEffect(() => {
     if (!esHablante || !scrollRef.current) return;
@@ -120,17 +137,20 @@ function ColumnaAgente({
       animate
       as="article"
       aria-label={`Intervenciones de ${config.nombre}`}
+      style={{ animationDelay: `${orden * 60}ms` }}
       className={[
-        "flex flex-col gap-3 transition-[border-color,box-shadow] duration-200",
+        "relative overflow-hidden flex flex-col gap-3 transition-[border-color,box-shadow] duration-200",
         config.esJuez
           ? "lg:min-h-[380px] border-borde-fuerte"
           : "lg:my-4 lg:min-h-[320px]",
-        esHablante ? "!border-savings-border" : "",
+        esHablante ? BORDE_ACTIVO[tonoPulso] : "",
         estado === "done" && config.esJuez ? "!border-savings-border" : "",
       ].join(" ")}
     >
+      <FxPulso activo={esHablante} tono={tonoPulso} intensidad={0.72} />
+
       {/* Cabecera de la columna */}
-      <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-borde">
+      <div className="relative z-[1] flex items-start justify-between gap-2 pb-2.5 border-b border-borde">
         <AgentPresence
           state={estado}
           size="md"
@@ -153,7 +173,7 @@ function ColumnaAgente({
       <div
         ref={scrollRef}
         className={[
-          "flex-1 rounded-kt-sm bg-surface border border-borde px-3.5 py-3 overflow-y-auto",
+          "relative z-[1] flex-1 rounded-kt-sm bg-surface border border-borde px-3.5 py-3 overflow-y-auto",
           config.esJuez
             ? "min-h-[210px] max-h-[360px]"
             : "min-h-[175px] max-h-[310px]",
@@ -209,7 +229,7 @@ function ColumnaAgente({
 
       {/* Pie discreto con conteo de turnos si ya participó */}
       {tieneTexto && (
-        <div className="flex items-center justify-between text-[11px] font-mono text-muted">
+        <div className="relative z-[1] flex items-center justify-between text-[11px] font-mono text-muted">
           <span>
             {turnos.length === 1
               ? "1 intervención"
@@ -255,7 +275,7 @@ export function SalaJuicio({
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.14fr_1fr] lg:items-stretch">
-        {COLUMNAS.map((col) => {
+        {COLUMNAS.map((col, idx) => {
           const turnos = transcripcion[col.agente];
           const tieneTexto = turnos.some((t) => t.trim().length > 0);
           const estado = calcularEstadoAgente(
@@ -279,6 +299,7 @@ export function SalaJuicio({
             <ColumnaAgente
               key={col.agente}
               config={col}
+              orden={idx}
               turnos={turnos}
               estado={estado}
               frase={frase}

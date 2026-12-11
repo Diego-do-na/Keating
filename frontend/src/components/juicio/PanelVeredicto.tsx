@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import type { Contrato, Fundamento, Veredicto } from "../../api/types";
 import { ListaFundamentos, unirFundamentos } from "../fundamentos";
-import { AgentPresence, Button, GlassCard, Kpi, Pill, Skeleton } from "../ui";
+import {
+  AgentPresence,
+  AnimatedNumber,
+  Button,
+  GlassCard,
+  Kpi,
+  Pill,
+  Skeleton,
+  useReducedMotion,
+} from "../ui";
 import {
   buscarClausula,
   formatoClausulaId,
@@ -31,6 +40,7 @@ export function PanelVeredicto({
 }: PanelVeredictoProps) {
   const [animado, setAnimado] = useState(false);
   const [clausulaActiva, setClausulaActiva] = useState<number | null>(null);
+  const reducido = useReducedMotion();
 
   useEffect(() => {
     if (!veredicto) {
@@ -38,9 +48,20 @@ export function PanelVeredicto({
       setClausulaActiva(null);
       return;
     }
-    const frame = window.requestAnimationFrame(() => setAnimado(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, [veredicto]);
+    if (reducido) {
+      setAnimado(true);
+      return;
+    }
+    setAnimado(false);
+    let innerFrame = 0;
+    const outerFrame = window.requestAnimationFrame(() => {
+      innerFrame = window.requestAnimationFrame(() => setAnimado(true));
+    });
+    return () => {
+      window.cancelAnimationFrame(outerFrame);
+      window.cancelAnimationFrame(innerFrame);
+    };
+  }, [veredicto, reducido]);
 
   if (!veredicto && !cargando) return null;
 
@@ -82,8 +103,8 @@ export function PanelVeredicto({
     Math.min(100, Math.round(veredicto.prob_demandado)),
   );
   const total = probActor + probDemandado || 100;
-  const anchoActor = animado ? (probActor / total) * 100 : 50;
-  const anchoDemandado = animado ? (probDemandado / total) * 100 : 50;
+  const anchoActor = animado ? (probActor / total) * 100 : 0;
+  const anchoDemandado = animado ? (probDemandado / total) * 100 : 0;
 
   const probUsuario = ladoUsuario === "actor" ? probActor : probDemandado;
   const probContraparte = ladoUsuario === "actor" ? probDemandado : probActor;
@@ -127,13 +148,26 @@ export function PanelVeredicto({
         <Kpi
           hero
           label={`Probabilidad de ganar · ${nombreLadoUsuario}`}
-          figure={`${probUsuario}%`}
+          figure={<AnimatedNumber value={probUsuario} suffix="%" duration={800} />}
           sub={
-            <span>
-              {rolLimpio ? `Tu rol: ${rolLimpio} · ` : ""}
-              Contraparte:{" "}
-              <span className="font-mono font-medium">{probContraparte}%</span>
-            </span>
+            <div className="flex flex-col gap-2">
+              <span>
+                {rolLimpio ? `Tu rol: ${rolLimpio} · ` : ""}
+                Contraparte:{" "}
+                <span className="font-mono font-medium">
+                  <AnimatedNumber value={probContraparte} suffix="%" duration={800} />
+                </span>
+              </span>
+              <div
+                aria-hidden="true"
+                className="h-1.5 w-full rounded-full bg-[rgba(237,241,239,0.18)] overflow-hidden"
+              >
+                <div
+                  className="kt-juicio-bar-segment h-full rounded-full bg-on-dark"
+                  style={{ width: `${animado ? probUsuario : 0}%` }}
+                />
+              </div>
+            </div>
           }
         />
 
@@ -188,7 +222,7 @@ export function PanelVeredicto({
               }`}
             />
             <span className="font-mono text-[12px] font-medium text-texto">
-              ACTOR · {probActor}%
+              ACTOR · <AnimatedNumber value={probActor} suffix="%" duration={800} />
             </span>
             {ladoUsuario === "actor" && <Pill tone="savings">Tú</Pill>}
           </div>
@@ -196,7 +230,7 @@ export function PanelVeredicto({
           <div className="flex items-center gap-2">
             {ladoUsuario === "demandado" && <Pill tone="savings">Tú</Pill>}
             <span className="font-mono text-[12px] font-medium text-texto">
-              {probDemandado}% · DEMANDADO
+              <AnimatedNumber value={probDemandado} suffix="%" duration={800} /> · DEMANDADO
             </span>
             <span
               aria-hidden="true"
@@ -243,7 +277,8 @@ export function PanelVeredicto({
               {veredicto.argumentos_debiles.map((arg, idx) => (
                 <li
                   key={`${idx}-${arg.slice(0, 20)}`}
-                  className="flex items-start gap-2.5 rounded-kt-sm bg-surface border border-borde px-3.5 py-2.5"
+                  style={{ animationDelay: `${Math.min(idx, 10) * 50}ms` }}
+                  className="kt-in flex items-start gap-2.5 rounded-kt-sm bg-surface border border-borde px-3.5 py-2.5"
                 >
                   <Pill tone="attention" className="mt-0.5 shrink-0">
                     DÉBIL
@@ -273,7 +308,7 @@ export function PanelVeredicto({
           {clausulasDecisivas.length > 0 ? (
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap gap-2">
-                {clausulasDecisivas.map((n) => {
+                {clausulasDecisivas.map((n, idx) => {
                   const cl = buscarClausula(contrato, n);
                   const seleccionada = clausulaActiva === n;
                   return (
@@ -284,8 +319,9 @@ export function PanelVeredicto({
                         setClausulaActiva((prev) => (prev === n ? null : n))
                       }
                       aria-pressed={seleccionada}
+                      style={{ animationDelay: `${Math.min(idx, 10) * 50}ms` }}
                       className={[
-                        "inline-flex items-center gap-2 rounded-kt-sm border px-3 py-2 text-left transition-colors",
+                        "kt-in inline-flex items-center gap-2 rounded-kt-sm border px-3 py-2 text-left transition-colors",
                         seleccionada
                           ? "bg-savings-soft border-savings-border text-texto"
                           : "bg-surface border-borde text-texto hover:border-savings-border hover:bg-savings-soft/50",
