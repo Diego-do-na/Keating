@@ -3209,10 +3209,10 @@ tasks:
   - muse
   - copilot
   kind: tests
-  status: todo
-  owner: null
+  status: claimed
+  owner: diego-claude
   branch: task/T022
-  claimed_at: null
+  claimed_at: '2026-12-11T20:05:56+00:00'
   done_at: null
   handoff:
     notes: '[human note] Juicio llega con fundamentos vacios en real (Muse lo vio
@@ -3247,17 +3247,17 @@ tasks:
       sin usarse. 6) el test del reordenamiento de clausula penal pasa solo porque
       el fixture tiene tres documentos, hacerlo discriminante. Validar siempre con
       scripts/eval_rag.py y el conjunto dividido.'
-  agent: copilot
+  agent: claude
   route:
     mode: router
-    score: 6.08
+    score: 6.58
     tier: standard
     kind: tests
     reasons:
     - unlocks 1 (+3.0)
     - tests is a strength (+2.5)
-    - standard task for cost 1 agent (-1.0)
-    - pinned to copilot (+2.0)
+    - standard task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
   released_from: diego-copilot
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
