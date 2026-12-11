@@ -13,6 +13,8 @@ from typing import Iterable, Sequence
 
 import httpx
 
+from .expansion import TABLA_EXPANSION, expandir_consulta, obtener_terminos_expansion
+
 try:
     import numpy as np
 except ImportError:
@@ -49,6 +51,7 @@ class Fragmento:
 _meta: list[dict] | None = None
 _embeddings: object | None = None
 _bm25: dict[str, object] | None = None
+_ultimo_modo = "solo BM25"
 
 
 def _indice() -> tuple[list[dict], object | None]:
@@ -224,6 +227,7 @@ def buscar(
     jurisdiccion: str | None = None,
 ) -> list[Fragmento]:
     """Busca por rango híbrido (coseno + BM25); devuelve [] si no hay índice."""
+    global _ultimo_modo
     if k <= 0:
         return []
     meta, embeddings = _indice()
@@ -248,11 +252,13 @@ def buscar(
 
     puntajes = {i: 0.0 for i in candidatos}
     rrf_k = 60
+    consulta_expandida = expandir_consulta(consulta)
+    _ultimo_modo = "solo BM25"
 
     if embeddings is not None:
         embed_query = globals().get("_embed_query")
         if callable(embed_query):
-            vector = embed_query(consulta)
+            vector = embed_query(consulta_expandida)
             if vector is not None:
                 if np is not None:
                     matriz = np.asarray(embeddings)
@@ -270,14 +276,52 @@ def buscar(
                     ordenados = sorted(candidatos, key=lambda i: float(cosenos[i]), reverse=True)
                     for rango, i in enumerate(ordenados):
                         puntajes[i] += 1.0 / (rrf_k + rango + 1)
+                    _ultimo_modo = "híbrido"
 
     global _bm25
     if _bm25 is None:
         _bm25 = _crear_bm25(meta)
     bm25 = _puntaje_bm25(consulta, _bm25)
+    bm25_expandido = _puntaje_bm25(consulta_expandida, _bm25)
     orden_bm25 = sorted(candidatos, key=lambda i: bm25[i], reverse=True)
     for rango, i in enumerate(orden_bm25):
         puntajes[i] += 1.0 / (rrf_k + rango + 1)
+    orden_expandido = sorted(candidatos, key=lambda i: bm25_expandido[i], reverse=True)
+    for rango, i in enumerate(orden_expandido):
+        puntajes[i] += 1.0 / (rrf_k + rango + 1)
+
+    consulta_normalizada = _sin_acento(consulta.lower())
+    frases_legal = tuple(
+        _sin_acento(frase.lower())
+        for frase in obtener_terminos_expansion(consulta)
+        if len(frase) >= 5
+    )
+    tokens_consulta = tokenizar(consulta)
+    frases_originales = []
+    for longitud in (3, 2):
+        frases_originales.extend(
+            " ".join(tokens_consulta[i:i + longitud])
+            for i in range(len(tokens_consulta) - longitud + 1)
+        )
+    for i in candidatos:
+        texto_normalizado = _sin_acento(str(meta[i].get("texto", "")).lower())
+        rubro_normalizado = _sin_acento(
+            " ".join(
+                str(meta[i].get(campo, "")).lower()
+                for campo in ("ley_nombre", "ubicacion")
+            )
+        )
+        corpus_normalizado = texto_normalizado + " " + rubro_normalizado
+        coincidencias = sum(
+            1 for frase in frases_legal
+            if frase in corpus_normalizado
+        )
+        coincidencias += sum(
+            1 for frase in frases_originales
+            if frase in corpus_normalizado
+        )
+        if coincidencias:
+            puntajes[i] += 0.12 * coincidencias
 
     if busca_contrato_jalisco:
         for i in candidatos:
@@ -295,6 +339,11 @@ def buscar(
 
     resultado = sorted(candidatos, key=lambda i: puntajes[i], reverse=True)[:k]
     return [_fragmento(meta[i]) for i in resultado]
+
+
+def modo_busqueda() -> str:
+    """Indica si la última consulta pudo usar embeddings además de BM25."""
+    return f"modo: {_ultimo_modo}"
 
 
 def articulo(ley: str, numero: str) -> Fragmento | None:
