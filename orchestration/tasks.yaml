@@ -1323,11 +1323,19 @@ tasks:
   suggested_model: sonnet
   agents: []
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-muse
+  branch: task/T013
+  claimed_at: '2026-12-11T18:31:11+00:00'
   done_at: null
+  agent: muse
+  route:
+    mode: router
+    score: -0.74
+    tier: standard
+    kind: frontend
+    reasons:
+    - standard task for cost 2 agent (-0.5)
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
