@@ -2531,15 +2531,26 @@ tasks:
   - claude
   - muse
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T020
+  claimed_at: '2026-12-11T19:00:22+00:00'
   done_at: null
   handoff:
     notes: '[human note] RAG: nunca llamar rag.articulo() con ley vacia (devuelve
       el primer registro con ese numero de cualquier ley). Siempre pasar la ley. _embed_query
       tiene localhost:11434 fijo: usar KEATING_OLLAMA_URL de config.py si se toca.'
+  agent: claude
+  route:
+    mode: router
+    score: 12.62
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 7 (+9.0)
+    - backend is a strength (+2.5)
+    - standard task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
 - id: T021
   title: UI de fundamentos legales en Sparring y Juicio
   description: 'Crea frontend/src/components/fundamentos/ con FundamentoPill (mono,
