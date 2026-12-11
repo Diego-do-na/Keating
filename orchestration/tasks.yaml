@@ -201,21 +201,22 @@ tasks:
   - muse
   - claude
   kind: backend
-  status: todo
-  owner: null
+  status: claimed
+  owner: diego-muse
   branch: task/T002
-  claimed_at: null
+  claimed_at: '2026-12-11T18:22:42+00:00'
   done_at: null
-  agent: cursor-agent
+  agent: muse
   route:
     mode: router
-    score: 7.48
+    score: 9.98
     tier: standard
     kind: backend
     reasons:
     - unlocks 3 (+6.0)
+    - backend is a strength (+2.5)
     - standard task for cost 2 agent (-0.5)
-    - pinned to cursor-agent (+2.0)
+    - pinned to muse (+2.0)
   released_from: diego-cursor-agent
 - id: T003
   title: 'Juicio simulado: actor, demandado y juez en SSE con veredicto'
