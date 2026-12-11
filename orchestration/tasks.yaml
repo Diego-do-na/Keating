@@ -3534,10 +3534,10 @@ tasks:
   - agy
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T023
+  claimed_at: '2026-12-11T20:26:48+00:00'
   done_at: null
   handoff:
     notes: '[human note] Afinar el modelo con la evaluacion de T022 como juez: comparar
@@ -3561,6 +3561,16 @@ tasks:
       con fundamento es casi por construccion (respaldo de recuperacion); reportala
       aparte de las citas explicitas del modelo. Guarda el resultado en docs/eval_modelo.md.
       Elige el modelo por defecto y documentalo.'
+  agent: claude
+  route:
+    mode: router
+    score: 3.56
+    tier: heavy
+    kind: backend
+    reasons:
+    - backend is a strength (+2.5)
+    - heavy task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
 - id: T024
   title: Informe de auditoría exportable
   description: 'Backend: POST /api/informe que recibe InformeIn {id, rol_usuario,
