@@ -1487,11 +1487,21 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-agy
+  branch: task/T011
+  claimed_at: '2026-12-11T19:56:11+00:00'
   done_at: null
+  agent: agy
+  route:
+    mode: router
+    score: 4.021
+    tier: standard
+    kind: frontend
+    reasons:
+    - frontend is a strength (+2.5)
+    - pinned to agy (+2.0)
+    - history on frontend (-0.3)
 - id: T012
   title: README final y guion del video
   description: 'Actualiza README.md: qué es Keating, problema que resuelve, cómo correrlo,
