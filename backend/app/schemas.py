@@ -71,6 +71,18 @@ class TokenEvento(BaseModel):
     token: str
 
 
+class TurnoValidado(BaseModel):
+    """Evento SSE de /api/juicio al cerrar cada turno: texto sin citas inválidas.
+
+    La UI reemplaza lo mostrado en streaming por `texto`. `n` es el turno (1-5).
+    """
+    tipo: Literal["turno_validado"] = "turno_validado"
+    agente: Agente
+    n: int
+    texto: str
+    fundamentos: list[Fundamento] = []
+
+
 class Veredicto(BaseModel):
     """Último evento SSE de /api/juicio, con tipo='veredicto'."""
     tipo: Literal["veredicto"] = "veredicto"

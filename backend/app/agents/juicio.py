@@ -7,7 +7,7 @@ from typing import AsyncIterator
 import re
 
 from .. import llm
-from ..schemas import TokenEvento, Veredicto
+from ..schemas import TokenEvento, TurnoValidado, Veredicto
 from . import fundamentos as fund
 from . import prompts
 
@@ -46,7 +46,7 @@ async def simular_juicio(
     contrato_texto: str,
     escenario: str,
     clausulas_perdidas: list[int] | None = None,
-) -> AsyncIterator[TokenEvento | Veredicto]:
+) -> AsyncIterator[TokenEvento | TurnoValidado | Veredicto]:
     """Genera los turnos del juicio y, al final, el veredicto."""
     orden = (
         ("actor", prompts.actor_system()),
@@ -60,7 +60,7 @@ async def simular_juicio(
     ctx = fund.contexto(frags)
     citados: list = []
 
-    for agente, system in orden:
+    for numero, (agente, system) in enumerate(orden, start=1):
         respuesta = ""
         user = prompts.turno_user(
             contrato_texto,
@@ -76,6 +76,12 @@ async def simular_juicio(
         respuesta, c = fund.depurar(respuesta, frags)
         citados += [f for f in c if f not in citados]
         transcript += f"{agente.capitalize()}: {respuesta}\n"
+        yield TurnoValidado(
+            agente=agente,
+            n=numero,
+            texto=respuesta,
+            fundamentos=[fund.a_fundamento(f) for f in c],
+        )
 
     fallback = {
         "prob_actor": 50,

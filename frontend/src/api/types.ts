@@ -24,4 +24,11 @@ export interface Veredicto {
   fundamentos?: Fundamento[];
 }
 export interface Status { ollama: boolean; modelo: string; modelo_listo: boolean; modelos: string[] }
-export type EventoJuicio = TokenEvento | Veredicto | { tipo: "fin" };
+export interface TurnoValidado {
+  tipo: "turno_validado";
+  agente: Agente;
+  n: number; // turno 1-5
+  texto: string; // texto sin citas inválidas: reemplaza lo mostrado en streaming
+  fundamentos: Fundamento[];
+}
+export type EventoJuicio = TokenEvento | TurnoValidado | Veredicto | { tipo: "fin" };

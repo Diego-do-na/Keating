@@ -71,11 +71,16 @@ export async function juicio(onEvento: (e: EventoJuicio) => void) {
     ["demandado", "La pena del 20% diario es desproporcionada y excede el valor de la obligación principal. Pedimos su reducción. "],
     ["juez", "El tribunal toma nota. La pena pactada supera la obligación principal, lo que permite moderarla. "],
   ];
+  let n = 0;
   for (const [agente, texto] of turnos) {
-    for (const palabra of texto.split(" ")) {
+    n += 1;
+    // El mock "alucina" una cita en streaming; turno_validado la quita.
+    const enVivo = texto + (agente === "demandado" ? "Véase el art. 9999 del CCJ. " : "");
+    for (const palabra of enVivo.split(" ")) {
       await espera(40);
       onEvento({ agente, token: palabra + " " });
     }
+    onEvento({ tipo: "turno_validado", agente, n, texto: texto.trim(), fundamentos: agente === "demandado" ? [F_PENA] : [] });
   }
   onEvento({
     tipo: "veredicto",

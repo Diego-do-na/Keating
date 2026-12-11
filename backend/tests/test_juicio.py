@@ -81,7 +81,7 @@ def test_orden_agentes_y_veredicto_final(monkeypatch):
         return eventos
 
     eventos = asyncio.run(ejecutar())
-    agentes = [e.agente for e in eventos if hasattr(e, "agente")]
+    agentes = [e.agente for e in eventos if hasattr(e, "token")]
     # Dos tokens por cada turno producen el orden completo.
     assert agentes[::2] == rol
     assert eventos[-1].tipo == "veredicto"
@@ -171,3 +171,34 @@ def test_juicio_con_rag_recupera_k8_y_veredicto_lleva_fundamentos(monkeypatch):
     assert "7777" not in prompts_vistos[-1]
     veredicto = eventos[-1]
     assert {f.articulo for f in veredicto.fundamentos} == {"1987", "2000"}
+
+
+def test_turno_validado_quita_la_cita_inventada(monkeypatch):
+    monkeypatch.setattr("app.rag.buscar", lambda *a, **k: [_frag()])
+
+    async def stream(system, messages):
+        yield "Rige el art. 1987 del CCJ "
+        yield "y el art. 7777 del CCJ."
+
+    async def chat_json(system, messages, fallback):
+        return {"prob_actor": 50, "prob_demandado": 50}
+
+    monkeypatch.setattr("app.llm.stream", stream)
+    monkeypatch.setattr("app.llm.chat_json", chat_json)
+
+    async def ejecutar():
+        return [e async for e in juicio.simular_juicio("[Cláusula 1] Pena.", "Escenario", [1])]
+
+    eventos = asyncio.run(ejecutar())
+    en_vivo = "".join(e.token for e in eventos if hasattr(e, "token"))
+    assert "7777" in en_vivo  # el stream ya lo mostró
+    turnos = [e for e in eventos if getattr(e, "tipo", "") == "turno_validado"]
+    assert [t.n for t in turnos] == [1, 2, 3, 4, 5]
+    assert [t.agente for t in turnos] == ["actor", "demandado", "actor", "demandado", "juez"]
+    for t in turnos:
+        assert "7777" not in t.texto and "1987" in t.texto
+        assert [f.articulo for f in t.fundamentos] == ["1987"]
+    # Cada turno_validado llega justo después de los tokens de su turno.
+    for t in turnos:
+        previo = eventos[eventos.index(t) - 1]
+        assert hasattr(previo, "token") and previo.agente == t.agente
