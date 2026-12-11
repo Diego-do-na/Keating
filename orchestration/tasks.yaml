@@ -3282,11 +3282,21 @@ tasks:
   - muse
   tier: heavy
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-copilot
+  branch: task/T029
+  claimed_at: '2026-12-11T19:16:25+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 4.195
+    tier: heavy
+    kind: backend
+    reasons:
+    - unlocks 2 (+4.8)
+    - heavy task for cost 1 agent (-2.0)
+    - pinned to copilot (+2.0)
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
