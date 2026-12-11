@@ -356,11 +356,11 @@ tasks:
   - muse
   - claude
   kind: backend
-  status: claimed
+  status: done
   owner: diego-copilot
   branch: task/T003
   claimed_at: '2026-12-11T18:14:15+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:27:03+00:00'
   agent: copilot
   route:
     mode: router
@@ -371,6 +371,85 @@ tasks:
     - unlocks 3 (+6.0)
     - standard task for cost 1 agent (-1.0)
     - pinned to copilot (+2.0)
+  handoff:
+    files:
+    - backend/app/agents/juicio.py
+    - backend/app/routes/juicio.py
+    - backend/tests/test_juicio.py
+    commits:
+    - 'feat(backend): add simulated trial SSE'
+    notes: 'Qué hice:
+
+      - Implementé `backend/app/agents/juicio.py` con los cinco turnos actor/demandado/actor/demandado/juez
+      y el veredicto JSON normalizado.
+
+      - Reemplacé el stub de `POST /api/juicio` con búsqueda de contrato, 404 y eventos
+      SSE.
+
+      - Añadí pruebas de orden, veredicto y suma de probabilidades en `backend/tests/test_juicio.py`.
+
+
+      API expuesta:
+
+      - `simular_juicio(contrato_texto, escenario, clausulas_perdidas=None) -> AsyncIterator[TokenEvento
+      | Veredicto]`
+
+      - Alias: `ejecutar_juicio`, `generar_juicio`
+
+      - `POST /api/juicio` recibe `JuicioIn` y usa `sse.respuesta`.
+
+
+      Pendiente: ejecutar Ollama real no fue necesario; las pruebas usan monkeypatch.
+
+
+      ## Lessons
+
+      - La ruta debe usar `sse.evento` por objeto y `sse.respuesta` agrega el evento
+      `{"tipo":"fin"}`.
+
+      - Las probabilidades del veredicto deben normalizarse a enteros que sumen exactamente
+      100.'
+    card: '```
+
+      INTERFACE CARD: T003 Juicio simulado (SSE)
+
+      Provee: simulación de juicio con actor, demandado y juez en streaming, cerrada
+      con un Veredicto.
+
+      Archivos: backend/app/agents/juicio.py, backend/app/routes/juicio.py (reemplaza
+      el stub), backend/tests/test_juicio.py.
+
+      Función: async def simular_juicio(contrato_texto: str, escenario: str, clausulas_perdidas:
+      list[int] | None=None) -> AsyncIterator[TokenEvento | Veredicto]
+
+      Alias (según notas del agente): ejecutar_juicio, generar_juicio.
+
+      Endpoint: POST /api/juicio, body JuicioIn; 404 si no hay contrato; responde
+      con app.sse.respuesta(gen).
+
+      Turnos en orden: actor, demandado, actor, demandado, juez. Cada uno usa llm.stream(system,
+      messages) con prompts.turno_user y el transcript acumulado; cada token sale
+      como TokenEvento {agente, token}.
+
+      Veredicto: una llamada llm.chat_json con prompts.veredicto_user; prob_actor
+      y prob_demandado se normalizan a enteros que suman exactamente 100.
+
+      clausulas_perdidas se pasan al modelo como debilidades conocidas.
+
+      Emitir eventos: app.sse.evento(obj) por objeto. No agregues tú el {tipo: fin};
+      app.sse.respuesta ya lo añade.
+
+      Cuidado: el LLM solo vía app.llm (chat, chat_json, stream). Qwen 14B local:
+      respuestas cortas, español de México.
+
+      Cuidado: no cambies backend/app/schemas.py ni frontend/src/api/types.ts. Los
+      tests hacen monkeypatch de app.llm; nunca llamar a Ollama.
+
+      Cuidado: no se probó contra Ollama real. Entregar en .cauce-handoff.md con sección
+      ## Lessons.
+
+      ```'
+  duration_min: 12.8
 - id: T004
   title: Contratos de ejemplo con trampas sembradas
   description: 'Crea demo/arrendamiento_local.txt y demo/prestacion_servicios.txt:
@@ -1339,3 +1418,25 @@ memory:
   - backend
   source: T002
   at: '2026-12-11T18:26:50+00:00'
+- id: M019
+  text: La ruta debe usar `sse.evento` por objeto y `sse.respuesta` agrega el evento
+    `{"tipo":"fin"}`.
+  paths:
+  - backend/app/agents/juicio.py
+  - backend/app/routes/juicio.py
+  - backend/tests/test_juicio.py
+  kinds:
+  - backend
+  source: T003
+  at: '2026-12-11T18:27:03+00:00'
+- id: M020
+  text: Las probabilidades del veredicto deben normalizarse a enteros que sumen exactamente
+    100.
+  paths:
+  - backend/app/agents/juicio.py
+  - backend/app/routes/juicio.py
+  - backend/tests/test_juicio.py
+  kinds:
+  - backend
+  source: T003
+  at: '2026-12-11T18:27:03+00:00'
