@@ -1,10 +1,11 @@
 """Informe de auditoría: resumen ejecutivo (Qwen local) y HTML imprimible. Sin recursos externos."""
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from html import escape
 
-from . import llm, rag, store
+from . import llm, store
 from .schemas import Fundamento, InformeIn
 
 AVISO = "Simulación con fines de preparación. No constituye asesoría legal."
@@ -36,17 +37,30 @@ def _etiqueta(f: Fundamento) -> str:
     return f"{f.ley} art. {f.articulo}" if f.articulo else f.ley
 
 
+def _quitar_todas_las_citas(texto: str) -> str:
+    """Quita toda cita explícita a un artículo (fallo cerrado)."""
+    patron = re.compile(
+        r"(?:CCJ|CCF|Código(?:\s+(?:Civil|Federal|de\s+Jalisco)){1,4})\s*(?:art(?:í?culos?)?\.?\s*)?\d+(?:-[A-Za-z0-9]+)?"
+        r"|\bart(?:í?culos?)?\.?\s*\d+(?:-[A-Za-z0-9]+)?(?:\s+(?:del?|de la)\s+(?:CCJ|CCF|Código(?:\s+(?:Civil|Federal|de\s+Jalisco)){1,4}))?",
+        re.IGNORECASE,
+    )
+    return " ".join(patron.sub("", texto).split())
+
+
 def _limpiar_citas(texto: str, fundamentos: list[Fundamento]) -> str:
-    """Quita las citas que no estén respaldadas por los fundamentos recuperados."""
+    """Quita las citas que no estén respaldadas por los fundamentos recuperados.
+
+    Falla cerrado: si no hay fundamentos o la validación falla por cualquier motivo,
+    se quitan TODAS las citas explícitas de artículos.
+    """
     permitidos = [{"ley": f.ley, "articulo": f.articulo} for f in fundamentos if f.articulo]
+    if not permitidos:
+        return _quitar_todas_las_citas(texto)
     try:
-        if permitidos:
-            _, _, invalidas = rag.validar_citas(texto, permitidos)
-        else:
-            from .agents.fundamentos import _CITA_EXPLICITA
-            invalidas = [m.group(0) for m in _CITA_EXPLICITA.finditer(texto)]
+        from .rag import validar_citas
+        _, _, invalidas = validar_citas(texto, permitidos)
     except Exception:
-        return texto
+        return _quitar_todas_las_citas(texto)
     for cita in sorted(set(invalidas), key=len, reverse=True):
         texto = texto.replace(cita, "")
     return " ".join(texto.split()) if invalidas else texto.strip()
@@ -55,7 +69,8 @@ def _limpiar_citas(texto: str, fundamentos: list[Fundamento]) -> str:
 def conteos(body: InformeIn) -> dict[str, int]:
     c = {"alto": 0, "medio": 0, "bajo": 0}
     for a in body.ataques:
-        c[a.riesgo] += 1
+        if a.riesgo in c:
+            c[a.riesgo] += 1
     return c
 
 
@@ -64,7 +79,7 @@ def _datos_para_resumen(body: InformeIn, titulo: str) -> str:
     lineas = [f"Contrato: {titulo}. El usuario representa al {body.rol_usuario}.",
               f"Riesgos: {c['alto']} altos, {c['medio']} medios, {c['bajo']} bajos."]
     defs = {d.n: d for d in body.defensas}
-    for a in sorted(body.ataques, key=lambda a: _ORDEN[a.riesgo]):
+    for a in sorted(body.ataques, key=lambda a: _ORDEN.get(a.riesgo, len(_ORDEN))):
         d = defs.get(a.n)
         extra = f" Defensa calificada {d.resultado.puntaje}/100." if d else " Sin defender."
         lineas.append(f"- Cláusula {a.n} ({a.riesgo}): {a.ataque}{extra}")
@@ -161,7 +176,8 @@ def construir_html(body: InformeIn, titulo: str, resumen: str, clausulas: dict[i
 <div class="meta"><div><b>Contrato</b> {_e(titulo)}</div><div><b>Rol</b> {_e(body.rol_usuario)}</div>
 <div><b>Fecha y hora</b> <span class="mono">{_e(fecha)}</span></div></div>
 <div class="local">{_e(LOCAL)}</div></section>""")
-    parrafos = "".join(f"<p>{_e(x)}</p>" for x in resumen.split("\n") if x.strip())
+    lineas_resumen = [x for x in resumen.split("\n") if x.strip()]
+    parrafos = "".join(f"<p>{_e(x)}</p>" for x in lineas_resumen)
     p.append(f'<section class="resumen"><h2>Resumen ejecutivo</h2>{parrafos}</section>')
     p.append(f"""<section><h2>Semáforo de riesgos</h2><div class="semaforo">
 <div class="alto"><div class="n mono">{c['alto']}</div><div class="t">Alto</div></div>
@@ -169,15 +185,17 @@ def construir_html(body: InformeIn, titulo: str, resumen: str, clausulas: dict[i
 <div class="bajo"><div class="n mono">{c['bajo']}</div><div class="t">Bajo</div></div></div></section>""")
 
     filas = []
-    for a in sorted(body.ataques, key=lambda a: (_ORDEN[a.riesgo], a.n)):
+    for a in sorted(body.ataques, key=lambda a: (_ORDEN.get(a.riesgo, len(_ORDEN)), a.n)):
         d = defs.get(a.n)
         fund = list(a.fundamentos) + (list(d.resultado.fundamentos) if d else [])
+        sin_defender = '<span class="mut">Sin defender</span>'
+        defensa_html = _e(d.defensa) if d else sin_defender
         nombre = clausulas.get(a.n, "")
         filas.append(
             f'<tr><td class="mono">CL. {a.n:02d}<br><span class="mut">{_e(nombre)}</span></td>'
             f'<td><span class="tag {_clase(a.riesgo)}">{_e(a.riesgo)}</span></td>'
             f"<td>{_e(a.ataque)}</td><td class=\"mono\">{_e(a.costo_posible) or '—'}</td>"
-            f"<td>{_e(d.defensa) if d else '<span class=\"mut\">Sin defender</span>'}</td>"
+            f"<td>{defensa_html}</td>"
             f'<td class="mono">{d.resultado.puntaje if d else "—"}</td>'
             f"<td>{_e(d.resultado.redaccion_sugerida) if d else '—'}</td>"
             f"<td>{_fund_html(fund)}</td></tr>"

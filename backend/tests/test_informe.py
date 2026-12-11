@@ -70,3 +70,56 @@ def test_ollama_caido_usa_resumen_de_respaldo(client, monkeypatch):
     monkeypatch.setattr("app.llm.chat", _falla)
     r = client.post("/api/informe", json=_cuerpo(veredicto=False))
     assert r.status_code == 200 and "1 de riesgo alto" in r.json()["resumen"]
+
+
+def test_sin_barras_invertidas_en_expresiones_de_fstring():
+    """Compatible con Python 3.10/3.11: ninguna expresión {...} de f-string lleva barra invertida."""
+    import ast
+    import pathlib
+
+    src = (pathlib.Path(__file__).parent.parent / "app" / "informe.py").read_text(encoding="utf-8")
+    for nodo in ast.walk(ast.parse(src)):
+        if isinstance(nodo, ast.FormattedValue):
+            assert "\\" not in ast.get_source_segment(src, nodo.value), ast.get_source_segment(src, nodo.value)
+    import re
+    # chequeo textual: nada entre llaves de un f-string con barra (aprox. para 3.10)
+    for m in re.finditer(r"f\"[^\"\n]*\{[^}\n]*\\[^}\n]*\}", src):
+        raise AssertionError(m.group(0))
+
+
+def test_limpiar_citas_falla_cerrado(monkeypatch):
+    from app import informe, rag
+
+    fund = [FUND]
+    texto = "Según CCJ art. 1987 y artículo 55 del CCF."
+
+    def _boom(*a, **k):
+        raise RuntimeError("falla")
+
+    monkeypatch.setattr(rag, "validar_citas", _boom)
+    out = informe._limpiar_citas(texto, fund)
+    assert "1987" not in out and "55" not in out
+    # sin fundamentos también se quitan todas
+    assert "1987" not in informe._limpiar_citas(texto, [])
+
+
+def test_limpiar_citas_import_roto(monkeypatch):
+    import sys
+
+    from app import informe
+
+    monkeypatch.setitem(sys.modules, "app.rag", None)
+    out = informe._limpiar_citas("Ver CCJ art. 1987.", [FUND])
+    assert "1987" not in out
+
+
+def test_conteos_ignora_riesgo_invalido():
+    from app import informe
+    from app.schemas import InformeIn
+
+    malo = Ataque.model_construct(n=9, ataque="x", riesgo="critico", costo_posible="", fundamentos=[])
+    bueno = Ataque(n=1, ataque="y", riesgo="alto")
+    body = InformeIn.model_construct(id="z", rol_usuario="r", ataques=[malo, bueno], defensas=[], escenario="", veredicto=None)
+    assert informe.conteos(body) == {"alto": 1, "medio": 0, "bajo": 0}
+    html = informe.construir_html(body, "T", "r", {})
+    assert "CL. 09" in html
