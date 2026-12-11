@@ -18,6 +18,10 @@ const LISTA_BLANCA = [
   "sjf2.scjn.gob.mx",
   "dof.gob.mx",
   "localhost",
+  // Texto que aparece en el bundle pero nunca se pide por red:
+  // mensajes de error de React y el banner de licencia de Tailwind.
+  "react.dev",
+  "tailwindcss.com",
 ];
 
 function esPermitido(host) {

@@ -3001,6 +3001,11 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] Juicio llega con fundamentos vacios en real (Muse lo vio
+      en T010 con Qwen: 5 turnos validados con fundamentos []). Verificar que agents/juicio.py
+      consulte el indice RAG, que data/leyes/index exista en el entorno, y contar
+      citas removidas por depurar comparando texto crudo del modelo contra texto depurado.'
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
   description: 'Lee docs/eval.md y mejora el núcleo hasta lograr: recall de trampas
