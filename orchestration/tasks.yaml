@@ -405,11 +405,11 @@ tasks:
   agents:
   - agy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T005
   claimed_at: '2026-12-11T18:07:42+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:15:30+00:00'
   agent: agy
   route:
     mode: router
@@ -420,6 +420,127 @@ tasks:
     - unlocks 7 (+9.0)
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
+  handoff:
+    files:
+    - frontend/src/components/ui/AgentPresence.tsx
+    - frontend/src/components/ui/Aviso.tsx
+    - frontend/src/components/ui/Button.tsx
+    - frontend/src/components/ui/GlassCard.tsx
+    - frontend/src/components/ui/KeatingMark.tsx
+    - frontend/src/components/ui/Kpi.tsx
+    - frontend/src/components/ui/Pill.tsx
+    - frontend/src/components/ui/RiesgoPill.tsx
+    - frontend/src/components/ui/Seg.tsx
+    - frontend/src/components/ui/SidePanel.tsx
+    - frontend/src/components/ui/Skeleton.tsx
+    - frontend/src/components/ui/StatusChip.tsx
+    - frontend/src/components/ui/cn.ts
+    - frontend/src/components/ui/index.ts
+    commits:
+    - 'feat(ui): agregar AgentPresence, KeatingMark y barril index.ts'
+    - 'feat(ui): agregar controles interactivos y paneles'
+    - 'feat(ui): agregar primitivos base del sistema de diseño'
+    notes: "# Handoff · T005: Kit de componentes del sistema de diseño\n\n## Qué se\
+      \ construyó\nKit completo de 12 componentes nuevos en `frontend/src/components/ui/`\
+      \ alineados a `docs/DISENO.md` y a los tokens/clases globales de `frontend/src/index.css`\
+      \ (`--kt-*`, `.glass`, `.glass-control`, `.glass-pop`, `.label`, `.figure`,\
+      \ `.wordmark`, `.kt-in`, `kt-led`, `kt-rise`, `kt-wait`, `kt-pulse`).\n\n##\
+      \ Exportaciones (`frontend/src/components/ui/index.ts`)\nImportar desde `../components/ui`\
+      \ (o `./components/ui`):\n\n- `Button(props: ButtonProps)`\n  - `variant?: \"\
+      primario\" | \"secundario\" | \"peligro\" | \"fantasma\"` (default `\"primario\"\
+      `)\n  - `size?: \"sm\" | \"md\" | \"lg\"` (default `\"md\"`)\n  - `disabledReason?:\
+      \ string` (se aplica como `title` cuando `disabled || loading` si no se pasa\
+      \ `title`), `loading?: boolean`, más `ButtonHTMLAttributes<HTMLButtonElement>`.\
+      \ Default `type=\"button\"`.\n- `GlassCard(props: GlassCardProps)`\n  - `variant?:\
+      \ \"glass\" | \"glass-pop\" | \"solida\" | \"sólida\"` (default `\"glass\"`)\n\
+      \  - `padding?: \"none\" | \"sm\" | \"md\" | \"lg\"` (default `\"md\"`), `animate?:\
+      \ boolean` (`.kt-in`), `as?: \"div\" | \"section\" | \"article\" | \"aside\"\
+      `.\n- `Kpi(props: KpiProps)`\n  - `label: string`, `figure: ReactNode`, `sub?:\
+      \ ReactNode`, `hero?: boolean` (variante oscura `--kt-side-a/b/c` con cifra\
+      \ de 34px).\n- `Pill(props: PillProps)`\n  - `tone: \"savings\" | \"attention\"\
+      \ | \"danger\" | \"info\"`, `children: ReactNode` (punto de 5px + texto mono\
+      \ con borde `currentColor`).\n- `RiesgoPill(props: RiesgoPillProps)`\n  - `riesgo:\
+      \ Riesgo` (`\"alto\" | \"medio\" | \"bajo\"` de `frontend/src/api/types.ts`)\
+      \ → mapea a `danger/ALTO`, `attention/MEDIO`, `savings/BAJO`.\n- `Seg<T extends\
+      \ string = string>(props: SegProps<T>)`\n  - `options: readonly { value: T;\
+      \ label: string; disabled?: boolean; title?: string }[]`, `value: T`, `onChange:\
+      \ (value: T) => void`, `ariaLabel?: string`. Usa `aria-pressed`.\n- `StatusChip(props:\
+      \ StatusChipProps)`\n  - `on: boolean`, `label: string`, `detail?: string`.\
+      \ Emite `data-on` cuando `on` es `true` y anima el LED con `kt-led`.\n- `Aviso(props:\
+      \ AvisoProps)`\n  - `tipo: \"exito\" | \"éxito\" | \"error\"`, `titulo: string`,\
+      \ `detalle?: ReactNode`, `onClose?: () => void`, `action?: ReactNode`. `role=\"\
+      alert\"` en error, `role=\"status\"` en éxito.\n- `SidePanel(props: SidePanelProps)`\n\
+      \  - `open: boolean`, `onClose: () => void`, `title: string`, `eyebrow?: ReactNode`,\
+      \ `badge?: ReactNode`, `footer?: ReactNode` (pie fijo), `children: ReactNode`.\
+      \ Panel `.glass-pop` a la derecha con velo, cierre con `Escape` o clic fuera\
+      \ y bloqueo de scroll del `body`.\n- `Skeleton(props: SkeletonProps)`\n  - `width?:\
+      \ string | number`, `height?: string | number`, `rounded?: \"sm\" | \"md\" |\
+      \ \"lg\" | \"full\"` (pulso `kt-pulse`).\n- `AgentPresence(props: AgentPresenceProps)`\n\
+      \  - `state: \"idle\" | \"working\" | \"waiting\" | \"done\" | \"error\"`, `name:\
+      \ string`, `phrase: string`, `size?: \"sm\" | \"md\" | \"lg\" | number` (default\
+      \ `\"md\"` = 28px; `\"sm\"` = 18px; `\"lg\"` = 56px). `role=\"status\"`, `data-state`,\
+      \ 4 puntos en línea diagonal ascendente propios de Keating.\n- `KeatingMark(props:\
+      \ KeatingMarkProps)`\n  - `size?: number` (default `24`), `wordmark?: boolean`\
+      \ (default `false`). Balanza minimalista de trazo en `currentColor` con plato\
+      \ izquierdo en `--kt-savings` y wordmark `\"Keating\"` en Lora 600.\n\n## Pendiente\
+      \ / Verificación\n- `frontend/node_modules` no estaba instalado en este worktree\
+      \ ni en el repo principal, por lo que no se ejecutó `npm run build` (`tsc -b\
+      \ && vite build`) para evitar crear `node_modules` o `package-lock.json` fuera\
+      \ de scope. Al instalar dependencias en integración, ejecutar `cd frontend &&\
+      \ npm run build` para confirmar compilación TypeScript estricta.\n\n## Lessons\n\
+      - Los tokens y utilidades de Tailwind v4 (`bg-surface`, `text-texto`, `text-secundario`,\
+      \ `text-muted`, `text-inverso`, `bg-savings`, `bg-danger`, `border-borde`, `border-borde-fuerte`,\
+      \ `rounded-kt-sm`, `.glass`, `.glass-control`, `.glass-pop`, `.label`, `.figure`,\
+      \ `.wordmark`, `.kt-in`) y keyframes (`kt-led`, `kt-rise`, `kt-wait`, `kt-pulse`)\
+      \ ya viven en `"
+    card: 'INTERFACE CARD · T005 Kit UI · `frontend/src/components/ui/` · importar
+      desde `../components/ui` (barril `index.ts`)
+
+      1. **Button**`({variant?: "primario"|"secundario"|"peligro"|"fantasma", size?:
+      "sm"|"md"|"lg", loading?, disabledReason?})`; `type="button"` por defecto. `disabledReason`
+      va en `title` si `disabled || loading` y no hay `title`.
+
+      2. **GlassCard**`({variant?: "glass"|"glass-pop"|"solida"|"sólida", padding?:
+      "none"|"sm"|"md"|"lg", animate?, as?: "div"|"section"|"article"|"aside"})`
+
+      3. **Kpi**`({label, figure, sub?, hero?})`, `hero` = variante oscura con cifra
+      de 34px.
+
+      4. **Pill**`({tone: "savings"|"attention"|"danger"|"info", children})`; **RiesgoPill**`({riesgo:
+      "alto"|"medio"|"bajo"})` mapea a danger/attention/savings con la palabra.
+
+      5. **Seg**`<T extends string>({options: {value, label, disabled?, title?}[],
+      value: T, onChange(v: T), ariaLabel?})`, usa `aria-pressed`.
+
+      6. **StatusChip**`({on, label, detail?})` emite `data-on` y anima con `kt-led`.
+      **Aviso**`({tipo: "exito"|"éxito"|"error", titulo, detalle?, onClose?, action?})`:
+      `role="alert"` en error, `role="status"` en éxito.
+
+      7. **SidePanel**`({open, onClose, title, eyebrow?, badge?, footer?, children})`:
+      cierra con Escape o clic fuera, bloquea scroll del body. **Skeleton**`({width?,
+      height?, rounded?: "sm"|"md"|"lg"|"full"})`.
+
+      8. **AgentPresence**`({state: "idle"|"working"|"waiting"|"done"|"error", name,
+      phrase, size?: "sm"|"md"|"lg"|number})`: `role="status"`, `data-state`, 4 puntos
+      en diagonal ascendente.
+
+      9. **KeatingMark**`({size?: number = 24, wordmark?: boolean = false})`: balanza
+      en `currentColor`, plato izquierdo en `--kt-savings`.
+
+      10. Tokens y clases (`--kt-*`, `.glass`, `.glass-pop`, `.label`, `.figure`,
+      `kt-led`, `kt-pulse`) viven en `frontend/src/index.css`; no cambies la API en
+      `backend/app/schemas.py` ni `frontend/src/api/types.ts`.
+
+      11. **Cautela:** `npm run build` (`tsc -b && vite build`) NO se ejecutó (no
+      hay `node_modules`). Compilación estricta sin verificar; corre el build antes
+      de'
+  tokens:
+    input: 34
+    output: 19363
+    cache_read: 930971
+    cache_write: 56897
+    sessions: 1
+  duration_min: 7.8
 - id: T006
   title: 'Shell: barra lateral, barra superior, fondo y tema'
   description: 'Reescribe frontend/src/App.tsx y crea frontend/src/components/shell/
@@ -751,3 +872,15 @@ memory:
   - data
   source: T004
   at: '2026-12-11T18:14:09+00:00'
+- id: M007
+  text: Los tokens y utilidades de Tailwind v4 (`bg-surface`, `text-texto`, `text-secundario`,
+    `text-muted`, `text-inverso`, `bg-savings`, `bg-danger`, `border-borde`, `border-borde-fuerte`,
+    `rounded-kt-sm`, `.glass`, `.glass-control`, `.glass-pop`, `.label`, `.figure`,
+    `.wordmark`, `.kt-in`) y keyframes (`kt-led`, `kt-rise`, `kt-wait`, `kt-pulse`)
+    ya viven en `
+  paths:
+  - frontend/src/components/ui/
+  kinds:
+  - frontend
+  source: T005
+  at: '2026-12-11T18:15:30+00:00'
