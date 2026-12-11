@@ -201,11 +201,11 @@ tasks:
   - muse
   - claude
   kind: backend
-  status: claimed
+  status: done
   owner: diego-muse
   branch: task/T002
   claimed_at: '2026-12-11T18:22:42+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:26:50+00:00'
   agent: muse
   route:
     mode: router
@@ -218,6 +218,108 @@ tasks:
     - standard task for cost 2 agent (-0.5)
     - pinned to muse (+2.0)
   released_from: diego-cursor-agent
+  handoff:
+    files:
+    - backend/app/agents/sparring.py
+    - backend/app/routes/sparring.py
+    - backend/tests/test_sparring.py
+    commits:
+    - 'test(T002): cubrir sparring con monkeypatch de app.llm'
+    - 'feat(T002): emitir ataques de sparring por SSE y calificar la defensa'
+    notes: '# Handoff T002 — Sparring SSE y defensa
+
+
+      ## Qué hice
+
+      `POST /api/sparring/ataques`: `store.obtener` (404), una `llm.chat_json` con
+      `prompts.contraparte_*` sobre `store.texto_completo`, valida con `Ataque` y
+      emite un SSE por ataque. Descarta n ajeno, riesgo inválido o texto vacío. Tope
+      6 total y 3 por cláusula. `sse.respuesta` agrega `{tipo: fin}`.
+
+
+      `POST /api/sparring/defensa`: `prompts.arbitro_*` → `DefensaOut`. Puntaje 0–100.
+      JSON mal: réplica de respaldo, puntaje 40, redacción = texto de la cláusula.
+      404 si no hay contrato o cláusula.
+
+
+      Este turno no cambió código: el trabajo ya estaba en la rama (`756c242`, `db51e7e`).
+      Verifiqué el spec contra `schemas.py`/`llm.py`/`sse.py`/`store.py` y corrí los
+      tests declarados: 8 passed.
+
+
+      ## Expone (`app.agents.sparring`)
+
+      - `emitir_ataques(contrato, rol_usuario) -> AsyncIterator[str]`
+
+      - `calificar(contrato, n, defensa) -> DefensaOut` (KeyError si n no existe)
+
+      - `recordar_ataque(id, n, texto)` / `ultimo_ataque(id, n) -> str`
+
+      - `normalizar_ataques(data, numeros)` / `defensa_out(data, clausula_texto)`
+
+
+      Verify: `.venv/bin/python -m pytest backend/tests/test_sparring.py` (8, sin
+      Ollama).
+
+
+      ## Lessons
+
+      - LLM solo vía `app.llm`. Tests: monkeypatch `app.llm.chat_json` y `app.llm.warmup`
+      (el TestClient corre el lifespan y el timeout de Ollama es 300 s).
+
+      - SSE: `sse.evento` por ataque; `{tipo: fin}` lo pone `sse.respuesta`, no el
+      agente.
+
+      - El último ataque vive en `sparring._ULTIMO_ATAQUE` clave `(id, n)` y se pierde
+      al reiniciar. Sin ataque previo el árbitro recibe la frase de que no hay ataque.
+
+      - No cambiar `schemas.py`. Riesgo se normaliza a minúsculas («Alto» → alto)
+      y `costo_posible` numérico pasa a string antes de `Ataque`.
+
+      - El venv ambiente (`Keating/orchestration/.venv`) no tiene `python-multipart`;
+      usar el `.venv` local del worktree. Bajo sandbox, uv necesita `UV_CACHE_DIR=/tmp/uv-cache`.
+
+      - No correr `pytest` a secas: solo `backend/tests/test_sparring.py` para este
+      scope.'
+    card: '- **Provee:** `backend/app/agents/sparring.py` (lógica) y `backend/app/routes/sparring.py`
+      (HTTP). Tests en `backend/tests/test_sparring.py`.
+
+      - **`emitir_ataques(contrato: ContratoOut, rol_usuario: str) -> AsyncIterator[str]`:**
+      un evento SSE por ataque válido, con `app.sse.evento`. Tope 6 en total y 3 por
+      cláusula. `sse.respuesta` agrega `{tipo: fin}`; el agente no lo emite.
+
+      - **`calificar(contrato: ContratoOut, n: int, defensa: str) -> DefensaOut`:**
+      puntaje 0–100. Lanza `KeyError` si `n` no existe.
+
+      - **`recordar_ataque(contrato_id: str, n: int, ataque: str) -> None` / `ultimo_ataque(contrato_id:
+      str, n: int) -> str`:** guardan y leen el último ataque en `_ULTIMO_ATAQUE`,
+      clave `(id, n)`. Sin ataque previo, el árbitro recibe la frase de que no hay
+      ataque.
+
+      - **`normalizar_ataques(data: dict, numeros: set[int]) -> list[Ataque]`:** descarta
+      `n` ajeno, riesgo inválido o texto vacío. Riesgo pasa a minúsculas; `costo_posible`
+      numérico pasa a string.
+
+      - **`defensa_out(data: dict, clausula_texto: str) -> DefensaOut`:** si el JSON
+      viene mal, usa réplica de respaldo, puntaje 40 y redacción igual al texto de
+      la cláusula.
+
+      - **HTTP:** `POST /api/sparring/ataques` (AtaquesIn, responde SSE; 404 sin contrato)
+      y `POST /api/sparring/defensa` (DefensaIn → DefensaOut; 404 sin contrato o cláusula).
+
+      - **LLM solo vía `app.llm`:** `chat(system, messages)`, `chat_json(system, messages,
+      fallback)`, `stream(system, messages)`. Prompts: `prompts.contraparte_*` y `prompts.arbitro_*`.
+
+      - **Tests:** monkeypatch de `app.llm.chat_json` y `app.llm.warmup`; el TestClient
+      corre el lifespan y Ollama tiene timeout de 300 s. Nunca llamar a Ollama.
+
+      - **Verificar:** `.venv/bin/python -m pytest backend/tests/test_sparring.py`
+      (8 pasan). No correr `pytest` a secas. Bajo sandbox: `UV_CACHE_DIR=/tmp/uv-cache`.
+      El venv ambiente no trae `python-multipart`.
+
+      - **Cuidado:** no cambiar `backend/app/schemas.py` ni `frontend/src/api/types.ts`.
+      `_ULTIMO_ATAQUE` se pierde al reiniciar. Commits ya en la rama: `756c242`, '
+  duration_min: 4.1
 - id: T003
   title: 'Juicio simulado: actor, demandado y juez en SSE con veredicto'
   description: 'Implementa backend/app/agents/juicio.py y reemplaza el stub de backend/app/routes/juicio.py.
@@ -1162,3 +1264,69 @@ memory:
   - frontend
   source: T007
   at: '2026-12-11T18:26:43+00:00'
+- id: M013
+  text: 'LLM solo vía `app.llm`. Tests: monkeypatch `app.llm.chat_json` y `app.llm.warmup`
+    (el TestClient corre el lifespan y el timeout de Ollama es 300 s).'
+  paths:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  kinds:
+  - backend
+  source: T002
+  at: '2026-12-11T18:26:50+00:00'
+- id: M014
+  text: 'SSE: `sse.evento` por ataque; `{tipo: fin}` lo pone `sse.respuesta`, no el
+    agente.'
+  paths:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  kinds:
+  - backend
+  source: T002
+  at: '2026-12-11T18:26:50+00:00'
+- id: M015
+  text: El último ataque vive en `sparring._ULTIMO_ATAQUE` clave `(id, n)` y se pierde
+    al reiniciar. Sin ataque previo el árbitro recibe la frase de que no hay ataque.
+  paths:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  kinds:
+  - backend
+  source: T002
+  at: '2026-12-11T18:26:50+00:00'
+- id: M016
+  text: No cambiar `schemas.py`. Riesgo se normaliza a minúsculas («Alto» → alto)
+    y `costo_posible` numérico pasa a string antes de `Ataque`.
+  paths:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  kinds:
+  - backend
+  source: T002
+  at: '2026-12-11T18:26:50+00:00'
+- id: M017
+  text: El venv ambiente (`Keating/orchestration/.venv`) no tiene `python-multipart`;
+    usar el `.venv` local del worktree. Bajo sandbox, uv necesita `UV_CACHE_DIR=/tmp/uv-cache`.
+  paths:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  kinds:
+  - backend
+  source: T002
+  at: '2026-12-11T18:26:50+00:00'
+- id: M018
+  text: 'No correr `pytest` a secas: solo `backend/tests/test_sparring.py` para este
+    scope.'
+  paths:
+  - backend/app/agents/sparring.py
+  - backend/app/routes/sparring.py
+  - backend/tests/test_sparring.py
+  kinds:
+  - backend
+  source: T002
+  at: '2026-12-11T18:26:50+00:00'
