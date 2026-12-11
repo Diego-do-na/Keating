@@ -36,11 +36,21 @@ tasks:
   - copilot
   - cursor-agent
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-cursor-agent
+  branch: task/T001
+  claimed_at: '2026-12-11T18:07:44+00:00'
   done_at: null
+  agent: cursor-agent
+  route:
+    mode: router
+    score: 9.255
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 5 (+7.8)
+    - standard task for cost 2 agent (-0.5)
+    - pinned to cursor-agent (+2.0)
 - id: T002
   title: 'Sparring: ataques en SSE y calificación de defensa'
   description: 'Implementa backend/app/agents/sparring.py y reemplaza el stub de backend/app/routes/sparring.py.
