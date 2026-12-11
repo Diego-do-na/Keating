@@ -1338,6 +1338,7 @@ tasks:
   - T019
   - T020
   - T021
+  - T024
   test_paths: []
   suggested_model: sonnet
   agents:
