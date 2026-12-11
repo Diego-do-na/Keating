@@ -4795,11 +4795,21 @@ tasks:
   - claude
   tier: heavy
   kind: frontend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-claude
+  branch: task/T031
+  claimed_at: '2026-12-11T21:00:29+00:00'
   done_at: null
+  agent: claude
+  route:
+    mode: router
+    score: 3.9
+    tier: heavy
+    kind: frontend
+    reasons:
+    - unlocks 1 (+3.0)
+    - heavy task for cost 4 agent (-0.5)
+    - pinned to claude (+2.0)
 - id: T032
   title: 'Rediseño C: navegación, Inicio, Expedientes, Cmd+K y conexión con Simulación'
   description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
