@@ -4800,6 +4800,87 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+- id: T032
+  title: 'Rediseño C: navegación, Inicio, Expedientes, Cmd+K y conexión con Simulación'
+  description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
+    con @theme de Tailwind v4: --color-marfil #F6F1E7 (fondo), --color-papel #FBF8F1
+    (hoja), --color-tinta #1C1A17 (texto), --color-tinta-suave #5A554C (secundario),
+    --color-linea #E2D9C8 (bordes), --color-oro #A8874A (acentos finos, folio, logo),
+    --color-azul-tinta #2F3E55 (enlaces y fundamentos), --color-riesgo-alto #7A2E2E
+    (vino), --color-riesgo-medio #B07A2A (ocre), --color-riesgo-bajo #5E7A62 (salvia);
+    --font-serif ''Crimson Pro'', --font-sans ''Inter'', --font-mono ''JetBrains Mono''.
+    Clases resultantes: bg-marfil, bg-papel, text-tinta, text-tinta-suave, border-linea,
+    text-oro, text-azul-tinta, bg-riesgo-alto, text-riesgo-medio, font-serif, font-sans,
+    font-mono, etc. Tema oscuro opcional con [data-theme=noche] que redefine los mismos
+    nombres. Estética: despacho jurídico, papel membretado, sobria y refinada; nada
+    de vidrio, neón ni degradados llamativos; líneas finas doradas, mucho aire, jerarquía
+    tipográfica. ALMACÉN (contrato fijo entre tareas), en frontend/src/expedientes/index.ts:
+    type Dictamen = ''firmar'' | ''negociar'' | ''no_firmar''; interface Expediente
+    { id: string; folio: string /* K-0001 */; titulo: string; rol: string; creado:
+    string; actualizado: string; contrato: Contrato; ataques: Ataque[]; defensas:
+    DefensaInforme[]; escenario?: string; veredicto?: Veredicto | null; indice: number
+    /* 0 a 100 */; dictamen: Dictamen; version: number; anterior?: { indice: number;
+    dictamen: Dictamen; fecha: string; ataques: Ataque[] }; notas?: Record<number,
+    string> } (tipos de frontend/src/api/types.ts). Funciones: crearExpediente(contrato:
+    Contrato, rol: string): Promise<Expediente>; listarExpedientes(): Promise<Expediente[]>;
+    obtenerExpediente(id: string): Promise<Expediente | undefined>; guardarExpediente(e:
+    Expediente): Promise<void>; registrarAtaques(id: string, ataques: Ataque[]): Promise<Expediente>;
+    registrarDefensa(id: string, d: DefensaInforme): Promise<Expediente>; registrarVeredicto(id:
+    string, escenario: string, v: Veredicto): Promise<Expediente>; renombrarExpediente(id,
+    titulo); eliminarExpediente(id); borrarTodo(); exportarExpediente(id): Promise<Blob>;
+    importarExpediente(f: File): Promise<Expediente>; calcularIndice(ataques: Ataque[]):
+    { indice: number; dictamen: Dictamen } (alto 25, medio 12, bajo 4 puntos, tope
+    100; 60 o más no_firmar, 30 a 59 negociar, menos de 30 firmar); hook useExpedientes():
+    { expedientes: Expediente[]; recargar(): void } que se actualiza solo al cambiar
+    el almacén. Con A y B ya en main. TU TAREA: (1) App.tsx: navegación por estado
+    entre Inicio, Expedientes, Expediente (PaginaExpediente de pages/Expediente.tsx)
+    y Simulación (Sparring y Juzgado del expediente activo), con transición suave
+    entre vistas. (2) pages/Inicio.tsx: una acción grande, elegir rol (Arrendador,
+    Arrendatario, Prestador, Cliente u otro) y subir contrato o probar el ejemplo;
+    al subir usa api.subirContrato, luego crearExpediente y abre su detalle; debajo
+    los 3 expedientes recientes. Una línea de qué obtienes: riesgos por cláusula,
+    fundamento legal y redacción sugerida. (3) pages/Expedientes.tsx: lista con folio,
+    título, rol, fecha, dictamen e índice; buscar y filtrar por dictamen; renombrar,
+    eliminar con confirmación, exportar e importar archivo, y ''Borrar todos mis datos''.
+    (4) components/buscar/: paleta Cmd+K (y Ctrl+K) que busca entre expedientes y
+    cláusulas y navega al resultado. (5) Conecta Sparring y Juzgado al expediente:
+    al calificar una defensa llama registrarDefensa y al recibir el veredicto registrarVeredicto,
+    sin cambiar sus llamadas a la API. Quita los alias --kt- viejos si ya nadie los
+    usa. Reglas: lee SPEC.md y AGENTS.md primero. Todo el código es nuevo y se escribe
+    HOY desde cero: no copies estilos, componentes ni tokens de otros proyectos, ni
+    siquiera renombrados. NO cambies la API (backend/ y frontend/src/api/ son de solo
+    lectura). Toca SOLO tu scope; si necesitas otro archivo, detente y dilo. Commits
+    pequeños, sin push. Deja .cauce-handoff.md con lo que expones y ## Lessons. Sin
+    internet: nada de CDN ni fuentes remotas. Verifica con `npx tsc -b`, `npm run
+    build` y `npm run check:offline` dentro de frontend/, y prueba con VITE_USE_MOCK=1.
+    Todo movimiento con respaldo bajo prefers-reduced-motion. El aviso ''Simulación
+    con fines de preparación. No constituye asesoría legal.'' debe seguir visible.
+    Hay poco tiempo: primero que funcione y se vea bien, luego pulir.'
+  scope:
+  - frontend/src/App.tsx
+  - frontend/src/pages/Inicio.tsx
+  - frontend/src/pages/Expedientes.tsx
+  - frontend/src/components/buscar/
+  - frontend/src/components/inicio/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  - frontend/src/pages/Upload.tsx
+  - frontend/src/index.css
+  depends_on:
+  - T030
+  - T031
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - claude
+  - agy
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
