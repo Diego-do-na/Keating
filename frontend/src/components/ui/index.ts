@@ -41,3 +41,14 @@ export type {
 
 export { KeatingMark } from "./KeatingMark";
 export type { KeatingMarkProps } from "./KeatingMark";
+
+export { AnimatedNumber } from "./AnimatedNumber";
+export type { AnimatedNumberProps } from "./AnimatedNumber";
+
+export { StreamingText } from "./StreamingText";
+export type { StreamingTextProps } from "./StreamingText";
+
+export {
+  prefiereMovimientoReducido,
+  useReducedMotion,
+} from "./useReducedMotion";
