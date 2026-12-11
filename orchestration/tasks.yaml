@@ -1550,11 +1550,21 @@ tasks:
   - muse
   - copilot
   kind: backend
-  status: todo
-  owner: null
-  branch: null
-  claimed_at: null
+  status: claimed
+  owner: diego-copilot
+  branch: task/T018
+  claimed_at: '2026-12-11T18:40:33+00:00'
   done_at: null
+  agent: copilot
+  route:
+    mode: router
+    score: 9.082
+    tier: standard
+    kind: backend
+    reasons:
+    - unlocks 6 (+8.4)
+    - standard task for cost 1 agent (-1.0)
+    - pinned to copilot (+2.0)
 - id: T019
   title: Construir el índice con el corpus completo
   description: 'Con Ollama corriendo y nomic-embed-text instalado, corre scripts/build_index.py
