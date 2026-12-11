@@ -36,11 +36,11 @@ tasks:
   - copilot
   - cursor-agent
   kind: backend
-  status: claimed
+  status: done
   owner: diego-cursor-agent
   branch: task/T001
   claimed_at: '2026-12-11T18:07:44+00:00'
-  done_at: null
+  done_at: '2026-12-11T18:14:03+00:00'
   agent: cursor-agent
   route:
     mode: router
@@ -51,6 +51,119 @@ tasks:
     - unlocks 5 (+7.8)
     - standard task for cost 2 agent (-0.5)
     - pinned to cursor-agent (+2.0)
+  handoff:
+    files:
+    - backend/app/agents/prompts.py
+    - backend/tests/test_prompts.py
+    commits:
+    - 'feat(T001): prompts de agentes legales en español mexicano'
+    notes: '# Handoff T001 — Prompts de los agentes legales
+
+
+      ## Qué hice
+
+      Creé `backend/app/agents/prompts.py` con todos los prompts en español de México
+      (derecho mexicano) y `backend/tests/test_prompts.py` (6 tests, pasan).
+
+
+      ## Funciones expuestas (`app.agents.prompts`)
+
+      | Función | Uso |
+
+      |---|---|
+
+      | `base()` | Contexto común CCF/Jalisco, Código de Comercio, LFT, LFPDPPP; prohibición
+      de inventar artículos |
+
+      | `contraparte_system(rol_usuario)` | System del abogado contrario en sparring
+      |
+
+      | `contraparte_user(contrato_texto)` | Pide JSON `{"ataques": [{n, ataque, riesgo,
+      costo_posible}]}` (máx. 6) |
+
+      | `arbitro_system()` | System del árbitro de defensa |
+
+      | `arbitro_user(clausula_texto, ataque, defensa)` | Pide JSON `{replica, puntaje,
+      redaccion_sugerida}` |
+
+      | `actor_system()` / `demandado_system()` / `juez_system()` | Systems del juicio
+      |
+
+      | `turno_user(contrato_texto, escenario, transcript, clausulas_perdidas=None)`
+      | Turno ≤120 palabras; `clausulas_perdidas` opcional |
+
+      | `veredicto_user(transcript)` | Pide JSON `{prob_actor, prob_demandado, argumentos_debiles,
+      clausulas_decisivas, resumen}` |
+
+
+      T002/T003 deben importar desde `app.agents.prompts` y pasar el system + `[{"role":"user","content":
+      ...}]` a `llm.chat_json` / `llm.stream`.
+
+
+      ## Verify
+
+      ```bash
+
+      pytest backend/tests/test_prompts.py
+
+      ```
+
+
+      ## Lessons
+
+      - El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes aunque
+      el SPEC los mencione juntos.
+
+      - Incluir las llaves JSON literales en el user prompt hace trivial el test y
+      guía bien a Qwen 14B en `json_mode`.
+
+      - `turno_user` acepta `clausulas_perdidas=None` para que el juez (o turnos sin
+      sparring) no fallen al armar el mensaje.
+
+      - No copiar prompts de otros repos; todo el texto se escribió hoy en este worktree.'
+    card: 'INTERFACE CARD: T001 Prompts de agentes legales (`backend/app/agents/prompts.py`)
+
+      - **Provee:** strings en español para derecho mexicano (CCF/Jalisco, Código
+      de Comercio, LFT, LFPDPPP). No inventar números de artículo.
+
+      - **Sin argumentos:** `base() -> str`, `arbitro_system() -> str`, `actor_system()
+      -> str`, `demandado_system() -> str`, `juez_system() -> str`.
+
+      - **Con argumentos:** `contraparte_system(rol_usuario: str) -> str`, `contraparte_user(contrato_texto:
+      str) -> str`, `arbitro_user(clausula_texto: str, ataque: str, defensa: str)
+      -> str`, `veredicto_user(transcript: str) -> str`.
+
+      - **Turno:** `turno_user(contrato_texto: str, escenario: str, transcript: str,
+      clausulas_perdidas: list[int] | None = None) -> str` (máx. 120 palabras, cita
+      cláusulas por número).
+
+      - **JSON esperado:** contraparte → `{"ataques": [{n, ataque, riesgo, costo_posible}]}`
+      (máx. 6); arbitro → `{replica, puntaje, redaccion_sugerida}`; veredicto → `{prob_actor,
+      prob_demandado, argumentos_debiles, clausulas_decisivas, resumen}`.
+
+      - **Cómo llamar:** importar desde `app.agents.prompts`; pasar el system + `[{"role":"user","content":
+      <user_str>}]` a `llm.chat_json` / `llm.stream`.
+
+      - **Verificar:** `pytest backend/tests/test_prompts.py` (6 tests).
+
+      - **Cuidado:** no cambiar la forma de la API (`backend/app/schemas.py`, `frontend/src/api/types.ts`).
+
+      - **Cuidado:** el scope es solo prompts + test; no tocar sparring, juicio ni
+      routes.
+
+      - **Cuidado:** `clausulas_perdidas` acepta `None`, útil cuando no hay sparring.
+
+      - **Cuidado:** las llaves JSON van literales en el user prompt; Qwen 14B en
+      json_mode depende de ello.
+
+      - **Cuidado:** no copiar prompts de otros repos.'
+  tokens:
+    input: 46
+    output: 13718
+    cache_read: 1580142
+    cache_write: 93112
+    sessions: 1
+  duration_min: 6.3
 - id: T002
   title: 'Sparring: ataques en SSE y calificación de defensa'
   description: 'Implementa backend/app/agents/sparring.py y reemplaza el stub de backend/app/routes/sparring.py.
@@ -489,3 +602,43 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+memory:
+- id: M001
+  text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
+    aunque el SPEC los mencione juntos.'
+  paths:
+  - backend/app/agents/prompts.py
+  - backend/tests/test_prompts.py
+  kinds:
+  - backend
+  source: T001
+  at: '2026-12-11T18:14:03+00:00'
+- id: M002
+  text: Incluir las llaves JSON literales en el user prompt hace trivial el test y
+    guía bien a Qwen 14B en `json_mode`.
+  paths:
+  - backend/app/agents/prompts.py
+  - backend/tests/test_prompts.py
+  kinds:
+  - backend
+  source: T001
+  at: '2026-12-11T18:14:03+00:00'
+- id: M003
+  text: '`turno_user` acepta `clausulas_perdidas=None` para que el juez (o turnos
+    sin sparring) no fallen al armar el mensaje.'
+  paths:
+  - backend/app/agents/prompts.py
+  - backend/tests/test_prompts.py
+  kinds:
+  - backend
+  source: T001
+  at: '2026-12-11T18:14:03+00:00'
+- id: M004
+  text: No copiar prompts de otros repos; todo el texto se escribió hoy en este worktree.
+  paths:
+  - backend/app/agents/prompts.py
+  - backend/tests/test_prompts.py
+  kinds:
+  - backend
+  source: T001
+  at: '2026-12-11T18:14:03+00:00'
