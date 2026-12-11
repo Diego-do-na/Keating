@@ -2818,15 +2818,123 @@ tasks:
   - claude
   - copilot
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T021
   claimed_at: '2026-12-11T19:16:20+00:00'
-  done_at: null
+  done_at: '2026-12-11T19:25:31+00:00'
   handoff:
-    notes: '[human note] Manejar evento SSE turno_validado en Juicio: reemplaza el
-      texto en streaming del turno por el texto validado y muestra sus fundamentos.
-      El mock ya emite un caso con cita inventada (art 9999 CCJ) para probar el reemplazo.'
+    files:
+    - frontend/src/components/fundamentos/FundamentoPill.tsx
+    - frontend/src/components/fundamentos/FundamentoPopover.tsx
+    - frontend/src/components/fundamentos/ListaFundamentos.tsx
+    - frontend/src/components/fundamentos/ResumenFundamentos.tsx
+    - frontend/src/components/fundamentos/helpers.ts
+    - frontend/src/components/fundamentos/index.ts
+    - frontend/src/components/juicio/PanelVeredicto.tsx
+    - frontend/src/components/sparring/PanelDefensa.tsx
+    - frontend/src/components/sparring/TablaAtaques.tsx
+    - frontend/src/pages/Juicio.tsx
+    - frontend/src/pages/Sparring.tsx
+    commits:
+    - 'feat(juicio): mostrar fundamentos en veredicto y manejar turno_validado'
+    - 'feat(sparring): mostrar fundamentos en tabla, defensa y barra'
+    - 'feat(ui): agregar componentes de fundamentos legales'
+    notes: "# Handoff · T021 · UI de fundamentos legales en Sparring y Juicio\n\n\
+      ## Qué se construyó\n- Nuevo módulo `frontend/src/components/fundamentos/` siguiendo\
+      \ los tokens y componentes de `frontend/src/components/ui` y `docs/DISENO.md`:\n\
+      \  - `FundamentoPill`: píldora mono interactiva (`\"CCJ art. 1987\"` en tono\
+      \ `info` para leyes; `\"SCJN 2012345\"` en tono `savings` para tesis). Abre\
+      \ `FundamentoPopover` al hacer clic sin propagar el clic a filas padre (`TablaAtaques`).\n\
+      \  - `FundamentoPopover`: popover `.glass-pop` renderizado por portal (`document.body`,\
+      \ `z-[70]`) para evitar recorte en tablas y `SidePanel`, con `ley_nombre` resuelto\
+      \ desde el catálogo del corpus (`CCF`, `CCJ`, `CCOM`, `CNPCF`, `CPCJ`, `LFPC`,\
+      \ `LFPDPPP`, `LFT`, `SCJN`), `extracto` en superficie sólida y enlace `\"Ver\
+      \ fuente oficial\"` a `fuente_url` (`target=\"_blank\" rel=\"noopener noreferrer\"\
+      ` cuando hay URL `http(s)`). Escape cierra solo el popover en fase capture sin\
+      \ cerrar `SidePanel`.\n  - `ListaFundamentos` y `ResumenFundamentos` (línea\
+      \ mono tenue `\"Fundado en N artículos de M leyes\"`).\n- **Sparring**:\n  -\
+      \ `TablaAtaques`: columna `\"Fundamento\"` con la primera cita (y contador `+N`\
+      \ si hay más).\n  - `PanelDefensa`: muestra todos los fundamentos del ataque\
+      \ y todos los de la réplica.\n  - `Sparring.tsx`: agrega `ResumenFundamentos`\
+      \ en el encabezado de la sección con el acumulado deduplicado de ataques y réplicas.\n\
+      - **Juicio**:\n  - `Juicio.tsx`: corrige el manejo de eventos SSE distinguiendo\
+      \ `TokenEvento` (`\"token\" in evento`) de `TurnoValidado` (`evento.tipo ===\
+      \ \"turno_validado\"`), reemplaza el texto en streaming por el texto validado,\
+      \ acumula fundamentos por turno y muestra `ResumenFundamentos` en el encabezado.\n\
+      \  - `PanelVeredicto`: agrega sección `\"Fundamentos\"` con todas las citas\
+      \ del veredicto y turnos validados (deduplicadas), además del conteo en el pie\
+      \ de `RESUMEN DEL JUEZ`.\n\n## API expuesta (`frontend/src/components/fundamentos/index.ts`)\n\
+      - `FundamentoPill({ fundamento, className?, interactive?: boolean, onOpenChange?\
+      \ }: FundamentoPillProps)`\n- `FundamentoPopover({ fundamento, open, onClose,\
+      \ anchorEl }: FundamentoPopoverProps)`\n- `ListaFundamentos({ fundamentos?,\
+      \ className? }: ListaFundamentosProps)`\n- `ResumenFundamentos({ fundamentos,\
+      \ className? }: ResumenFundamentosProps)`\n- `nombreLey(fundamento: Fundamento):\
+      \ string`\n- `etiquetaFundamento(fundamento: Fundamento): string`\n- `claveFundamento(fundamento:\
+      \ Fundamento): string`\n- `unirFundamentos(...listas): Fundamento[]`\n- `resumirFundamentos(fundamentos):\
+      \ { articulos: number; leyes: number; texto: string } | null`\n- `esUrlExternaSegura(url?:\
+      \ string): boolean`\n- `PanelVeredictoProps` añade `fundamentosAdicionales?:\
+      \ Fundamento[]` (opcional, compatible hacia atrás).\n\n## Pendientes / notas\n\
+      - `frontend/src/api/types.ts` (fuera de scope) no incluye `ley_nombre` en `Fundamento`;\
+      \ `nombreLey()` soporta un campo opcional `ley_nombre` si el backend lo añade\
+      \ más adelante y resuelve el catálogo local de las 8 leyes + SCJN como respaldo.\n\
+      - `vite build` completo no se pudo correr en este worktree porque `node_modules`\
+      \ del checkout principal no tiene instalado el paquete `vgpu` usado por `src/fx/`;\
+      \ `tsc --noEmit` dio 0 errores en todos los archivos de T021 (los únicos 7 errores\
+      \ fueron de `vgpu` en `src/fx/`).\n\n## Lessons\n* Los popovers dentro de tablas\
+      \ con `overflow-x-auto`/`overflow-hidden` o dentro de `SidePanel` (`z-50`, `overflow-y-auto`)\
+      \ deben montarse vía `createPortal(..., document.body)` con `z-[70]` y escuchar\
+      \ `Escape` en fase capture (`addEventListener(\"keydown\", ..., true)`) para\
+      \ no cerrar el `SidePanel` padre al cerrar el popover.\n* En `Juicio.tsx`, filtra\
+      \ `TokenEvento` con `\"token\" in evento` y `TurnoValidado` con `evento.tipo\
+      \ === \"turno_validado\"` (nunca `\"agente\" in evento`, porque también coincide\
+      \ con `turno_validado` que no trae `token`).\n* `node --experimental-strip-types`\
+      \ permite ejecutar aserciones rápidas sobre módulos `.ts` puros del frontend\
+      \ sin necesitar `node_modules`.\n[human note] Manejar evento SSE turno_validado\
+      \ en Juicio: reemplaza el texto en streaming del turno por el texto validado\
+      \ y muestra sus fundamentos. El mock ya emite un caso con cita inventada (art\
+      \ 9999 CCJ) para probar el reemplazo."
+    card: '- **Provides:** `frontend/src/components/fundamentos/` (barrel `index.ts`):
+      `FundamentoPill`, `FundamentoPopover` (portal, `z-[70]`), `ListaFundamentos`,
+      `ResumenFundamentos`, helpers.
+
+      - **Pill:** `FundamentoPill({ fundamento, className?, interactive?: boolean,
+      onOpenChange? })`. Leyes: "CCJ art. 1987", tono `info`. Tesis: "SCJN 2012345",
+      tono `savings`.
+
+      - **Popover:** `FundamentoPopover({ fundamento, open, onClose, anchorEl })`.
+      Muestra `ley_nombre`, `extracto` y "Ver fuente oficial" → `fuente_url` (`_blank`,
+      `noopener noreferrer` si es http(s)).
+
+      - **Listas:** `ListaFundamentos({ fundamentos?, className? })`; `ResumenFundamentos({
+      fundamentos, className? })` muestra "Fundado en N artículos de M leyes".
+
+      - **Helpers:** `nombreLey(f)`, `etiquetaFundamento(f)`, `claveFundamento(f)`,
+      `unirFundamentos(...listas)` (acumula deduplicado), `resumirFundamentos(fs)`
+      → `{articulos, leyes, texto} | null`, `esUrlExternaSegura(url?)`.
+
+      - **Sparring:** `TablaAtaques` (columna "Fundamento": primera cita + `+N`);
+      `PanelDefensa` (todos los del ataque y de la réplica); `Sparring.tsx` header
+      con `ResumenFundamentos`.
+
+      - **Juicio:** `PanelVeredicto` acepta `fundamentosAdicionales?: Fundamento[]`
+      (opcional); sección "Fundamentos" y conteo en pie de RESUMEN DEL JUEZ; `Juicio.tsx`
+      header con `ResumenFundamentos`.
+
+      - **SSE en Juicio:** `TokenEvento` con `"token" in evento`; `TurnoValidado`
+      con `evento.tipo === "turno_validado"`. Reemplaza el texto en streaming por
+      el validado.
+
+      - **Cautions:** `ley_nombre` no está en `Fundamento` de `frontend/src/api/types.ts`
+      (fuera de scope); `nombreLey` usa ese campo si existe, si no el catálogo local
+      (CCF, CCJ, CCOM, CNPCF, CPCJ, LFPC, LFPDPPP, LFT, SCJN).
+
+      - **Cautions:** no discriminar con `"agente" in evento` (también coincide con
+      `turno_validado`). Popovers dentro de tablas u `SidePanel` van por `createPortal`;
+      `Escape` en fase capture para no cerrar el panel padre.
+
+      - **Verification:** `tsc --noEmit` sin errores en archivos T021; `vite build`
+      no corrido ('
   agent: agy
   route:
     mode: router
@@ -2838,6 +2946,13 @@ tasks:
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
     - history on frontend (-0.1)
+  tokens:
+    input: 12
+    output: 6052
+    cache_read: 228953
+    cache_write: 39786
+    sessions: 1
+  duration_min: 9.2
 - id: T022
   title: Evaluación de trampas con métrica real
   description: 'Convierte demo/TRAMPAS.md en demo/trampas.json legible por máquina:
@@ -4273,3 +4388,59 @@ memory:
   - backend
   source: T024
   at: '2026-12-11T19:17:46+00:00'
+- id: M072
+  text: Los popovers dentro de tablas con `overflow-x-auto`/`overflow-hidden` o dentro
+    de `SidePanel` (`z-50`, `overflow-y-auto`) deben montarse vía `createPortal(...,
+    document.body)` con `z-[70]` y escuchar `Escape` en fase capture (`addEventListener("keydown",
+    ..., true)`) para no cerrar el `SidePanel` padre al cerrar el popover.
+  paths:
+  - frontend/src/components/fundamentos/
+  - frontend/src/components/sparring/
+  - frontend/src/components/juicio/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  kinds:
+  - frontend
+  source: T021
+  at: '2026-12-11T19:25:31+00:00'
+- id: M073
+  text: En `Juicio.tsx`, filtra `TokenEvento` con `"token" in evento` y `TurnoValidado`
+    con `evento.tipo === "turno_validado"` (nunca `"agente" in evento`, porque también
+    coincide con `turno_validado` que no trae `token`).
+  paths:
+  - frontend/src/components/fundamentos/
+  - frontend/src/components/sparring/
+  - frontend/src/components/juicio/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  kinds:
+  - frontend
+  source: T021
+  at: '2026-12-11T19:25:31+00:00'
+- id: M074
+  text: '`node --experimental-strip-types` permite ejecutar aserciones rápidas sobre
+    módulos `.ts` puros del frontend sin necesitar `node_modules`.'
+  paths:
+  - frontend/src/components/fundamentos/
+  - frontend/src/components/sparring/
+  - frontend/src/components/juicio/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  kinds:
+  - frontend
+  source: T021
+  at: '2026-12-11T19:25:31+00:00'
+- id: M075
+  text: '[human note] Manejar evento SSE turno_validado en Juicio: reemplaza el texto
+    en streaming del turno por el texto validado y muestra sus fundamentos. El mock
+    ya emite un caso con cita inventada (art 9999 CCJ) para probar el reemplazo.'
+  paths:
+  - frontend/src/components/fundamentos/
+  - frontend/src/components/sparring/
+  - frontend/src/components/juicio/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  kinds:
+  - frontend
+  source: T021
+  at: '2026-12-11T19:25:31+00:00'
