@@ -2119,6 +2119,23 @@ tasks:
     - unlocks 6 (+8.4)
     - standard task for cost 1 agent (-1.0)
     - pinned to copilot (+2.0)
+  attempts: 1
+  last_failure: "[2026-12-11T18:57:28+00:00] declared tests failed:\n=============================\
+    \ test session starts ==============================\nplatform darwin -- Python\
+    \ 3.15.2, pytest-9.2.0, pluggy-1.7.0\nrootdir: /Users/diego/Desktop/Proyects/task-T018\n\
+    configfile: pytest.ini\nplugins: anyio-4.16.0\ncollected 0 items / 1 error\n\n\
+    ==================================== ERRORS ====================================\n\
+    __________________ ERROR collecting backend/tests/test_rag.py __________________\n\
+    ImportError while importing test module '/Users/diego/Desktop/Proyects/task-T018/backend/tests/test_rag.py'.\n\
+    Hint: make sure your test modules/packages have valid Python names.\nTraceback:\n\
+    /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/importlib/__init__.py:88:\
+    \ in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n\
+    \           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nbackend/tests/test_rag.py:3:\
+    \ in <module>\n    import numpy as np\nE   ModuleNotFoundError: No module named\
+    \ 'numpy'. Did you mean: 'runpy'?\n=========================== short test summary\
+    \ info ============================\nERROR backend/tests/test_rag.py\n!!!!!!!!!!!!!!!!!!!!\
+    \ Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n===============================\
+    \ 1 error in 0.06s ==============================="
 - id: T019
   title: Construir el índice con el corpus completo
   description: 'Con Ollama corriendo y nomic-embed-text instalado, corre scripts/build_index.py
