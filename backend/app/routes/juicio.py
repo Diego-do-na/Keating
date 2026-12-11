@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api", tags=["juicio"])
 
 @router.post("/juicio")
 async def juicio(body: JuicioIn):
-    """SSE: eventos TokenEvento mientras hablan actor, demandado y juez; luego un Veredicto; luego {"tipo": "fin"}."""
+    """SSE: TokenEvento mientras habla cada agente y TurnoValidado al cerrar cada turno (5 turnos); luego un Veredicto; luego {"tipo": "fin"}."""
     contrato = store.obtener(body.id)
     if contrato is None:
         raise HTTPException(404, "Contrato no encontrado")

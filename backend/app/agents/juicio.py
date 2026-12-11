@@ -103,7 +103,17 @@ async def simular_juicio(
     argumentos = datos.get("argumentos_debiles", [])
     if not isinstance(argumentos, list):
         argumentos = []
-    argumentos = [str(arg) for arg in argumentos if isinstance(arg, str)]
+    argumentos = [arg for arg in argumentos if isinstance(arg, str)]
+    # Todo texto libre del veredicto se depura; los enteros de clausulas_decisivas no llevan citas.
+    argumentos_limpios: list[str] = []
+    citados_veredicto: list = []
+    for arg in argumentos:
+        arg, c_arg = fund.depurar(arg, frags)
+        citados_veredicto += [f for f in c_arg if f not in citados_veredicto]
+        if arg:
+            argumentos_limpios.append(arg)
+    argumentos = argumentos_limpios
+    citados += [f for f in citados_veredicto if f not in citados]
 
     clausulas = datos.get("clausulas_decisivas", [])
     if not isinstance(clausulas, list):

@@ -277,3 +277,26 @@ def test_sin_indice_no_hay_fundamentos(client, monkeypatch):
     monkeypatch.setattr("app.llm.chat_json", fake_chat_json)
     r = client.post("/api/sparring/defensa", json={"id": contrato.id, "n": 2, "defensa": "x"})
     assert r.json()["fundamentos"] == []
+
+
+def test_depurar_sin_permitidos_quita_toda_cita_explicita():
+    from app.agents import fundamentos as fund
+
+    texto, citados = fund.depurar(
+        "Aplica el art. 1987 del CCJ, el artículo 5, CCJ art. 12 y CCF 40; la ley es el Código Civil Federal.", [])
+    assert citados == []
+    for n in ("1987", "12", "40"):
+        assert n not in texto
+    assert "artículo 5" not in texto and "Código Civil Federal" in texto
+
+
+def test_ataque_sin_indice_no_deja_pasar_citas(client, monkeypatch):
+    contrato = _contrato()
+
+    async def fake_chat_json(system, messages, fallback=None):
+        return {"ataques": [{"n": 2, "ataque": "La pena viola el art. 1987 del CCJ.", "riesgo": "alto", "costo_posible": "x"}]}
+
+    monkeypatch.setattr("app.llm.chat_json", fake_chat_json)
+    r = client.post("/api/sparring/ataques", json={"id": contrato.id, "rol_usuario": "arrendatario"})
+    a = _eventos(r.text)[0]
+    assert "1987" not in a["ataque"] and a["fundamentos"] == []
