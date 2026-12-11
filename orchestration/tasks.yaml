@@ -3091,7 +3091,13 @@ tasks:
     notes: '[human note] Juicio llega con fundamentos vacios en real (Muse lo vio
       en T010 con Qwen: 5 turnos validados con fundamentos []). Verificar que agents/juicio.py
       consulte el indice RAG, que data/leyes/index exista en el entorno, y contar
-      citas removidas por depurar comparando texto crudo del modelo contra texto depurado.'
+      citas removidas por depurar comparando texto crudo del modelo contra texto depurado.
+
+      [human note] Pena convencional: con el ranking general CCF 1843 y CCJ 1313 no
+      entran al top 3 (recall@5 honesto 0.833). Es la trampa central del demo. Mejorar
+      la recuperacion de forma general (indexar el rubro o titulo del articulo, consultas
+      por clausula penal) sin nombrar articulos, y medir con scripts/eval_rag.py antes
+      y despues.'
 - id: T023
   title: Afinar el modelo y los prompts con la evaluación
   description: 'Lee docs/eval.md y mejora el núcleo hasta lograr: recall de trampas
