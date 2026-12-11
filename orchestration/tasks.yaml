@@ -4269,11 +4269,11 @@ tasks:
   - claude
   - agy
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T028
   claimed_at: '2026-12-11T20:20:21+00:00'
-  done_at: null
+  done_at: '2026-12-11T20:28:15+00:00'
   agent: agy
   route:
     mode: router
@@ -4284,6 +4284,110 @@ tasks:
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
     - history on frontend (-0.3)
+  handoff:
+    files:
+    - frontend/src/components/informe/BotonExportarInforme.tsx
+    - frontend/src/components/informe/htmlInforme.ts
+    - frontend/src/components/informe/index.ts
+    - frontend/src/components/informe/sesionInforme.ts
+    - frontend/src/components/informe/useExportarInforme.ts
+    - frontend/src/components/juicio/PanelVeredicto.tsx
+    - frontend/src/pages/Juicio.tsx
+    - frontend/src/pages/Sparring.tsx
+    - frontend/src/pages/Upload.tsx
+    commits:
+    - 'feat(informe): integrar boton Exportar informe en Sparring y Juicio'
+    - 'feat(informe): agregar modulo y boton para exportar informe en Blob URL'
+    notes: "# Handoff · T028: Botón de informe de auditoría en la UI\n\n## Qué se\
+      \ construyó\n- Módulo `frontend/src/components/informe/` con la lógica reutilizable\
+      \ para armar `InformeIn`, llamar a `api.informe`, mostrar estado de carga con\
+      \ `<FxEscaneo />`, abrir el HTML en una pestaña nueva mediante `Blob` URL con\
+      \ barra superior fija (**Imprimir o guardar PDF**, oculta en `@media print`),\
+      \ manejar bloqueo de ventanas emergentes y mostrar errores claros con botón\
+      \ **Reintentar**.\n- **Sparring (`frontend/src/pages/Sparring.tsx`):** nueva\
+      \ tarjeta de **Resumen final** al terminar los ataques (y también en el estado\
+      \ sin hallazgos) con conteo de riesgos, defensas, promedio y botón **Exportar\
+      \ informe** junto a **Llevar a juicio**.\n- **Juicio (`frontend/src/pages/Juicio.tsx`\
+      \ y `frontend/src/components/juicio/PanelVeredicto.tsx`):** botón **Exportar\
+      \ informe** junto al veredicto (en las acciones de cierre de `PanelVeredicto`),\
+      \ incluyendo escenario, ataques, defensas del sparring, veredicto y fundamentos\
+      \ combinados de los turnos validados.\n- **Sincronización entre pantallas sin\
+      \ tocar `App.tsx`:** almacén en memoria por `contrato.id` en `sesionInforme.ts`\
+      \ para conservar las defensas (`defensa` + `DefensaOut`) al pasar de Sparring\
+      \ a Juicio y el `escenario`/`veredicto` si el usuario regresa a Sparring; `Upload.tsx`\
+      \ lo limpia al cargar un contrato nuevo.\n\n## API expuesta (componentes, hooks\
+      \ y helpers)\n- `frontend/src/components/informe/index.ts`:\n  - `useExportarInforme(construirPayload:\
+      \ () => InformeIn | null, resetKey?: string | number | null): EstadoExportacionInforme`\n\
+      \  - `BotonExportarInforme({ onClick, cargando?, variant?, size?, disabled?,\
+      \ disabledReason?, label?, className? })`\n  - `EstadoExportarInforme({ estado,\
+      \ dentroDeVidrio?, className? })`\n  - `inyectarBarraImpresion(html: string):\
+      \ string`\n  - `abrirInformeEnPestana(html: string): { url: string; abierta:\
+      \ boolean }`\n  - `formatearErrorInforme(err: unknown): string`\n  - `guardarDefensasContrato(contratoId:\
+      \ string, resultados: Record<number, ResultadoDefensa>): void`\n  - `obtenerDefensasContrato(contratoId:\
+      \ string): Record<number, ResultadoDefensa>`\n  - `construirDefensasInforme(resultados:\
+      \ Record<number, ResultadoDefensa>): DefensaInforme[]`\n  - `guardarJuicioContrato(contratoId:\
+      \ string, datos: EstadoJuicioInforme): void`\n  - `obtenerJuicioContrato(contratoId:\
+      \ string): EstadoJuicioInforme`\n  - `limpiarSesionInforme(contratoId?: string):\
+      \ void`\n- `frontend/src/components/juicio/PanelVeredicto.tsx`:\n  - `PanelVeredictoProps`\
+      \ añade `construirInforme?: () => InformeIn | null` (opcional, retrocompatible).\n\
+      \n## Verificación\n- `cd frontend && npx tsc -b`: OK (0 errores).\n- `cd frontend\
+      \ && npm run build`: OK.\n- `cd frontend && VITE_USE_MOCK=1 npm run build`:\
+      \ OK.\n- Verificación de helpers (`inyectarBarraImpresion`, `sesionInforme`,\
+      \ `formatearErrorInforme`) con Node 24 (`--experimental-strip-types`): OK.\n\
+      - `npm run check:offline`: 0 URLs externas introducidas por este cambio (solo\
+      \ reporta 1 cadena preexistente dentro de `node_modules/vgpu` en `github.com/vercel-labs/vgpu/issues/294`,\
+      \ fuera de scope).\n- No se corrió `pytest` (sin cambios en backend).\n\n##\
+      \ Pendiente\n- Nada dentro del scope de T028.\n\n## Lessons\n- `App.tsx` no\
+      \ guarda `resultados` de defensas ni `veredicto`/`escenario` en `Sesion`; usar\
+      \ `frontend/src/components/informe/sesionInforme.ts` para compartirlos entre\
+      \ `Sparring`, `Juicio` y `Upload` sin salir del scope `pages/` + `components/`.\n\
+      - No pasar `\"noopener\"` en el tercer argumento de `window.open(url, \"_blank\"\
+      )` si necesitas detectar si el bloqueador de popups devolvió `null`; abre primero\
+      \ y asigna `ventana.opener = null`, y conserva el `blobUrl` para ofrecer un\
+      \ `<a target=\"_blank\">` de respaldo si fue bloqueada.\n- El HTML devuelto\
+      \ por `POST /api/informe` y `mock.informe` no trae botón de impresión; inyectar\
+      \ una barra `.kt-print-bar` con `onclick=\"window.print()\"` y `@media print\
+      \ { .kt-print-bar { display: none !important; } }` resuelve pantalla e impresión\
+      \ A4 sin recursos externos.\n- Node 24 di"
+    card: '**INTERFACE CARD · T028 Exportar informe**
+
+      1. Hook: `useExportarInforme(construirPayload: () => InformeIn | null, resetKey?:
+      string | number | null): EstadoExportacionInforme` (`frontend/src/components/informe/useExportarInforme.ts`).
+
+      2. UI: `BotonExportarInforme({ onClick, cargando?, variant?, size?, disabled?,
+      disabledReason?, label?, className? })` y `EstadoExportarInforme({ estado, dentroDeVidrio?,
+      className? })` (`components/informe/BotonExportarInforme.tsx`).
+
+      3. HTML: `abrirInformeEnPestana(html: string): { url: string; abierta: boolean
+      }`, `inyectarBarraImpresion(html: string): string`, `formatearErrorInforme(err:
+      unknown): string` (`components/informe/htmlInforme.ts`).
+
+      4. Defensas: `guardarDefensasContrato(contratoId: string, resultados: Record<number,
+      ResultadoDefensa>)`, `obtenerDefensasContrato(contratoId: string)`, `construirDefensasInforme(resultados):
+      DefensaInforme[]`.
+
+      5. Juicio: `guardarJuicioContrato(contratoId: string, datos: EstadoJuicioInforme)`,
+      `obtenerJuicioContrato(contratoId: string): EstadoJuicioInforme`, `limpiarSesionInforme(contratoId?:
+      string)` (`components/informe/sesionInforme.ts`).
+
+      6. Integrado en `pages/Sparring.tsx` (tarjeta Resumen final, junto a "Llevar
+      a juicio") y en `components/juicio/PanelVeredicto.tsx` vía prop opcional `construirInforme?:
+      () => InformeIn | null`, usado por `pages/Juicio.tsx`.
+
+      7. Llama a `api.informe` (POST /api/informe) desde `frontend/src/api/`; funciona
+      con `VITE_USE_MOCK=1`.
+
+      8. CUIDADO: `App.tsx` no guarda defensas, veredicto ni escenario en `Sesion`;
+      el store en memoria de `sesionInforme.ts` (por `contrato.id`) es la fuente compartida.
+      `Upload.tsx` lo limpia al cargar un contrato nuevo.
+
+      9. CUIDADO: no pasar `"noopener"` a `window.open(url, "_blank")`, porque impide
+      detectar bloqueo de popups; abrir, luego `ventana.opener = null`, y conservar
+      el blobUrl para un `<a target="_blank">` de respaldo.
+
+      10. CUIDADO: el HTML de POST /api/informe y de mock no trae botón de impresión;
+      `inyectarBarraImpresion` agreg'
+  duration_min: 7.9
 - id: T029
   title: 'Recuperación: expansión de consultas jurídicas y evaluación de aciertos'
   description: 'El índice real ya existe (T019) pero 5 de 10 consultas de prueba salieron
@@ -5683,3 +5787,47 @@ memory:
   - tests
   source: T022
   at: '2026-12-11T20:26:45+00:00'
+- id: M105
+  text: '`App.tsx` no guarda `resultados` de defensas ni `veredicto`/`escenario` en
+    `Sesion`; usar `frontend/src/components/informe/sesionInforme.ts` para compartirlos
+    entre `Sparring`, `Juicio` y `Upload` sin salir del scope `pages/` + `components/`.'
+  paths:
+  - frontend/src/pages/
+  - frontend/src/components/
+  kinds:
+  - frontend
+  source: T028
+  at: '2026-12-11T20:28:15+00:00'
+- id: M106
+  text: No pasar `"noopener"` en el tercer argumento de `window.open(url, "_blank")`
+    si necesitas detectar si el bloqueador de popups devolvió `null`; abre primero
+    y asigna `ventana.opener = null`, y conserva el `blobUrl` para ofrecer un `<a
+    target="_blank">` de respaldo si fue bloqueada.
+  paths:
+  - frontend/src/pages/
+  - frontend/src/components/
+  kinds:
+  - frontend
+  source: T028
+  at: '2026-12-11T20:28:15+00:00'
+- id: M107
+  text: 'El HTML devuelto por `POST /api/informe` y `mock.informe` no trae botón de
+    impresión; inyectar una barra `.kt-print-bar` con `onclick="window.print()"` y
+    `@media print { .kt-print-bar { display: none !important; } }` resuelve pantalla
+    e impresión A4 sin recursos externos.'
+  paths:
+  - frontend/src/pages/
+  - frontend/src/components/
+  kinds:
+  - frontend
+  source: T028
+  at: '2026-12-11T20:28:15+00:00'
+- id: M108
+  text: Node 24 di
+  paths:
+  - frontend/src/pages/
+  - frontend/src/components/
+  kinds:
+  - frontend
+  source: T028
+  at: '2026-12-11T20:28:15+00:00'
