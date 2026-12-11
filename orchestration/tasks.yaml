@@ -2849,6 +2849,11 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] depurar() no expone cuantas citas invalidas quito. Para la
+      metrica de citas invalidas, medir comparando el texto crudo del modelo contra
+      el texto depurado (o exponer un contador en backend/app/agents/fundamentos.py
+      si hace falta; esa ruta ya es del scope de agents).'
 - id: T028
   title: Botón de informe de auditoría en la UI
   description: 'Con POST /api/informe ya disponible (api.informe en frontend/src/api/),
