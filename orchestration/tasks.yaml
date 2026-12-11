@@ -4644,6 +4644,76 @@ tasks:
       - **Cautela:** no se ejecutó la suite completa ni pruebas Docker. No reintroducir
       reglas por artículo concreto, que se quitaron.'
   duration_min: 39.9
+- id: T030
+  title: 'Rediseño A: sistema visual, shell, sello de privacidad y Simulación'
+  description: 'TOKENS (nombres fijos, los usan todas las tareas): en frontend/src/index.css
+    con @theme de Tailwind v4: --color-marfil #F6F1E7 (fondo), --color-papel #FBF8F1
+    (hoja), --color-tinta #1C1A17 (texto), --color-tinta-suave #5A554C (secundario),
+    --color-linea #E2D9C8 (bordes), --color-oro #A8874A (acentos finos, folio, logo),
+    --color-azul-tinta #2F3E55 (enlaces y fundamentos), --color-riesgo-alto #7A2E2E
+    (vino), --color-riesgo-medio #B07A2A (ocre), --color-riesgo-bajo #5E7A62 (salvia);
+    --font-serif ''Crimson Pro'', --font-sans ''Inter'', --font-mono ''JetBrains Mono''.
+    Clases resultantes: bg-marfil, bg-papel, text-tinta, text-tinta-suave, border-linea,
+    text-oro, text-azul-tinta, bg-riesgo-alto, text-riesgo-medio, font-serif, font-sans,
+    font-mono, etc. Tema oscuro opcional con [data-theme=noche] que redefine los mismos
+    nombres. Estética: despacho jurídico, papel membretado, sobria y refinada; nada
+    de vidrio, neón ni degradados llamativos; líneas finas doradas, mucho aire, jerarquía
+    tipográfica. TU TAREA: (1) Define los TOKENS en index.css e instala con npm @fontsource-variable/crimson-pro,
+    @fontsource-variable/inter y @fontsource/jetbrains-mono (empaquetadas). Conserva
+    temporalmente alias de los tokens --kt- viejos para no romper archivos fuera de
+    tu scope. (2) Shell nuevo en components/shell/: barra lateral delgada con ''Keating''
+    en serif y una K serif como marca provisional, navegación Inicio, Expedientes,
+    Simulación, selector claro (marfil, por defecto) y noche. (3) Sello de privacidad
+    en components/status/: chip en la barra superior que dice ''Sin conexión, todo
+    en local'' cuando navigator.onLine es false y ''Funciona sin internet'' cuando
+    hay red; cambia en vivo con los eventos online/offline (es el momento del video
+    al apagar el WiFi). Quita del UI el nombre del modelo y la palabra mock: muestra
+    ''Motor local listo''. Quita etiquetas en mayúsculas monoespaciadas. (4) Simulación,
+    reestilo SIN cambiar la lógica de API: Sparring (components/sparring/, pages/Sparring.tsx)
+    en estética de despacho; Juzgado (components/juicio/, pages/Juicio.tsx) con jerarquía:
+    el Juez arriba al centro en un estrado, Actor y Demandado a los lados, el turno
+    activo se ilumina con un halo suave y su texto aparece en vivo; el veredicto como
+    SENTENCIA: hoja de papel que entra con folio, fecha, ''Se resuelve'', considerandos
+    breves y la barra de probabilidad que se llena con conteo. (5) Reestila components/contrato/,
+    components/ui/ y fx/ con los tokens (efectos WebGPU solo en reposo, nunca mientras
+    Qwen trabaja). NO toques App.tsx ni crees páginas nuevas: eso es la tarea C. Reglas:
+    lee SPEC.md y AGENTS.md primero. Todo el código es nuevo y se escribe HOY desde
+    cero: no copies estilos, componentes ni tokens de otros proyectos, ni siquiera
+    renombrados. NO cambies la API (backend/ y frontend/src/api/ son de solo lectura).
+    Toca SOLO tu scope; si necesitas otro archivo, detente y dilo. Commits pequeños,
+    sin push. Deja .cauce-handoff.md con lo que expones y ## Lessons. Sin internet:
+    nada de CDN ni fuentes remotas. Verifica con `npx tsc -b`, `npm run build` y `npm
+    run check:offline` dentro de frontend/, y prueba con VITE_USE_MOCK=1. Todo movimiento
+    con respaldo bajo prefers-reduced-motion. El aviso ''Simulación con fines de preparación.
+    No constituye asesoría legal.'' debe seguir visible. Hay poco tiempo: primero
+    que funcione y se vea bien, luego pulir.'
+  scope:
+  - frontend/src/index.css
+  - frontend/package.json
+  - frontend/package-lock.json
+  - frontend/src/main.tsx
+  - frontend/src/components/shell/
+  - frontend/src/components/status/
+  - frontend/src/components/ui/
+  - frontend/src/components/sparring/
+  - frontend/src/components/juicio/
+  - frontend/src/components/contrato/
+  - frontend/src/fx/
+  - frontend/src/pages/Sparring.tsx
+  - frontend/src/pages/Juicio.tsx
+  - frontend/src/pages/Upload.tsx
+  depends_on: []
+  test_paths: []
+  suggested_model: sonnet
+  agents:
+  - agy
+  tier: heavy
+  kind: frontend
+  status: todo
+  owner: null
+  branch: null
+  claimed_at: null
+  done_at: null
 memory:
 - id: M001
   text: 'El scope de T001 es solo prompts + test: no tocar sparring/juicio/routes
