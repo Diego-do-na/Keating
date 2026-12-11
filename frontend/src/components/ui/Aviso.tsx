@@ -26,10 +26,10 @@ export function Aviso({
     <div
       role={isError ? "alert" : "status"}
       className={cn(
-        "kt-in flex items-start justify-between gap-3 rounded-kt border px-4 py-3",
+        "kt-in flex items-start justify-between gap-3 rounded-kt border border-l-[3px] px-4 py-3.5",
         isError
-          ? "bg-danger-soft border-danger-border text-danger-text"
-          : "bg-savings-soft border-savings-border text-savings-text",
+          ? "bg-riesgo-alto/8 border-riesgo-alto/30 border-l-riesgo-alto text-riesgo-alto"
+          : "bg-riesgo-bajo/8 border-riesgo-bajo/30 border-l-riesgo-bajo text-riesgo-bajo",
         className,
       )}
       {...rest}
@@ -37,11 +37,11 @@ export function Aviso({
       <div className="min-w-0 flex-1">
         <p className="m-0 font-semibold text-kt-base leading-snug">{titulo}</p>
         {detalle !== undefined && detalle !== null && (
-          <div className="mt-0.5 text-kt-sm text-secundario leading-relaxed">
+          <div className="mt-1 text-kt-sm text-tinta-suave leading-relaxed">
             {detalle}
           </div>
         )}
-        {action && <div className="mt-2.5 flex items-center gap-2">{action}</div>}
+        {action && <div className="mt-3 flex items-center gap-2">{action}</div>}
       </div>
 
       {onClose && (
@@ -51,7 +51,7 @@ export function Aviso({
           aria-label="Cerrar aviso"
           className={cn(
             "shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-kt-sm border-0 bg-transparent",
-            "text-current opacity-75 hover:opacity-100 hover:bg-surface/40 transition-opacity",
+            "text-current opacity-70 hover:opacity-100 hover:bg-papel/60 transition-opacity",
           )}
         >
           <svg
@@ -60,7 +60,7 @@ export function Aviso({
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.7"
             strokeLinecap="round"
             aria-hidden="true"
           >

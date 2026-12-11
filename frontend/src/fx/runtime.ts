@@ -1,11 +1,45 @@
 import { init, type Gpu } from "vgpu";
 
-export const FX_MAX_FPS = 30;
+export const FX_MAX_FPS = 24;
 export const FX_MAX_DPR = 1.5;
 
 let gpuPromesa: Promise<Gpu> | null = null;
 let gpuFallido = false;
 const escuchasFallo = new Set<() => void>();
+
+// Control global para pausar WebGPU en cuanto el motor local (Qwen) trabaja.
+const tareasModeloActivas = new Set<symbol>();
+const escuchasTrabajo = new Set<() => void>();
+
+export function estaModeloTrabajando(): boolean {
+  return tareasModeloActivas.size > 0;
+}
+
+export function registrarTrabajoModelo(clave: symbol, ocupado: boolean): void {
+  const antes = tareasModeloActivas.size > 0;
+  if (ocupado) {
+    tareasModeloActivas.add(clave);
+  } else {
+    tareasModeloActivas.delete(clave);
+  }
+  const despues = tareasModeloActivas.size > 0;
+  if (antes !== despues) {
+    for (const cb of escuchasTrabajo) {
+      try {
+        cb();
+      } catch {
+        /* nunca propagar desde listeners */
+      }
+    }
+  }
+}
+
+export function suscribirTrabajoModelo(cb: () => void): () => void {
+  escuchasTrabajo.add(cb);
+  return () => {
+    escuchasTrabajo.delete(cb);
+  };
+}
 
 export function tieneWebGPU(): boolean {
   return typeof navigator !== "undefined" && "gpu" in navigator && Boolean(navigator.gpu);
@@ -36,9 +70,9 @@ export function marcarWebGPUFallido(): void {
 }
 
 /**
- * Obtiene (o crea de forma perezosa) un único contexto `Gpu` compartido para toda
- * la capa de efectos. Si WebGPU falla al inicializar o el dispositivo se pierde,
- * marca el estado como fallido para caer al respaldo CSS sin romper la página.
+ * Obtiene (o crea de forma perezosa) un único contexto `Gpu` compartido para
+ * efectos de fondo en reposo. Si WebGPU falla o el dispositivo se pierde,
+ * cae al respaldo CSS sin afectar la interfaz.
  */
 export async function obtenerGpu(): Promise<Gpu> {
   if (gpuFallido || !tieneWebGPU()) {

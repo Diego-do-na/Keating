@@ -28,7 +28,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "bg-surface-muted border border-borde/60",
+        "bg-linea/55 border border-linea/40",
         RADIUS_CLASSES[rounded],
         className,
       )}

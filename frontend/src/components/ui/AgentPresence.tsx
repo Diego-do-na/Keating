@@ -13,22 +13,22 @@ export interface AgentPresenceProps extends HTMLAttributes<HTMLSpanElement> {
 
 const SIZE_PX: Record<Exclude<AgentPresenceSize, number>, number> = {
   sm: 18,
-  md: 28,
-  lg: 56,
+  md: 26,
+  lg: 48,
 };
 
 const ASCENDING_DOTS = [
   { cx: 8, cy: 36, r: 2.6, delay: "0s", lead: false },
   { cx: 18, cy: 29, r: 3.4, delay: "0.14s", lead: false },
   { cx: 28, cy: 22, r: 4.4, delay: "0.28s", lead: false },
-  { cx: 39, cy: 14, r: 5.6, delay: "0.42s", lead: true },
+  { cx: 39, cy: 14, r: 5.4, delay: "0.42s", lead: true },
 ] as const;
 
 function dotStyle(state: AgentState, lead: boolean, delay: string): CSSProperties {
   const base: CSSProperties = {
     transformBox: "fill-box",
     transformOrigin: "50% 100%",
-    fill: lead ? "var(--kt-text)" : "var(--kt-savings)",
+    fill: lead ? "var(--color-tinta)" : "var(--color-oro)",
   };
 
   if (state === "idle") {
@@ -47,18 +47,21 @@ function dotStyle(state: AgentState, lead: boolean, delay: string): CSSPropertie
     return lead
       ? {
           ...base,
-          fill: "var(--kt-attention)",
+          fill: "var(--color-riesgo-medio)",
           animation: "kt-wait 1.8s ease-in-out infinite",
         }
       : { ...base, opacity: 0.35 };
   }
 
   if (state === "error") {
-    return { ...base, fill: "var(--kt-danger)" };
+    return { ...base, fill: "var(--color-riesgo-alto)" };
   }
 
-  // done: todos sólidos
-  return base;
+  // done: todos sólidos con punto guía en salvia
+  return {
+    ...base,
+    fill: lead ? "var(--color-riesgo-bajo)" : "var(--color-oro)",
+  };
 }
 
 export function AgentPresence({
@@ -98,8 +101,8 @@ export function AgentPresence({
       </svg>
 
       <span className="flex flex-col leading-[1.35] min-w-0">
-        <b className="text-[13px] font-semibold text-texto truncate">{name}</b>
-        <small className="text-[12px] text-secundario truncate">{phrase}</small>
+        <b className="text-[13.5px] font-semibold text-tinta truncate">{name}</b>
+        <small className="text-[12px] text-tinta-suave truncate">{phrase}</small>
       </span>
     </span>
   );

@@ -1,5 +1,5 @@
-/* Keating · Capa de efectos visuales (vgpu + respaldo CSS sin WebGPU).
-   Usa únicamente tokens --kt-* definidos en src/index.css.
+/* Keating · Capa de efectos sobrios en tokens de papelería jurídica.
+   WebGPU solo corre en FxFondo cuando el motor local está en reposo.
    Respeta prefers-reduced-motion: reduce en todas las animaciones. */
 
 .kt-fx-canvas {
@@ -9,7 +9,7 @@
   pointer-events: none;
 }
 
-/* ── FxFondo ─────────────────────────────────────────────────────────────── */
+/* ── FxFondo (filigrana sutil sobre marfil) ──────────────────────────────── */
 .kt-fx-fondo {
   position: fixed;
   inset: 0;
@@ -23,43 +23,16 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: var(--kt-fx-opacidad, 0.22);
+  opacity: var(--kt-fx-opacidad, 0.14);
   background-image:
-    radial-gradient(65% 55% at 18% 16%, color-mix(in srgb, var(--kt-blob-1) 60%, transparent), transparent 72%),
-    radial-gradient(55% 48% at 84% 78%, color-mix(in srgb, var(--kt-savings) 28%, transparent), transparent 74%),
-    linear-gradient(to right, color-mix(in srgb, var(--kt-border) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--kt-border) 55%, transparent) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-  background-position: 0 0, 0 0, center center, center center;
-  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 35%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
-  mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 35%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+    linear-gradient(to right, color-mix(in srgb, var(--color-linea) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-linea) 55%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 62% 35%, #000 10%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 75% at 62% 35%, #000 10%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
 }
 
-.kt-fx-fondo-onda {
-  position: absolute;
-  inset: -12%;
-  pointer-events: none;
-  background: radial-gradient(
-    42% 36% at 50% 50%,
-    color-mix(in srgb, var(--kt-savings) 22%, transparent),
-    transparent 70%
-  );
-  animation: kt-fx-deriva 16s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-
-@keyframes kt-fx-deriva {
-  0% {
-    transform: translate3d(-4%, -3%, 0) scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: translate3d(4%, 3%, 0) scale(1.06);
-    opacity: 0.9;
-  }
-}
-
-/* ── FxEscaneo ───────────────────────────────────────────────────────────── */
+/* ── FxEscaneo (CSS puro, cero GPU mientras Qwen trabaja) ────────────────── */
 .kt-fx-escaneo {
   position: absolute;
   inset: 0;
@@ -74,52 +47,46 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: var(--kt-fx-opacidad, 0.65);
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--kt-fx-color, var(--kt-savings)) 8%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 100% 14px;
+  opacity: var(--kt-fx-opacidad, 0.55);
 }
 
 .kt-fx-escaneo-haz {
   position: absolute;
   left: 0;
   right: 0;
-  top: -28%;
-  height: 36%;
+  top: 0;
+  height: 2px;
   pointer-events: none;
   background: linear-gradient(
-    180deg,
+    90deg,
     transparent 0%,
-    color-mix(in srgb, var(--kt-fx-color, var(--kt-savings)) 12%, transparent) 58%,
-    color-mix(in srgb, var(--kt-fx-color, var(--kt-savings)) 36%, transparent) 92%,
-    var(--kt-fx-color, var(--kt-savings)) 98%,
+    var(--kt-fx-color, var(--color-oro)) 35%,
+    var(--kt-fx-color, var(--color-oro)) 65%,
     transparent 100%
   );
-  animation: kt-fx-barrido var(--kt-fx-duracion, 2.4s) cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  transform-origin: left center;
+  animation: kt-fx-barrido-linea var(--kt-fx-duracion, 2.2s) ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-@keyframes kt-fx-barrido {
+@keyframes kt-fx-barrido-linea {
   0% {
-    transform: translateY(-20%);
+    transform: translateX(-65%);
     opacity: 0;
   }
-  12% {
-    opacity: 1;
+  20% {
+    opacity: 0.9;
   }
-  88% {
-    opacity: 1;
+  80% {
+    opacity: 0.9;
   }
   100% {
-    transform: translateY(340%);
+    transform: translateX(65%);
     opacity: 0;
   }
 }
 
-/* ── FxPulso ─────────────────────────────────────────────────────────────── */
+/* ── FxPulso (halo suave CSS puro para el turno activo en sala) ──────────── */
 .kt-fx-pulso-envoltorio {
   position: relative;
   border-radius: inherit;
@@ -145,44 +112,36 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: var(--kt-fx-opacidad, 0.75);
+  opacity: var(--kt-fx-opacidad, 0.72);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--kt-fx-color, var(--kt-savings)) 48%, transparent),
-    inset 0 0 26px color-mix(in srgb, var(--kt-fx-color, var(--kt-savings)) 18%, transparent);
-  background: radial-gradient(
-    80% 72% at 50% 50%,
-    color-mix(in srgb, var(--kt-fx-color, var(--kt-savings)) 14%, transparent),
-    transparent 74%
-  );
-  animation: kt-fx-respiracion 2.2s ease-in-out infinite;
-  will-change: opacity, transform;
+    inset 0 0 0 1px color-mix(in srgb, var(--kt-fx-color, var(--color-oro)) 55%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--kt-fx-color, var(--color-oro)) 12%, transparent);
+  animation: kt-fx-respiracion 2.6s ease-in-out infinite;
+  will-change: opacity;
 }
 
 @keyframes kt-fx-respiracion {
   0%, 100% {
-    opacity: calc(var(--kt-fx-opacidad, 0.75) * 0.48);
+    opacity: calc(var(--kt-fx-opacidad, 0.72) * 0.52);
   }
   50% {
-    opacity: var(--kt-fx-opacidad, 0.75);
+    opacity: var(--kt-fx-opacidad, 0.72);
   }
 }
 
 /* ── Accesibilidad: movimiento reducido ──────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .kt-fx-fondo-onda,
   .kt-fx-escaneo-haz,
   .kt-fx-pulso-respaldo {
     animation: none !important;
   }
 
   .kt-fx-escaneo-haz {
-    top: 0;
-    height: 2px;
-    background: var(--kt-fx-color, var(--kt-savings));
+    transform: none;
     opacity: 0.55;
   }
 
   .kt-fx-pulso-respaldo {
-    opacity: calc(var(--kt-fx-opacidad, 0.75) * 0.72);
+    opacity: calc(var(--kt-fx-opacidad, 0.72) * 0.75);
   }
 }

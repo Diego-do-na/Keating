@@ -20,8 +20,8 @@ export function StatusChip({
       aria-live="polite"
       data-on={on ? "" : undefined}
       className={cn(
-        "glass-control inline-flex items-center gap-2 min-h-[32px] px-3 text-[12px] leading-none",
-        on ? "text-texto" : "text-secundario",
+        "inline-flex items-center gap-2 min-h-[30px] px-3 rounded-[4px] border border-linea bg-papel text-[12px] leading-none",
+        on ? "text-tinta" : "text-tinta-suave",
         className,
       )}
       {...rest}
@@ -30,15 +30,13 @@ export function StatusChip({
         aria-hidden="true"
         className={cn(
           "w-2 h-2 rounded-full shrink-0",
-          on ? "bg-savings" : "bg-borde-fuerte",
+          on ? "bg-riesgo-bajo" : "bg-linea",
         )}
-        style={
-          on ? { animation: "kt-led 2s ease-out infinite" } : undefined
-        }
+        style={on ? { animation: "kt-led 2.2s ease-out infinite" } : undefined}
       />
-      <span>{label}</span>
+      <span className="font-medium">{label}</span>
       {detail && (
-        <span className="font-mono text-[11px] text-muted">{detail}</span>
+        <span className="text-[11.5px] text-tinta-suave">{detail}</span>
       )}
     </span>
   );

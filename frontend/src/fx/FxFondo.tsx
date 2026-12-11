@@ -6,7 +6,7 @@ import { useVgpuCanvas } from "./useVgpuCanvas";
 import "./fx.css";
 
 export interface FxFondoProps {
-  /** Opacidad global del efecto (0 a 1). Si se omite, se calibra al tema actual para no estorbar la lectura. */
+  /** Opacidad global del efecto (0 a 1). Muy discreta para no interferir con la lectura. */
   opacidad?: number;
   /** Permite desactivar WebGPU y dejar solo el respaldo CSS. Por defecto `true`. */
   habilitado?: boolean;
@@ -15,9 +15,9 @@ export interface FxFondoProps {
 }
 
 /**
- * Fondo técnico detrás de toda la aplicación: retícula arquitectónica y curvas de nivel
- * suaves usando los tokens `--kt-*`. Corre en WebGPU vía `vgpu` (máximo 30 fps, DPR <= 1.5,
- * pausado al ocultar la pestaña) con respaldo CSS limpio sin WebGPU.
+ * Filigrana sobria detrás de toda la aplicación usando los tokens de papelería.
+ * WebGPU (`vgpu`) corre exclusivamente en reposo (pausado automáticamente mientras
+ * el motor local trabaja, al ocultar la pestaña o con `prefers-reduced-motion`).
  */
 export function FxFondo({ opacidad, habilitado = true, className, style }: FxFondoProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -25,7 +25,7 @@ export function FxFondo({ opacidad, habilitado = true, className, style }: FxFon
   const paleta = useMemo(() => leerPaletaFondo(), [revisionTema]);
   const estado = useFxEstado(habilitado);
 
-  const opacidadEfectiva = opacidad ?? (paleta.claro ? 0.16 : 0.24);
+  const opacidadEfectiva = opacidad ?? (paleta.claro ? 0.1 : 0.14);
 
   const { listo, fallo } = useVgpuCanvas({
     canvasRef,
@@ -63,11 +63,7 @@ export function FxFondo({ opacidad, habilitado = true, className, style }: FxFon
       aria-hidden="true"
       data-fx-modo={montarCanvas && listo ? "webgpu" : "css"}
     >
-      {mostrarRespaldo && (
-        <div className="kt-fx-fondo-respaldo">
-          <div className="kt-fx-fondo-onda" />
-        </div>
-      )}
+      {mostrarRespaldo && <div className="kt-fx-fondo-respaldo" />}
       {montarCanvas && (
         <canvas
           ref={canvasRef}

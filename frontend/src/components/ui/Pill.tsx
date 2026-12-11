@@ -9,18 +9,18 @@ export interface PillProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const TONE_CLASSES: Record<PillTone, string> = {
-  savings: "text-savings-text",
-  attention: "text-attention-text",
-  danger: "text-danger-text",
-  info: "text-info-text",
+  savings: "text-riesgo-bajo border-riesgo-bajo/40 bg-riesgo-bajo/10",
+  attention: "text-riesgo-medio border-riesgo-medio/40 bg-riesgo-medio/10",
+  danger: "text-riesgo-alto border-riesgo-alto/40 bg-riesgo-alto/10",
+  info: "text-azul-tinta border-azul-tinta/35 bg-azul-tinta/8",
 };
 
 export function Pill({ tone, className, children, ...rest }: PillProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-mono font-medium text-[10.5px] leading-none tracking-[0.03em]",
-        "px-[7px] py-[3px] rounded-[3px] border border-current whitespace-nowrap",
+        "inline-flex items-center gap-1.5 font-sans font-medium text-[11.5px] leading-none",
+        "px-2 py-[4px] rounded-[3px] border whitespace-nowrap",
         TONE_CLASSES[tone],
         className,
       )}
