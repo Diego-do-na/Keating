@@ -2597,6 +2597,10 @@ tasks:
   branch: null
   claimed_at: null
   done_at: null
+  handoff:
+    notes: '[human note] Manejar evento SSE turno_validado en Juicio: reemplaza el
+      texto en streaming del turno por el texto validado y muestra sus fundamentos.
+      El mock ya emite un caso con cita inventada (art 9999 CCJ) para probar el reemplazo.'
 - id: T022
   title: Evaluación de trampas con métrica real
   description: 'Convierte demo/TRAMPAS.md en demo/trampas.json legible por máquina:
