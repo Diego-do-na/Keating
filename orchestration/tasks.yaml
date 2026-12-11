@@ -1487,11 +1487,11 @@ tasks:
   - copilot
   - claude
   kind: frontend
-  status: claimed
+  status: done
   owner: diego-agy
   branch: task/T011
   claimed_at: '2026-12-11T19:56:11+00:00'
-  done_at: null
+  done_at: '2026-12-11T20:20:17+00:00'
   agent: agy
   route:
     mode: router
@@ -1502,6 +1502,148 @@ tasks:
     - frontend is a strength (+2.5)
     - pinned to agy (+2.0)
     - history on frontend (-0.3)
+  handoff:
+    files:
+    - docs/pulido.md
+    - frontend/src/components/contrato/EstadoTrabajando.tsx
+    - frontend/src/components/contrato/SelectorRol.tsx
+    - frontend/src/components/juicio/EstadoVacioJuicio.tsx
+    - frontend/src/components/juicio/PanelVeredicto.tsx
+    - frontend/src/components/juicio/SalaJuicio.tsx
+    - frontend/src/components/juicio/TarjetaEscenario.tsx
+    - frontend/src/components/shell/Shell.tsx
+    - frontend/src/components/shell/shell.css
+    - frontend/src/components/sparring/PanelDefensa.tsx
+    - frontend/src/components/sparring/TablaAtaques.tsx
+    - frontend/src/components/ui/Seg.tsx
+    - frontend/src/components/ui/SidePanel.tsx
+    - frontend/src/pages/Sparring.tsx
+    - frontend/src/pages/Upload.tsx
+    commits:
+    - 'fix(ui): escalonar kt-in en Contrato/Juicio y documentar pulido'
+    - 'fix(sparring): completar cinco estados, quitar vidrio anidado y unificar tabla'
+    - 'fix(shell,ui): usar --font-mono, aria-label en tema y Seg solido'
+    notes: '# Handoff · T011 (Pulido visual con la lista de comprobación)
+
+
+      ## Qué se construyó / corrigió
+
+      Se recorrió por completo `docs/DISENO.md §14` en temas `noche` y `claro` (inspección
+      de código, cálculo de contraste WCAG AA, `tsc -b && vite build`, y auditoría
+      real en Chromium headless a `1360×900` y `820×900`) y se documentó el resultado
+      en `docs/pulido.md`.
+
+
+      Arreglos aplicados dentro del scope (`frontend/src/components/`, `frontend/src/pages/`,
+      `docs/pulido.md`):
+
+      - **Shell (`Shell.tsx`, `shell.css`)**: corregido `var(--kt-font-mono)` (inexistente
+      en `index.css`) → `var(--font-mono)` en `.nav-badge` y `.top-contrato`; reemplazados
+      hex sueltos de `.nav-badge` por `var(--kt-on-dark)` / `var(--kt-side-a)`; añadido
+      `aria-label="Modo noche"` al botón de tema (para cuando la barra colapsa y oculta
+      `.nav-label`), `aria-hidden="true"` en `.nav-badge` duplicado y `opacity: .5`
+      en `.nav-item:disabled`.
+
+      - **Vidrio máximo 2 niveles (`PanelDefensa.tsx`, `Seg.tsx`, `SelectorRol.tsx`,
+      `TarjetaEscenario.tsx`)**: eliminados 4 bloques `.glass`/`.glass-control` anidados
+      dentro de `SidePanel` (`.glass-pop`), reemplazados por superficies sólidas `bg-surface`;
+      agregado prop opcional `solid?: boolean` a `Seg` (`default: false`, retrocompatible)
+      usado dentro de `GlassCard`.
+
+      - **Sparring (`Sparring.tsx`, `TablaAtaques.tsx`, `PanelDefensa.tsx`)**: corregido
+      encabezado (`<span className="label">SPARRING</span>` + `text-kt-xl` en lugar
+      de `font-titulo text-2xl` inexistente); completados los cinco estados (§10:
+      Vacío con `AgentPresence` `idle` `lg` y candado de privacidad, Trabajando con
+      pasos en vivo y esqueletos dentro de `GlassCard`, Con datos, Error con `AgentPresence`
+      `error` y `role="alert"`, Éxito con `Aviso` cerrable con hora y folio); unificados
+      IDs a `CL. 03` en `text-savings`, hover `bg-savings-soft/60`, foco explícito
+      en filas y `scope="col"`; añadido `onClose` al `Aviso` de error en `PanelDefensa`.
+
+      - **Accesibilidad y movimiento (`SidePanel.tsx`, `EstadoTrabajando.tsx`, `Upload.tsx`,
+      `SalaJuicio.tsx`, `PanelVeredicto.tsx`, `EstadoVacioJuicio.tsx`)**: restauración
+      de foco al cerrar `SidePanel`; `role="presentation"` en la presencia decorativa
+      de pasos en `EstadoTrabajando`; escalonado `kt-in` a múltiplos de `50ms` en
+      `Upload`, `SalaJuicio` y `PanelVeredicto`; sustituido `bg-[rgba(237,241,239,0.18)]`
+      por `bg-on-dark/20` en `PanelVeredicto`.
+
+
+      ## API / componentes expuestos
+
+      No se cambiaron contratos de API (`backend/app/schemas.py`, `frontend/src/api/types.ts`)
+      ni firmas existentes. Única extensión retrocompatible:
+
+      - `Seg` (`frontend/src/components/ui/Seg.tsx`): nueva prop opcional `solid?:
+      boolean` (por defecto `false`) para usar dentro de `GlassCard` sin anidar `backdrop-filter`.
+
+      - `docs/pulido.md`: reporte final de la lista de comprobación `§14`, tabla de
+      contrastes AA y observaciones fuera de scope.
+
+
+      ## Pendiente / fuera de scope
+
+      - `scripts/check_offline.mjs`: marca falso positivo con `https://github.com/vercel-labs/vgpu/issues/294`
+      embebido en `vgpu` porque `LISTA_BLANCA` tiene `"github.com/vercel-labs/vgpu"`
+      pero `esPermitido()` solo compara `url.host` (`github.com`). No se editó por
+      estar fuera de scope.
+
+      - `frontend/index.html`: no incluye `data-theme="noche"` estático antes de hidratar
+      React (fuera de scope).
+
+
+      ## Lessons
+
+      * En `frontend/src/index.css` las fuentes se definen como `--font-sans`, `--font-mono`
+      y `--font-serif` dentro de `@theme inline` (NO `--kt-font-mono`); cualquier
+      CSS puro que use `var(--kt-font-mono)` pierde Geist Mono en silencio.
+
+      * No existe la utilidad Tailwind `font-titulo`; todos los títulos de página
+      usan `text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight`
+      con `<span className="label">...</span>` arriba.
+
+      * Dentro de `SidePanel` (`.glass-pop`) o `GlassCard` (`.glass`), usar superficies
+      sólidas (`bg-surface`, `bg-surface-muted` o `<Seg solid />`) y nunca `.glass`/`.glass-control`
+      anidados.
+
+      * En Chromium headless sobre macOS, si el entorno bloquea conexiones TCP a `127.0.0.1`,
+      se puede auditar `fronten'
+    card: '- **T011 · INTERFACE CARD (pulido visual, DISENO.md §14)**
+
+      - **Provides:** `docs/pulido.md` (checklist report, AA contrast table, out-of-scope
+      notes). No change to `backend/app/schemas.py` or `frontend/src/api/types.ts`.
+
+      - **Only new signature:** `Seg<T extends string>` gains optional `solid?: boolean`
+      (default `false`), for use inside `GlassCard`.
+
+      - **Exports, unchanged (props interfaces too, call as before):** `contrato/EstadoTrabajando`
+      (`EstadoTrabajando`, `PASOS_LECTURA`); `contrato/SelectorRol` (`SelectorRol`,
+      `ROLES_PREDEFINIDOS`, `RolPredefinido`); `juicio/EstadoVacioJuicio`, `juicio/PanelVeredicto`,
+      `juicio/SalaJuicio`, `juicio/TarjetaEscenario`; `shell/Shell`; `sparring/PanelDefensa`
+      (`ResultadoDefensa`), `sparring/TablaAtaques`; `ui/Seg`.
+
+      - **Also edited, not in the signature list:** `sparring/Sparring.tsx`, `Upload.tsx`,
+      `SidePanel.tsx`, `shell.css`.
+
+      - **Fonts:** use `var(--font-mono)`. `var(--kt-font-mono)` does not exist and
+      silently drops Geist Mono.
+
+      - **Titles:** there is no `font-titulo` utility. Use `text-kt-xl font-semibold
+      tracking-[-0.025em] text-texto leading-tight` with `<span className="label">`
+      above.
+
+      - **Glass:** inside `SidePanel` (`.glass-pop`) or `GlassCard` (`.glass`), never
+      nest `.glass`/`.glass-control`. Use `bg-surface`, `bg-surface-muted`, or `<Seg
+      solid />`.
+
+      - **Motion and color:** stagger `kt-in` in multiples of 50ms. Use theme tokens
+      (e.g. `bg-on-dark/20`), never raw hex or rgba.
+
+      - **States:** each section needs the five §10 states: Vacío, Trabajando, Con
+      datos, Error (`role="alert"`), Éxito.
+
+      - **Open, out of scope:** `scripts/check_offline.mjs` false-positives on the
+      `vercel-labs/vgpu` issue URL, because `esPermitido()` compares only `url.host`.
+      `frontend/index.html` lacks a static `data-theme="noche"`.'
+  duration_min: 24.1
 - id: T012
   title: README final y guion del video
   description: 'Actualiza README.md: qué es Keating, problema que resuelve, cómo correrlo,
@@ -5262,3 +5404,50 @@ memory:
   - docs
   source: T012
   at: '2026-12-11T20:01:50+00:00'
+- id: M094
+  text: En `frontend/src/index.css` las fuentes se definen como `--font-sans`, `--font-mono`
+    y `--font-serif` dentro de `@theme inline` (NO `--kt-font-mono`); cualquier CSS
+    puro que use `var(--kt-font-mono)` pierde Geist Mono en silencio.
+  paths:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - docs/pulido.md
+  kinds:
+  - frontend
+  source: T011
+  at: '2026-12-11T20:20:17+00:00'
+- id: M095
+  text: No existe la utilidad Tailwind `font-titulo`; todos los títulos de página
+    usan `text-kt-xl font-semibold tracking-[-0.025em] text-texto leading-tight` con
+    `<span className="label">...</span>` arriba.
+  paths:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - docs/pulido.md
+  kinds:
+  - frontend
+  source: T011
+  at: '2026-12-11T20:20:17+00:00'
+- id: M096
+  text: Dentro de `SidePanel` (`.glass-pop`) o `GlassCard` (`.glass`), usar superficies
+    sólidas (`bg-surface`, `bg-surface-muted` o `<Seg solid />`) y nunca `.glass`/`.glass-control`
+    anidados.
+  paths:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - docs/pulido.md
+  kinds:
+  - frontend
+  source: T011
+  at: '2026-12-11T20:20:17+00:00'
+- id: M097
+  text: En Chromium headless sobre macOS, si el entorno bloquea conexiones TCP a `127.0.0.1`,
+    se puede auditar `fronten
+  paths:
+  - frontend/src/components/
+  - frontend/src/pages/
+  - docs/pulido.md
+  kinds:
+  - frontend
+  source: T011
+  at: '2026-12-11T20:20:17+00:00'
